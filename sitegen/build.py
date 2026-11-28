@@ -6,7 +6,7 @@ OUT = Path(__file__).resolve().parent.parent / "site"
 APP = "https://pippa.maahigupta.workers.dev/"
 ACCESS = "/access"
 WEB3FORMS_KEY = "afd3a8fe-848b-4c32-a699-05b0e50fd660"  # public key from web3forms.com
-TAGLINE = "Your strongest grant proposal is already on your books."
+TAGLINE = "Your strongest grant proposal may already be part of your assets."
 DESCRIPTOR = "An advisor for resource mobilisation"
 
 LOGO = """<svg class="logo-mark" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M27 7 L32 27 L27 24 L22 27Z" fill="#3f7a69"/><path d="M27 47 L22 27 L27 30 L32 27Z" fill="#f2d35b" stroke="currentColor" stroke-width="1"/><circle cx="27" cy="27" r="2.2" fill="currentColor"/></svg>"""
@@ -137,7 +137,7 @@ CHART = """<section class="aid" data-reveal>
     </figure>
     <div class="aid-copy">
       <h2>Aid had its largest fall on record.</h2>
-      <p class="lede">The funders who remain want partners who bring something to the table.</p>
+      <p class="lede">The funders and investors who remain want partners who bring something to the table.</p>
       <dl class="stats">
         <div data-reveal><dt><span data-count="40" data-prefix="$" data-suffix="bn">$40bn</span></dt><dd>less aid in 2025 than in 2024.</dd></div>
         <div data-reveal><dt>¾</dt><dd>of the drop came from the United States.</dd></div>
@@ -172,9 +172,10 @@ MOCKS = """<div class="mocks">
 HOME = f"""<section class="hero wrap">
   <div class="hero-copy">
     <h1 class="split">{TAGLINE}</h1>
-    <p class="hero-sub" data-reveal>Pippa reads your registers, budgets and funder documents. It shows what you can bring to the table, which funders fit, and how to ask.</p>
+    <p class="hero-sub" data-reveal>Pippa reads what you hold, and shows you what to ask for, and from whom.</p>
     <div class="ctas" data-reveal><a class="btn btn-ink" href="{ACCESS}">Request access</a><a class="btn btn-line" href="/how">How it works</a></div>
   </div>
+  <div class="hero-panel">
   <figure class="reframe" id="reframe" aria-label="Examples of what Pippa finds in your documents">
     <div class="rf-head"><span class="rf-title">Pippa is reading</span><span class="rf-status"><span class="pulse" aria-hidden="true"></span><span id="rf-src">Your asset register</span></span></div>
     <div class="rf-card rf-in"><p class="rf-k" id="rf-k-in">From your register</p><p class="rf-text" id="rf-in">A hall, used two days a month</p></div>
@@ -182,13 +183,14 @@ HOME = f"""<section class="hero wrap">
     <div class="rf-card rf-out"><p class="rf-k">Pippa finds</p><p class="rf-text" id="rf-out"><mark>A training venue a partner could fund.</mark> About USD 12,000 a year.</p></div>
     <div class="rf-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
   </figure>
+  </div>
 </section>
 
 <section class="route">
   <div class="wrap">
     <div class="block-head route-head" data-reveal>
       <h2>From case to ask.</h2>
-      <p>The order good fundraisers already work in. You bring the documents. Pippa does the reading.</p>
+      <p>You bring the documents. Pippa does the reading.</p>
     </div>
     <ol class="route-steps">
       <li class="rstep" data-reveal>
@@ -200,7 +202,7 @@ HOME = f"""<section class="hero wrap">
           <p class="vig-k">The ask</p>
           <p class="vig-type d2"><span>USD 120,000 to 180,000</span></p>
         </div>
-        <div class="rstep-body"><span class="rstep-n">1</span><div><h3>Frame the case</h3><p>Who you are, the problem, and why your approach works. Pippa tailors everything after to it.</p></div></div>
+        <div class="rstep-body"><span class="rstep-n">1</span><div><h3>Frame the case</h3><p>Who you are, and what you need.</p></div></div>
       </li>
       <li class="rstep" data-reveal>
         <div class="vig vig-in" aria-hidden="true">
@@ -209,7 +211,7 @@ HOME = f"""<section class="hero wrap">
           <div class="vig-row hl d2"><span>Carpentry workshop</span><em>Closed since 2023</em></div>
           <div class="vig-total"><span>Found</span><b>USD 30,500 a year</b></div>
         </div>
-        <div class="rstep-body"><span class="rstep-n">2</span><div><h3>Look inward</h3><p>Space, equipment, skills and money you're not using. And what must stay untouched.</p></div></div>
+        <div class="rstep-body"><span class="rstep-n">2</span><div><h3>Look inward</h3><p>What you hold, and what to leave alone.</p></div></div>
       </li>
       <li class="rstep" data-reveal>
         <div class="vig vig-out" aria-hidden="true">
@@ -221,7 +223,7 @@ HOME = f"""<section class="hero wrap">
           <p class="vig-k">Route in</p>
           <p class="vig-line">Youth skills window, with the workshop as co-financing</p>
         </div>
-        <div class="rstep-body"><span class="rstep-n">3</span><div><h3>Look outward</h3><p>Which funders fit, the best route in, and what you can offer them in return.</p></div></div>
+        <div class="rstep-body"><span class="rstep-n">3</span><div><h3>Look outward</h3><p>Which funders and investors fit, and how to ask.</p></div></div>
       </li>
     </ol>
   </div>
@@ -230,34 +232,34 @@ HOME = f"""<section class="hero wrap">
 
 WHY = f"""<section class="page-head wrap">
   <h1 class="split">Why now</h1>
-  <p class="page-lede" data-reveal>Outside money is shrinking, and what remains comes with conditions. The strongest asks now start from what you already hold. Pippa helps you see it, and put it to work.</p>
+  <p class="page-lede" data-reveal>Outside money is shrinking. Most organisations still depend on it. That makes every ask count.</p>
 </section>
 {CHART}
 <section class="wrap block">
-  <div class="block-head" data-reveal><h2>The gap Pippa fills.</h2><p>Funders have changed what they look for. Most asks haven't caught up.</p></div>
+  <div class="block-head" data-reveal><h2>The gap Pippa fills.</h2><p>Funders and investors have changed what they look for. Most asks haven't.</p></div>
   <div class="gap">
-    <div class="gap-side" data-reveal>
-      <p class="gap-k">What funders look for now</p>
-      <ul><li>Something to match their money</li><li>A clear return on their side</li><li>Partners who can stand on their own</li></ul>
+    <div class="gap-side gap-old" data-reveal>
+      <p class="gap-k">What most asks lead with</p>
+      <ul><li>A budget</li><li>A need</li><li>The wrong request</li></ul>
     </div>
     <div class="gap-mid" aria-hidden="true"><span class="gap-line"></span><span class="gap-label">The gap</span><span class="gap-line"></span></div>
-    <div class="gap-side" data-reveal>
-      <p class="gap-k">What most asks still lead with</p>
-      <ul><li>A budget</li><li>A need</li><li>A request for the full amount</li></ul>
+    <div class="gap-side gap-new" data-reveal>
+      <p class="gap-k">What funders and investors look for</p>
+      <ul><li>Ideas that match their passion</li><li>A clear return</li><li>Partners with imagination</li></ul>
     </div>
   </div>
-  <p class="gap-bridge" data-reveal><b>Pippa closes it.</b> It finds what you already hold, shows how a funder would value it, and helps you build an ask around it.</p>
+  <p class="gap-bridge" data-reveal><b>How Pippa helps.</b> It highlights the resources you have, shows which funders and investors would value your project most, and helps you build an ask around them.</p>
 </section>
 <section class="decide">
   <div class="wrap decide-grid">
     <div data-reveal>
-      <h2>Pippa advises.<br />You decide.</h2>
+      <h2>Pippa researches.<br />Pippa advises.<br />You decide.</h2>
     </div>
     <div data-reveal>
-      <p class="decide-lede">Many AI tools hand you a finished answer. Pippa hands you a judgement you can test: every finding sourced, every verdict explained, every risk named. What happens next is your call.</p>
+      <p class="decide-lede">Every finding sourced. Every verdict explained. Every risk named. The call is yours.</p>
       <dl class="decide-list">
-        <div><dt>Sourced</dt><dd>Each point leads back to the line or page it came from.</dd></div>
-        <div><dt>Explained</dt><dd>Verdicts come with the reasons, and what would change them.</dd></div>
+        <div><dt>Sourced</dt><dd>Each point leads back to its line or page.</dd></div>
+        <div><dt>Explained</dt><dd>Verdicts come with reasons, and what would change them.</dd></div>
         <div><dt>Yours</dt><dd>Pippa never writes your proposal or decides for you.</dd></div>
       </dl>
     </div>
@@ -266,27 +268,41 @@ WHY = f"""<section class="page-head wrap">
 
 HOW = f"""<section class="page-head wrap">
   <h1 class="split">How it works</h1>
-  <p class="page-lede" data-reveal>Pippa reads what you bring, weighs it against what funders look for, and returns a short, sourced brief. You stay in charge of every decision.</p>
+  <p class="page-lede" data-reveal>Pippa researches. Pippa advises. You decide.</p>
 </section>
-<section class="wrap block">
-  <h2 class="sr-only">The four tools</h2>
-  <div class="tool-list">
-    <article data-reveal><span class="tool-n">1</span><div><p class="tool-k">Frame the case</p><h3>Your case</h3><p>A structured brief on who you are, what you want to change and what you need. Every analysis reads from it, so the advice fits an organisation, a research group or a single applicant.</p><dl class="gg"><div><dt>You give</dt><dd>A few short answers</dd></div><div><dt>You get</dt><dd>Advice fitted to you</dd></div></dl></div></article>
-    <article data-reveal><span class="tool-n">2</span><div><p class="tool-k">Look inward first</p><h3>Internal resources</h3><p>Registers, budgets and reports, read for capacity that is idle, underused or shareable. Each opportunity is weighed for mission risk, effort and confidence.</p><dl class="gg"><div><dt>You give</dt><dd>A register, budget or CV</dd></div><div><dt>You get</dt><dd>Ranked opportunities, with sources</dd></div></dl></div></article>
-    <article data-reveal><span class="tool-n">3</span><div><p class="tool-k">Then look outward</p><h3>Funder check</h3><p>A funder's own guidelines and past grants, read against your case. Pippa tests eligibility, scores the fit, names the way in and sets out what the partnership offers them.</p><dl class="gg"><div><dt>You give</dt><dd>The funder's own materials</dd></div><div><dt>You get</dt><dd>A verdict, a route in, an ask</dd></div></dl></div></article>
-    <article data-reveal><span class="tool-n">4</span><div><p class="tool-k">On call</p><h3>Ask Pippa</h3><p>Press on any finding, test a framing, or ask what would change the verdict. Answers stay grounded in your documents.</p><dl class="gg"><div><dt>You give</dt><dd>A question</dd></div><div><dt>You get</dt><dd>A straight answer</dd></div></dl></div></article>
-  </div>
-</section>
-<section class="kinds-band">
-  <div class="wrap">
-    <div class="block-head" data-reveal><h2>What Pippa recognises.</h2><p>Four kinds of resource, each framed the way a funder would value it.</p></div>
-    <div class="kinds">
-      <div data-reveal><b>Human</b><p class="see"><span>In your documents</span>A trainer on staff</p><p class="sees"><span>Pippa frames it as</span>A service partners would pay for, or count as co-financing</p></div>
-      <div data-reveal><b>Material</b><p class="see"><span>In your documents</span>A hall used twice a month</p><p class="sees"><span>Pippa frames it as</span>A venue to share, rent or offer in kind</p></div>
-      <div data-reveal><b>Project</b><p class="see"><span>In your documents</span>A lab idle at weekends</p><p class="sees"><span>Pippa frames it as</span>Capacity a partner could fund and use</p></div>
-      <div data-reveal><b>Saving</b><p class="see"><span>In your documents</span>Transport costs you share</p><p class="sees"><span>Pippa frames it as</span>Money freed for the project, and a partner with a stake</p></div>
-    </div>
-  </div>
+<section class="wrap block roles-block">
+  <ol class="steps roles" id="steps">
+    <li data-reveal><span class="step-n">1</span><div>
+      <p class="role-k">Internal resources</p>
+      <h2 class="role-h">Reading what you hold.</h2>
+      <p class="role-p">Before any ask, Pippa reads your records for four kinds of resource.</p>
+      <dl class="defs">
+        <div><dt>Human</dt><dd>In-house expertise you could offer to paying clients.</dd></div>
+        <div><dt>Material</dt><dd>Surplus or shareable capacity you already have.</dd></div>
+        <div><dt>Project</dt><dd>Spare, shareable capacity in past and present projects.</dd></div>
+        <div><dt>Saving</dt><dd>Lower programme costs through closer partnerships.</dd></div>
+      </dl>
+    </div></li>
+    <li data-reveal><span class="step-n">2</span><div>
+      <p class="role-k">External resources</p>
+      <h2 class="role-h">Choosing who to ask, and how.</h2>
+      <div class="phases">
+        <article><p class="phase-n">Up front</p><h3>Know your terms</h3><ul><li>The range you need, and what you'd accept</li><li>What you've raised internally</li><li>The support you prefer: grant, loan, in kind</li><li>Whose values fit yours</li><li>Tiers: give us X, we deliver Y. Give us 2X, we deliver more</li></ul></article>
+        <article><p class="phase-n">The ask</p><h3>Rank, then approach</h3><p>Pippa ranks funders and investors against your terms and past relationships, so the right one hears the right ask first.</p></article>
+        <article class="phase-plan"><p class="phase-n">Down back <span class="plan-tag">Corporate plan</span></p><h3>Keep the circle wide</h3><p>Pippa keeps watching your funders and investors, and finds new ones. If one steps back, you already know who to call.</p><p class="phase-quote">There is no such thing as forever funding.</p></article>
+      </div>
+    </div></li>
+    <li data-reveal><span class="step-n">3</span><div>
+      <p class="role-k">Contracting <span class="plan-tag soon">Coming soon</span></p>
+      <h2 class="role-h">Through the fine print.</h2>
+      <p class="role-p">When a funder or investor comes back with questions or conditions, Pippa drafts answers from your case and flags the terms to check.</p>
+    </div></li>
+    <li data-reveal><span class="step-n">4</span><div>
+      <p class="role-k">Reporting <span class="plan-tag soon">Coming soon</span></p>
+      <h2 class="role-h">Long after the grant.</h2>
+      <p class="role-p">Pippa tracks what you promised: outcomes, deadlines, spend. It drafts report sections from your updates and spots gaps early.</p>
+    </div></li>
+  </ol>
 </section>"""
 
 TEAM = f"""<section class="page-head wrap">
@@ -316,20 +332,20 @@ ICON_DOC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6
 ICON_HAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v11H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m4 8 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>'
 
 FAQS = [
-    ("Who is Pippa for?", "Organisations and individuals looking for resources for a cause. That includes non-profits and programme teams, social entrepreneurs, and researchers or students applying for grants, fellowships and scholarships."),
-    ("What does Pippa help with?", "Three things. It finds resources you already have and can use or offer. It assesses whether a funder is worth your time and how to approach them. And it helps you frame the ask: how much, in what form, and what the funder gains."),
-    ("What do I need to get started?", "A short description of your case and the documents you have to hand. For organisations, that may be an asset register, a budget or a programme report. For individuals, a CV, a project outline or a call for applications. Add a funder's guidelines to test your fit."),
-    ("Does Pippa find funders for me?", "On the standard plan, Pippa assesses the funders you bring to it in depth, and tells you which kinds of funder suit your case and where to look next. Pippa Online, available on an upgraded plan, adds live search for open calls, deadline tracking and funder alerts matched to your case."),
-    ("How is my information handled?", "Uploaded files are read for your analysis and are not kept. Results are saved to your account so you can return to them, and you can delete them at any time. Nothing you share is used to train AI models."),
-    ("How do I get access?", "Write to us with a short note on who you are and what you're raising funds for. We'll review your case and get back to you."),
+    ("Who is Pippa for?", "Anyone raising resources for a cause: organisations and programme teams, social entrepreneurs, researchers and students."),
+    ("What does Pippa help with?", "It reads what you already hold, tells you which funders and investors are worth your time, and helps you shape the ask."),
+    ("What do I need to get started?", "A short description of your case, plus the documents you have: a register, budget or report for organisations; a CV or project outline for individuals."),
+    ("Does Pippa find funders and investors for me?", "On the standard plan, Pippa assesses the funders and investors you bring and points you to where to look next. Pippa Online, on an upgraded plan, adds live search, deadline tracking and alerts."),
+    ("How is my information handled?", "Files are read for your analysis and never kept. Results stay in your account until you delete them. Nothing you share trains AI models."),
+    ("How do I get access?", "Tell us who you are and what you're raising funds for. We read every note, and we'll be in touch faster than you can say shukriya."),
 ]
 
 CONTACT = f"""<section class="faq wrap">
   <h1 class="faq-title split">How can we help?</h1>
   <div class="support" data-reveal>
-    <div class="support-block"><span class="support-icon">{ICON_KEY}</span><div><h2>Getting access</h2><p>Pippa is in early access. Tell us about your case and we'll review it and be in touch.</p><a class="tlink" href="{ACCESS}">Request access {ARROW}</a></div></div>
-    <div class="support-block"><span class="support-icon">{ICON_DOC}</span><div><h2>Your documents</h2><p>Files are read for your analysis and never kept. Nothing you share trains AI models.</p><a class="tlink" href="/privacy">How we handle data {ARROW}</a></div></div>
-    <div class="support-block"><span class="support-icon">{ICON_HAND}</span><div><h2>Working with us</h2><p>For partnerships, research collaborations and press enquiries, write to the team. We aim to reply within a week.</p><a class="tlink" href="mailto:maahigupta@gmail.com,andrasvg@gmail.com?subject=Pippa">Email the team {ARROW}</a></div></div>
+    <div class="support-block"><span class="support-icon">{ICON_KEY}</span><div><h2>Getting access</h2><p>Pippa is in early access. Tell us about your work and we'll set you up.</p><a class="tlink" href="{ACCESS}">Request access {ARROW}</a></div></div>
+    <div class="support-block"><span class="support-icon">{ICON_DOC}</span><div><h2>Your documents</h2><p>Files are read, never kept. Nothing you share trains AI models.</p><a class="tlink" href="/privacy">How we handle data {ARROW}</a></div></div>
+    <div class="support-block"><span class="support-icon">{ICON_HAND}</span><div><h2>Working with us</h2><p>Partnerships, collaborations or press. We'll reply faster than you can say shukriya.</p><a class="tlink" href="mailto:maahigupta@gmail.com,andrasvg@gmail.com?subject=Pippa">Email the team {ARROW}</a></div></div>
   </div>
   <div class="qa" id="questions">
     <h2 class="qa-title" data-reveal>Questions</h2>
@@ -343,7 +359,7 @@ from personas_list import PERSONA_LABELS  # noqa: E402
 ACCESS_PAGE = f"""<section class="wrap access">
   <div class="access-intro">
     <h1 class="split">Request access</h1>
-    <p class="page-lede" data-reveal>Pippa is in early access. Tell us about your case and we'll review it and be in touch.</p>
+    <p class="page-lede" data-reveal>Tell us a little about your work. We read every note, and reply faster than you can say shukriya.</p>
     <ol class="next-steps">
       <li data-reveal><span>1</span><div><b>We read your note</b><p>Who you are, and what you're raising funds for.</p></div></li>
       <li data-reveal><span>2</span><div><b>We set you up</b><p>If Pippa fits, we add your email and send you a link to sign in.</p></div></li>
@@ -388,9 +404,9 @@ PRIVACY_PAGE = """<section class="page-head wrap narrow">
 </section>"""
 
 BODIES = {
-    "home": ("Pippa", HOME, "Pippa reads your registers, budgets and funder documents. It shows what you can bring to the table, which funders fit, and how to ask."),
-    "why": ("Why now", WHY, "Government aid had its largest fall on record in 2025. Funders who remain want partners who bring something to the table."),
-    "how": ("How it works", HOW, "Frame the case, look inward first, then look outward. Pippa does the reading."),
+    "home": ("Pippa", HOME, "Pippa reads what you hold, and shows you what to ask for, and from whom."),
+    "why": ("Why now", WHY, "Outside money is shrinking. Most organisations still depend on it. Pippa makes every ask count."),
+    "how": ("How it works", HOW, "Pippa researches. Pippa advises. You decide."),
     "team": ("Meet the team", TEAM, "Maahi Gupta and Andras Vamos-Goldman."),
     "contact": ("Contact", CONTACT, "Getting access, your documents, and working with us."),
     "access": ("Request access", ACCESS_PAGE, "Request access to the Pippa pilot."),
