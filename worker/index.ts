@@ -1,7 +1,7 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
-import type { AnalyzeRequest, CaseRecord, SearchRequest, Tool } from "../shared/types";
-import { normalizeClarify, normalizeFunder, normalizeResources, normalizeSearch } from "../shared/normalize";
-import { CLARIFY_TOOL, FUNDER_TOOL, RESOURCES_TOOL, SEARCH_BRIEF, searchContent, systemPrompt, userContent } from "./prompts";
+import type { AnalyzeRequest, CaseRecord, PursueResult, SearchRequest, Tool } from "../shared/types";
+import { normalizeClarify, normalizeFunder, normalizePursue, normalizeResources, normalizeSearch, redactPursue } from "../shared/normalize";
+import { CLARIFY_TOOL, FUNDER_TOOL, PURSUE_BRIEF, RESOURCES_TOOL, SEARCH_BRIEF, pursueContent, searchContent, systemPrompt, userContent } from "./prompts";
 import playbook from "./playbook.md";
 
 export interface Env {
@@ -229,6 +229,27 @@ async function searchClaude(env: Env, kase: CaseRecord, body: SearchRequest) {
   return normalizeSearch(parsed, [...sources].map(([url, title]) => ({ url, title })), today);
 }
 
+/** Where to pursue: one plain call, JSON back in text. */
+async function pursueClaude(env: Env, kase: CaseRecord): Promise<PursueResult> {
+  const system = `${playbook}\n\n---\n\n${PURSUE_BRIEF}`;
+  let lastErr = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const res = await fetch(env.ANTHROPIC_URL || "https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({ model: env.MODEL, max_tokens: 3000, system, messages: [{ role: "user", content: pursueContent(kase) }] }),
+    });
+    const raw = await res.text();
+    if (!res.ok) throw new Error(explainAnthropicError(res.status, raw, env.MODEL));
+    const data = JSON.parse(raw) as { content: ContentBlock[] };
+    const text = data.content.filter((b) => b.type === "text").map((b) => b.text || "").join("");
+    const parsed = jsonFromText(text);
+    if (parsed) return normalizePursue(parsed);
+    lastErr = "Pippa couldn't put the options together.";
+  }
+  throw new Error(lastErr + " Try again in a moment.");
+}
+
 async function handleApi(req: Request, env: Env, url: URL): Promise<Response> {
   const email = await getEmail(req, env);
   if (!email) return fail(401, "Please sign in with the email you were invited on.");
@@ -292,7 +313,8 @@ async function handleApi(req: Request, env: Env, url: URL): Promise<Response> {
     const r = await env.DB.prepare("SELECT id, tool, title, case_id, need, output, created_at FROM runs WHERE id = ?1 AND email = ?2")
       .bind(runMatch[1], email).first<{ need: string; output: string }>();
     if (!r) return fail(404, "Not found.");
-    return json({ ...r, need: JSON.parse(r.need), output: JSON.parse(r.output) });
+    const output = JSON.parse(r.output);
+    return json({ ...r, need: JSON.parse(r.need), output: (r as { tool?: string }).tool === "pursue" ? redactPursue(output, isOnline(env, email)) : output });
   }
   if (runMatch && method === "DELETE") {
     await env.DB.prepare("DELETE FROM runs WHERE id = ?1 AND email = ?2").bind(runMatch[1], email).run();
@@ -316,7 +338,9 @@ async function handleApi(req: Request, env: Env, url: URL): Promise<Response> {
     if (history[0]?.role !== "user") history.shift();
     if (!history.length) return fail(400, "Ask a question first.");
 
-    const system = `${systemPrompt(run.tool)}
+    const shown =
+      (run.tool as string) === "pursue" ? JSON.stringify(redactPursue(JSON.parse(run.output) as PursueResult, isOnline(env, email))) : run.output;
+    const system = `${systemPrompt(run.tool === "resources" ? "resources" : "funder")}
 
 ---
 
@@ -328,7 +352,7 @@ MODE: FOLLOW-UP QUESTIONS. The analysis below is finished. The user is asking ab
 - After your answer, write a line with only "---", then up to 3 short follow-up questions the user might want to ask next, one per line. Write them in the user's voice, each under 10 words, specific to this analysis.
 
 THE ANALYSIS (${run.title}):
-${run.output}
+${shown}${(run.tool as string) === "pursue" ? "\n\nSome options are locked for this account. Never describe a locked option beyond its title; if asked, say it unlocks with an upgraded plan." : ""}
 
 WHAT THE USER TOLD PIPPA:
 ${run.need}`;
@@ -389,6 +413,27 @@ ${run.need}`;
         .bind(id, email, kase?.id ?? null, body.tool, title, JSON.stringify({ need: body.need, answers: body.answers ?? [] }), JSON.stringify(out))
         .run();
       return json({ id, title, output: out });
+    } catch (e) {
+      return fail(502, e instanceof Error ? e.message : "Something went wrong.");
+    }
+  }
+
+  // Where to pursue: options from the case and up-front terms. Two open; the rest for upgraded accounts.
+  if (path === "/api/pursue" && method === "POST") {
+    if (!(await hasAccepted(env, email))) return fail(403, "Please accept the Terms of Use and Privacy Notice first (reload the page).");
+    const body = (await req.json().catch(() => null)) as { caseId?: string } | null;
+    if (!body?.caseId) return fail(400, "Save your case first. Pippa works from it.");
+    const kase = await loadCase(env, email, body.caseId);
+    if (!kase) return fail(404, "That case wasn't found. Save it first.");
+    if (!(await takeQuota(env, email, "run"))) return fail(429, `You've reached today's limit of ${env.DAILY_RUN_LIMIT || "15"} analyses. It resets at midnight UTC.`);
+    try {
+      const out = await pursueClaude(env, kase);
+      const id = crypto.randomUUID();
+      const title = `Where to pursue: ${kase.title}`;
+      await env.DB.prepare("INSERT INTO runs (id, email, case_id, tool, title, need, output) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)")
+        .bind(id, email, kase.id, "pursue", title, "{}", JSON.stringify(out))
+        .run();
+      return json({ id, title, output: redactPursue(out, isOnline(env, email)) });
     } catch (e) {
       return fail(502, e instanceof Error ? e.message : "Something went wrong.");
     }

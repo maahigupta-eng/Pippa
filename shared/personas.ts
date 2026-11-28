@@ -8,7 +8,7 @@ export interface Persona {
   label: string;
   blurb: string;
   section: string; // heading above the profile fields
-  fields: Record<keyof Omit<CaseProfile, "who" | "purpose">, [string, string]>; // label, hint
+  fields: Record<"office" | "programmes" | "served" | "scale", [string, string]>; // label, hint
   internalHint: string[]; // what to upload for "Internal resources"
   amountHint: string;
   /** One sample answer per field, shown behind "See an example". Invented, at the level of detail Pippa needs. */

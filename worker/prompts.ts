@@ -12,6 +12,12 @@ export function caseLines(kase: CaseRecord | null): string[] {
     `Why they're here: ${kase.profile.purpose || "not given"}`,
     ...(["office", "programmes", "served", "scale"] as const).map((k) => `${p.fields[k][0]}: ${kase.profile[k] || "not given"}`),
     ...(["problem", "mission", "stakeholders", "value"] as const).map((k) => `${p.challenge[k][0]}: ${kase.challenge[k] || "not given"}`),
+    "UP FRONT (the user's terms, settled before any ask)",
+    `Range needed, and what they'd accept: ${kase.profile.range || "not given"}`,
+    `Raised internally so far: ${kase.profile.raised || "not given"}`,
+    `Support they prefer: ${kase.profile.support || "not given"}`,
+    `Whose money they won't take: ${kase.profile.avoid || "not given"}`,
+    `What more money would buy (tiers): ${kase.profile.tiers || "not given"}`,
     "",
   ];
 }
@@ -240,3 +246,20 @@ export const RESOURCES_TOOL = {
     required: ["document_type", "document_summary", "headline", "opportunities", "top", "leverage", "cautions", "unverified", "next_action", "next_owner", "next_within"],
   },
 };
+
+// ---------- Where to pursue ----------
+export const PURSUE_BRIEF = `MODE: WHERE TO PURSUE
+
+From the case and the user's up-front terms, suggest where they should pursue resources. Each option is a route: a kind of funder or investor, or a specific well-known programme, that fits this user's constraints (range, preferred support, reporting they can carry, values) and their stage. Rank best first. Respect the up-front terms: if they don't want loans, don't lead with loans; if they named funders to avoid, exclude them and similar ones.
+
+For each option give the criteria a good match must meet, so the user can test any funder or investor against them. Be specific to this user. Never invent a named programme you are not confident exists; prefer a precise description of the type.
+
+Reply with only one JSON object, no prose:
+{"summary": "under 35 words",
+ "options": [{"route": "under 10 words", "fit": "strong | good | stretch", "why": "under 30 words, tied to the case and terms", "criteria": ["3 to 4 tests a match must pass, each under 12 words"], "form": "grant, loan, in kind, partnership, investment, or a mix", "ask": "a range to ask for, tied to their range", "watch_out": "one risk, under 20 words"}],
+ "next_step": {"action": "under 25 words", "owner": "You", "within": "a timeframe"}}
+Give 5 or 6 options.`;
+
+export function pursueContent(kase: CaseRecord): string {
+  return [...caseLines(kase), "Suggest where to pursue now. Reply with the JSON object only."].join("\n");
+}

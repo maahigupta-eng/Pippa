@@ -4,7 +4,8 @@ import { api } from "./api";
 
 type Msg = { role: "user" | "assistant"; content: string; followups?: string[] };
 
-const SUGGESTIONS: Record<Tool | "search", string[]> = {
+const SUGGESTIONS: Record<Tool | "search" | "pursue", string[]> = {
+  pursue: ["Which route should I start with?", "How do I find funders that pass these tests?", "How should I pitch the top route?", "What would make the stretch options realistic?"],
   search: [
     "Which of these should I apply to first?",
     "How should I tailor my pitch for the top lead?",
@@ -56,7 +57,7 @@ function Formatted({ text }: { text: string }) {
   return <>{blocks}</>;
 }
 
-export default function AskPippa({ runId, tool }: { runId: string; tool: Tool | "search" }) {
+export default function AskPippa({ runId, tool }: { runId: string; tool: Tool | "search" | "pursue" }) {
   const [open, setOpen] = useState(false);
   const [big, setBig] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);

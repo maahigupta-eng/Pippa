@@ -30,6 +30,12 @@ export interface CaseProfile {
   programmes: string;
   served: string;
   scale: string;
+  /** Up front: settled before any ask. All optional. */
+  range?: string;
+  raised?: string;
+  support?: string; // comma-separated: Grant, Loan, In kind, Partnership, Investment
+  avoid?: string;
+  tiers?: string;
 }
 
 export interface CaseChallenge {
@@ -127,7 +133,7 @@ export interface ResourcesResult {
 
 export interface RunRecord {
   id: string;
-  tool: Tool | "search";
+  tool: Tool | "search" | "pursue";
   title: string;
   created_at: string;
   case_id?: string | null;
@@ -161,4 +167,22 @@ export interface SearchRequest {
   caseId: string;
   focus: string;
   region: string;
+}
+
+// ---------- Where to pursue ----------
+export interface PursueOption {
+  route: string;
+  fit: "strong" | "good" | "stretch";
+  why: string;
+  criteria: string[];
+  form: string;
+  ask: string;
+  watch_out: string;
+  locked?: boolean;
+}
+export interface PursueResult {
+  summary: string;
+  options: PursueOption[];
+  locked_count: number;
+  next_step: { action: string; owner: string; within: string };
 }

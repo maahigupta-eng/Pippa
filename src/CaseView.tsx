@@ -2,6 +2,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { CaseChallenge, CaseProfile, CaseRecord } from "../shared/types";
 import { api } from "./api";
 import AutoText from "./AutoText";
+import { PursueCard } from "./Pursue";
+import Thinking from "./Thinking";
+import type { PursueResult } from "../shared/types";
 import { PERSONAS, PURPOSES, persona } from "../shared/personas";
 
 const EMPTY_PROFILE: CaseProfile = { office: "", programmes: "", served: "", scale: "" };
@@ -23,6 +26,14 @@ function Example({ text }: { text: string }) {
     </div>
   );
 }
+
+const SUPPORT = ["Grant", "Loan", "In kind", "Partnership", "Investment", "Prize"];
+const UPFRONT: [("range" | "raised" | "avoid" | "tiers"), string, string][] = [
+  ["range", "The range", "What you need, and the least you'd accept. e.g. 150,000 ideal, 90,000 workable"],
+  ["raised", "Raised internally", "What you've already covered from your own resources"],
+  ["avoid", "Whose money you won't take", "Sectors, funders or investors that clash with your values"],
+  ["tiers", "What more money buys", "Give us X and we deliver Y. Give us 2X and we deliver more"],
+];
 
 const countDone = (vals: (string | undefined)[]) => vals.filter((v) => v && v.trim()).length;
 
@@ -62,6 +73,22 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
   const [status, setStatus] = useState<string | null>(null);
   const who = persona(profile.who);
   const [openStep, setOpenStep] = useState(0);
+  const [pursuing, setPursuing] = useState(false);
+  const [pursueError, setPursueError] = useState<string | null>(null);
+  const [pursued, setPursued] = useState<{ id: string; output: PursueResult } | null>(null);
+  async function runPursue() {
+    if (current === "new") return;
+    setPursuing(true);
+    setPursueError(null);
+    try {
+      const r = await api.pursue(current);
+      setPursued({ id: r.id, output: r.output });
+    } catch (e) {
+      setPursueError((e as Error).message);
+    } finally {
+      setPursuing(false);
+    }
+  }
   function goTo(i: number) {
     setOpenStep(i);
     setTimeout(() => document.getElementById(`case-step-${i + 1}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
@@ -78,6 +105,8 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
     setChallenge(c?.challenge ?? EMPTY_CHALLENGE);
     setStatus(null);
     setOpenStep(c ? 1 : 0);
+    setPursued(null);
+    setPursueError(null);
   }, [current, cases]);
 
   async function save(asNew = false) {
@@ -220,6 +249,46 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
         ))}
       </CaseStep>
 
+      <CaseStep
+        n={4}
+        title="Up front"
+        open={openStep === 3}
+        onToggle={() => setOpenStep(openStep === 3 ? -1 : 3)}
+        summary={profile.range ? `Range: ${profile.range}` : "Your terms before any ask (optional)"}
+      >
+        <p className="muted small">Settle these before you ask anyone. Pippa uses them to rank funders and investors for you.</p>
+        {UPFRONT.slice(0, 2).map(([k, label, hint]) => (
+          <label className="field" key={k}>
+            <span>{label}</span>
+            <AutoText value={profile[k] || ""} placeholder={hint} onChange={(v) => setProfile({ ...profile, [k]: v })} />
+          </label>
+        ))}
+        <h3 className="step-q">Support you'd prefer</h3>
+        <div className="chips" role="group" aria-label="Support you'd prefer">
+          {SUPPORT.map((x) => {
+            const on = (profile.support || "").split(",").map((t) => t.trim()).filter(Boolean);
+            const active = on.includes(x);
+            return (
+              <button
+                type="button"
+                key={x}
+                aria-pressed={active}
+                className={"chip" + (active ? " on" : "")}
+                onClick={() => setProfile({ ...profile, support: (active ? on.filter((t) => t !== x) : [...on, x]).join(", ") })}
+              >
+                {x}
+              </button>
+            );
+          })}
+        </div>
+        {UPFRONT.slice(2).map(([k, label, hint]) => (
+          <label className="field" key={k}>
+            <span>{label}</span>
+            <AutoText value={profile[k] || ""} placeholder={hint} onChange={(v) => setProfile({ ...profile, [k]: v })} />
+          </label>
+        ))}
+      </CaseStep>
+
       <div className="cta-row case-actions">
         <button className="primary" onClick={() => save(false)} disabled={!title.trim()}>
           {current === "new" ? "Save case" : "Save changes"}
@@ -244,6 +313,27 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
             Delete case
           </button>
         </div>
+      )}
+      {current !== "new" && (
+        <section className="pursue-panel">
+          <div className="pursue-head">
+            <div>
+              <h2>Where to pursue</h2>
+              <p className="muted">Pippa reads your case and your up-front terms, then suggests the routes that fit. Save first if you've made changes.</p>
+            </div>
+            <button className="primary" onClick={runPursue} disabled={pursuing}>
+              {pursuing ? "Thinking…" : pursued ? "Suggest again" : "Suggest where to pursue"}
+            </button>
+          </div>
+          {pursuing && <Thinking kind="pursue" />}
+          {pursueError && <div className="notice error">{pursueError}</div>}
+          {pursued && <PursueCard r={pursued.output} />}
+          {pursued && (
+            <p className="muted small">
+              Saved to <a href={`#/run/${pursued.id}`}>your saved analyses</a>, where you can ask Pippa about it.
+            </p>
+          )}
+        </section>
       )}
     </section>
   );

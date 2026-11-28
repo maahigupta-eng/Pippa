@@ -1,6 +1,6 @@
 // Make AI output safe to display, whatever shape it came back in.
 // Used by the Worker (before saving) and by the page (for older saved runs).
-import type { ClarifyResult, Fit, FunderResult, Level, Opportunity, ResourcesResult, SearchResult, Verdict } from "./types";
+import type { ClarifyResult, Fit, FunderResult, Level, Opportunity, PursueResult, ResourcesResult, SearchResult, Verdict } from "./types";
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
@@ -200,4 +200,32 @@ export function normalizeSearch(raw: unknown, sources: { title: string; url: str
     searched_on: searchedOn,
     sources: sources.filter((s) => /^https?:\/\//.test(s.url)).slice(0, 20),
   };
+}
+
+export function normalizePursue(raw: unknown): PursueResult {
+  const r = unwrap(raw, "options");
+  const options = (Array.isArray(r.options) ? r.options : [])
+    .map((x) => asObj(x))
+    .filter((x): x is Obj => !!x)
+    .map((o) => {
+      const fit = str(o.fit).toLowerCase() as Fit;
+      return {
+        route: str(o.route, "Untitled route"),
+        fit: FITS.includes(fit) ? fit : "good",
+        why: str(o.why),
+        criteria: list(o.criteria).slice(0, 5),
+        form: str(o.form),
+        ask: str(o.ask),
+        watch_out: str(o.watch_out),
+      };
+    })
+    .slice(0, 6);
+  return { summary: str(r.summary), options, locked_count: 0, next_step: step(r) };
+}
+
+/** Free accounts see the first two options in full; the rest keep only their title. */
+export function redactPursue(r: PursueResult, online: boolean, open = 2): PursueResult {
+  if (online) return { ...r, locked_count: 0 };
+  const options = r.options.map((o, i) => (i < open ? o : { route: o.route, fit: o.fit, why: "", criteria: [], form: "", ask: "", watch_out: "", locked: true }));
+  return { ...r, options, locked_count: Math.max(0, r.options.length - open) };
 }

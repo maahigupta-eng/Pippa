@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
-import type { FunderResult, Level, Opportunity, ResourcesResult, SearchResult, Tool } from "../shared/types";
+import type { FunderResult, Level, Opportunity, PursueResult, ResourcesResult, SearchResult, Tool } from "../shared/types";
 import { FunderLegend, ResourcesLegend } from "./Legend";
 import { normalizeFunder, normalizeResources } from "../shared/normalize";
 import AskPippa from "./AskPippa";
 import { SearchCard } from "./Online";
+import { PursueCard } from "./Pursue";
 import { session } from "./session";
 
 // ---------- Small building blocks ----------
@@ -133,11 +134,13 @@ function JumpBar() {
 }
 
 /** The result plus the Ask Pippa panel. */
-export function ResultView({ tool, output, runId }: { tool: Tool | "search"; output: unknown; runId?: string }) {
+export function ResultView({ tool, output, runId }: { tool: Tool | "search" | "pursue"; output: unknown; runId?: string }) {
   return (
     <>
       <JumpBar key={runId || tool} />
-      {tool === "search" ? (
+      {tool === "pursue" ? (
+        <PursueCard r={output as PursueResult} />
+      ) : tool === "search" ? (
         <SearchCard r={output as SearchResult} />
       ) : tool === "funder" ? (
         <FunderCard r={output as FunderResult} />
