@@ -712,3 +712,18 @@ h2 { font-size: clamp(2.2rem, 4vw, 3.4rem); }
 .story-grid { align-items: stretch; }
 .story-panel { align-self: stretch; }
 @media (max-width: 980px) { .story-panel { padding: 32px; } }
+
+/* Photos: restrained colour block behind each portrait */
+.person .photo::before { display: block; border-radius: 6px; transform: translate(10px, 10px); background: color-mix(in srgb, var(--mark) 55%, var(--paper)); transition: none; }
+.person .photo.alt::before { background: color-mix(in srgb, var(--green-2) 45%, var(--paper)); }
+.person .photo img { border-radius: 6px; }
+.person:hover .photo::before { transform: translate(10px, 10px); }
+.person .photo { margin-bottom: 34px; }
+
+/* Write to us: fixed columns so names, roles and emails line up */
+.write-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
+.write-mail { text-decoration-skip-ink: none; }
+@media (max-width: 760px) { .write-card { grid-template-columns: 1fr; } }
+.story-grid { align-items: start; }
+.story-panel { align-self: start; position: sticky; top: 140px; }
+@media (max-width: 980px) { .story-panel { position: static; } }
