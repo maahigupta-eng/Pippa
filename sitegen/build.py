@@ -232,10 +232,23 @@ HOME = f"""<section class="hero wrap">
 
 WHY = f"""<section class="page-head wrap">
   <h1 class="split">Why now</h1>
-  <p class="page-lede" data-reveal>Outside money is shrinking. Most organisations still depend on it. That makes every ask count.</p>
+  <p class="page-lede" data-reveal>Aid and philanthropic funding are falling, and most organisations still rely on them, so every request has to work harder than it used to.</p>
+</section>
+<section class="decide">
+  <div class="wrap decide-grid">
+    <h2 data-reveal>Pippa researches.<br />Pippa advises.<br />You decide.</h2>
+    <div data-reveal>
+      <p class="decide-lede">Every finding is sourced and every verdict comes with its reasons, so the final call always stays with you.</p>
+      <dl class="decide-list">
+        <div><dt>Sourced</dt><dd>Each point leads back to the line or page it came from.</dd></div>
+        <div><dt>Explained</dt><dd>Verdicts come with reasons, and with what would change them.</dd></div>
+        <div><dt>Yours</dt><dd>Pippa never writes your proposal or decides for you.</dd></div>
+      </dl>
+    </div>
+  </div>
 </section>
 {CHART}
-<section class="wrap block">
+<section class="wrap block block-tight">
   <div class="block-head" data-reveal><h2>The gap Pippa fills.</h2><p>Funders and investors have changed what they look for. Most asks haven't.</p></div>
   <div class="gap">
     <div class="gap-side gap-old" data-reveal>
@@ -249,21 +262,6 @@ WHY = f"""<section class="page-head wrap">
     </div>
   </div>
   <p class="gap-bridge" data-reveal><b>How Pippa helps.</b> It highlights the resources you have, shows which funders and investors would value your project most, and helps you build an ask around them.</p>
-</section>
-<section class="decide">
-  <div class="wrap decide-grid">
-    <div data-reveal>
-      <h2>Pippa researches.<br />Pippa advises.<br />You decide.</h2>
-    </div>
-    <div data-reveal>
-      <p class="decide-lede">Every finding sourced. Every verdict explained. Every risk named. The call is yours.</p>
-      <dl class="decide-list">
-        <div><dt>Sourced</dt><dd>Each point leads back to its line or page.</dd></div>
-        <div><dt>Explained</dt><dd>Verdicts come with reasons, and what would change them.</dd></div>
-        <div><dt>Yours</dt><dd>Pippa never writes your proposal or decides for you.</dd></div>
-      </dl>
-    </div>
-  </div>
 </section>"""
 
 HOW = f"""<section class="page-head wrap">
@@ -273,8 +271,8 @@ HOW = f"""<section class="page-head wrap">
 <section class="wrap block roles-block">
   <ol class="steps roles" id="steps">
     <li data-reveal><span class="step-n">1</span><div>
-      <p class="role-k">Internal resources</p>
-      <h2 class="role-h">Reading what you hold.</h2>
+      <h2 class="role-h">Internal resources</h2>
+      <p class="role-sub">Reading what you hold.</p>
       <p class="role-p">Before any ask, Pippa reads your records for four kinds of resource.</p>
       <dl class="defs">
         <div><dt>Human</dt><dd>In-house expertise you could offer to paying clients.</dd></div>
@@ -284,22 +282,22 @@ HOW = f"""<section class="page-head wrap">
       </dl>
     </div></li>
     <li data-reveal><span class="step-n">2</span><div>
-      <p class="role-k">External resources</p>
-      <h2 class="role-h">Choosing who to ask, and how.</h2>
+      <h2 class="role-h">External resources</h2>
+      <p class="role-sub">Choosing who to ask, and how.</p>
       <div class="phases">
-        <article><p class="phase-n">Up front</p><h3>Know your terms</h3><ul><li>The range you need, and what you'd accept</li><li>What you've raised internally</li><li>The support you prefer: grant, loan, in kind</li><li>Whose values fit yours</li><li>Tiers: give us X, we deliver Y. Give us 2X, we deliver more</li></ul></article>
+        <article><p class="phase-n">Up front</p><h3>Know your terms</h3><p>As you build your case with Pippa, you settle the range you need and what you would accept, what you have already raised internally, the kind of support you prefer, whose values fit yours, and what more money would let you deliver. Clear terms lead to clear, useful answers.</p></article>
         <article><p class="phase-n">The ask</p><h3>Rank, then approach</h3><p>Pippa ranks funders and investors against your terms and past relationships, so the right one hears the right ask first.</p></article>
-        <article class="phase-plan"><p class="phase-n">Down back <span class="plan-tag">Corporate plan</span></p><h3>Keep the circle wide</h3><p>Pippa keeps watching your funders and investors, and finds new ones. If one steps back, you already know who to call.</p><p class="phase-quote">There is no such thing as forever funding.</p></article>
+        <article><p class="phase-n">Down back</p><h3>Keep the circle wide</h3><p>Pippa keeps watching your funders and investors, and finds new ones. If one steps back, you already know who to call.</p><p class="phase-quote">There is no such thing as forever funding.</p></article>
       </div>
     </div></li>
     <li data-reveal><span class="step-n">3</span><div>
-      <p class="role-k">Contracting <span class="plan-tag soon">Coming soon</span></p>
-      <h2 class="role-h">Through the fine print.</h2>
+      <h2 class="role-h">Contracting <span class="plan-tag soon">Coming soon</span></h2>
+      <p class="role-sub">Through the fine print.</p>
       <p class="role-p">When a funder or investor comes back with questions or conditions, Pippa drafts answers from your case and flags the terms to check.</p>
     </div></li>
     <li data-reveal><span class="step-n">4</span><div>
-      <p class="role-k">Reporting <span class="plan-tag soon">Coming soon</span></p>
-      <h2 class="role-h">Long after the grant.</h2>
+      <h2 class="role-h">Reporting <span class="plan-tag soon">Coming soon</span></h2>
+      <p class="role-sub">Long after the grant.</p>
       <p class="role-p">Pippa tracks what you promised: outcomes, deadlines, spend. It drafts report sections from your updates and spots gaps early.</p>
     </div></li>
   </ol>
@@ -325,6 +323,23 @@ TEAM = f"""<section class="page-head wrap">
       <p class="links"><a href="mailto:andrasvg@gmail.com">andrasvg@gmail.com</a><a href="https://www.linkedin.com/in/andras-vamos-goldman-72563a31/" target="_blank" rel="noreferrer">LinkedIn</a></p>
     </article>
   </div>
+</section>
+<section class="story">
+  <div class="wrap story-grid">
+    <div class="story-panel" data-reveal><img src="/img/quo-vadis.png" alt="Quo Vadis, social business training" width="1200" height="220" /></div>
+    <div class="story-copy" data-reveal>
+      <h2>Our story</h2>
+      <p class="story-lede">Pippa began in a classroom.</p>
+      <p>It grew out of Quo Vadis, the social business training course we teach together. The pilot ran over four weeks with a cohort of national directors from SOS Children's Villages International, the people who keep care, education and family programmes funded across their countries.</p>
+      <p>The course traces how the funding world has changed and where it is heading, how to find resources inside an organisation before asking anyone outside it, how to approach funders and investors on terms that work for both sides, and how a social business model can shift the system an organisation works within. Participants worked through a live case: a network of schools in Ghana that used an impact-linked loan to build new classrooms.</p>
+      <p>When the course ended, every participant gained access to Pippa for a limited time, so the thinking from the sessions could go straight to work on their own cases. That pilot is where Pippa started. It is now open to organisations and individuals alike.</p>
+      <dl class="story-facts">
+        <div><dt>Four weeks</dt><dd>Live sessions built around a real case.</dd></div>
+        <div><dt>The cohort</dt><dd>National directors from SOS Children's Villages International.</dd></div>
+        <div><dt>Afterwards</dt><dd>Limited-time access to Pippa for every participant.</dd></div>
+      </dl>
+    </div>
+  </div>
 </section>"""
 
 ICON_KEY = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12.5 12H21M18 12v3M21 12v2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>'
@@ -345,7 +360,15 @@ CONTACT = f"""<section class="faq wrap">
   <div class="support" data-reveal>
     <div class="support-block"><span class="support-icon">{ICON_KEY}</span><div><h2>Getting access</h2><p>Pippa is in early access. Tell us about your work and we'll set you up.</p><a class="tlink" href="{ACCESS}">Request access {ARROW}</a></div></div>
     <div class="support-block"><span class="support-icon">{ICON_DOC}</span><div><h2>Your documents</h2><p>Files are read, never kept. Nothing you share trains AI models.</p><a class="tlink" href="/privacy">How we handle data {ARROW}</a></div></div>
-    <div class="support-block"><span class="support-icon">{ICON_HAND}</span><div><h2>Working with us</h2><p>Partnerships, collaborations or press. We'll reply faster than you can say shukriya.</p><a class="tlink" href="mailto:maahigupta@gmail.com,andrasvg@gmail.com?subject=Pippa">Email the team {ARROW}</a></div></div>
+    <div class="support-block"><span class="support-icon">{ICON_HAND}</span><div><h2>Working with us</h2><p>Partnerships, collaborations or press. We'll reply faster than you can say shukriya.</p><a class="tlink" href="#write">Write to us {ARROW}</a></div></div>
+  </div>
+  <div class="write" id="write" data-reveal>
+    <h2>Write to us</h2>
+    <p class="write-lede">Email either of us directly. We read everything.</p>
+    <div class="write-cards">
+      <div class="write-card"><p class="write-name">Maahi Gupta</p><p class="write-role">Design and build</p><a class="write-mail" href="mailto:maahigupta@gmail.com?subject=Pippa">maahigupta@gmail.com</a><button type="button" class="copy" data-copy="maahigupta@gmail.com">Copy email</button></div>
+      <div class="write-card"><p class="write-name">Andras Vamos-Goldman</p><p class="write-role">Concept and method</p><a class="write-mail" href="mailto:andrasvg@gmail.com?subject=Pippa">andrasvg@gmail.com</a><button type="button" class="copy" data-copy="andrasvg@gmail.com">Copy email</button></div>
+    </div>
   </div>
   <div class="qa" id="questions">
     <h2 class="qa-title" data-reveal>Questions</h2>
@@ -405,7 +428,7 @@ PRIVACY_PAGE = """<section class="page-head wrap narrow">
 
 BODIES = {
     "home": ("Pippa", HOME, "Pippa reads what you hold, and shows you what to ask for, and from whom."),
-    "why": ("Why now", WHY, "Outside money is shrinking. Most organisations still depend on it. Pippa makes every ask count."),
+    "why": ("Why now", WHY, "Aid and philanthropic funding are falling, and most organisations still rely on them. Pippa helps every request work harder."),
     "how": ("How it works", HOW, "Pippa researches. Pippa advises. You decide."),
     "team": ("Meet the team", TEAM, "Maahi Gupta and Andras Vamos-Goldman."),
     "contact": ("Contact", CONTACT, "Getting access, your documents, and working with us."),
