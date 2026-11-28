@@ -232,13 +232,3 @@
   })();
 })();
 
-// Copy email buttons on Contact
-document.querySelectorAll("[data-copy]").forEach((b) => {
-  b.addEventListener("click", async () => {
-    const v = b.getAttribute("data-copy");
-    try { await navigator.clipboard.writeText(v); }
-    catch { const t = document.createElement("textarea"); t.value = v; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch {} t.remove(); }
-    const old = b.textContent; b.textContent = "Copied"; b.classList.add("done");
-    setTimeout(() => { b.textContent = old; b.classList.remove("done"); }, 1800);
-  });
-});

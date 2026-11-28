@@ -177,7 +177,7 @@ HOME = f"""<section class="hero wrap">
   </div>
   <div class="hero-panel">
   <figure class="reframe" id="reframe" aria-label="Examples of what Pippa finds in your documents">
-    <div class="rf-head"><span class="rf-title">Pippa is reading</span><span class="rf-status"><span class="pulse" aria-hidden="true"></span><span id="rf-src">Your asset register</span></span></div>
+    <div class="rf-head"><span class="rf-title">Pippa is reading</span><span class="rf-status"><span id="rf-src">Your asset register</span></span></div>
     <div class="rf-card rf-in"><p class="rf-k" id="rf-k-in">From your register</p><p class="rf-text" id="rf-in">A hall, used two days a month</p></div>
     <div class="rf-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <div class="rf-card rf-out"><p class="rf-k">Pippa finds</p><p class="rf-text" id="rf-out"><mark>A training venue a partner could fund.</mark> About USD 12,000 a year.</p></div>
@@ -255,7 +255,7 @@ WHY = f"""<section class="page-head wrap">
       <p class="gap-k">What most asks lead with</p>
       <ul><li>A budget</li><li>A need</li><li>The wrong request</li></ul>
     </div>
-    <div class="gap-mid" aria-hidden="true"><span class="gap-line"></span><span class="gap-label">The gap</span><span class="gap-line"></span></div>
+    <div class="gap-mid" aria-hidden="true"></div>
     <div class="gap-side gap-new" data-reveal>
       <p class="gap-k">What funders and investors look for</p>
       <ul><li>Ideas that match their passion</li><li>A clear return</li><li>Partners with imagination</li></ul>
@@ -358,16 +358,16 @@ FAQS = [
 CONTACT = f"""<section class="faq wrap">
   <h1 class="faq-title split">How can we help?</h1>
   <div class="support" data-reveal>
-    <div class="support-block"><span class="support-icon">{ICON_KEY}</span><div><h2>Getting access</h2><p>Pippa is in early access. Tell us about your work and we'll set you up.</p><a class="tlink" href="{ACCESS}">Request access {ARROW}</a></div></div>
-    <div class="support-block"><span class="support-icon">{ICON_DOC}</span><div><h2>Your documents</h2><p>Files are read, never kept. Nothing you share trains AI models.</p><a class="tlink" href="/privacy">How we handle data {ARROW}</a></div></div>
-    <div class="support-block"><span class="support-icon">{ICON_HAND}</span><div><h2>Working with us</h2><p>Partnerships, collaborations or press. We'll reply faster than you can say shukriya.</p><a class="tlink" href="#write">Write to us {ARROW}</a></div></div>
+    <div class="support-block"><div><h2>Getting access</h2><p>Pippa is in early access. Tell us about your work and we'll set you up.</p><a class="tlink" href="{ACCESS}">Request access</a></div></div>
+    <div class="support-block"><div><h2>Your documents</h2><p>Files are read, never kept. Nothing you share trains AI models.</p><a class="tlink" href="/privacy">How we handle data</a></div></div>
+    <div class="support-block"><div><h2>Working with us</h2><p>Partnerships, collaborations or press. We'll reply faster than you can say shukriya.</p><a class="tlink" href="#write">Write to us</a></div></div>
   </div>
   <div class="write" id="write" data-reveal>
     <h2>Write to us</h2>
-    <p class="write-lede">Email either of us directly. We read everything.</p>
+    <p class="write-lede">Email either of us directly.</p>
     <div class="write-cards">
-      <div class="write-card"><p class="write-name">Maahi Gupta</p><p class="write-role">Design and build</p><a class="write-mail" href="mailto:maahigupta@gmail.com?subject=Pippa">maahigupta@gmail.com</a><button type="button" class="copy" data-copy="maahigupta@gmail.com">Copy email</button></div>
-      <div class="write-card"><p class="write-name">Andras Vamos-Goldman</p><p class="write-role">Concept and method</p><a class="write-mail" href="mailto:andrasvg@gmail.com?subject=Pippa">andrasvg@gmail.com</a><button type="button" class="copy" data-copy="andrasvg@gmail.com">Copy email</button></div>
+      <div class="write-card"><p class="write-name">Maahi Gupta</p><p class="write-role">Design and build</p><a class="write-mail" href="mailto:maahigupta@gmail.com?subject=Pippa">maahigupta@gmail.com</a></div>
+      <div class="write-card"><p class="write-name">Andras Vamos-Goldman</p><p class="write-role">Concept and method</p><a class="write-mail" href="mailto:andrasvg@gmail.com?subject=Pippa">andrasvg@gmail.com</a></div>
     </div>
   </div>
   <div class="qa" id="questions">
