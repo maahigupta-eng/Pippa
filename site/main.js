@@ -168,9 +168,9 @@
         weights.push(makeWeight(L[i], "in", i, now + 200 + i * 640));
         weights.push(makeWeight(R[i], "ex", i, now + 520 + i * 640));
       }
-      cycleEnd = now + 520 + 2 * 640 + 400 + 2000;
+      cycleEnd = Infinity;
     };
-    let cycleEnd = 0, leaving = false, last = performance.now();
+    let cycleEnd = 0, leaving = false, last = performance.now(), done = false;
 
     const draw = () => {
       const { l, r } = ends();
@@ -218,11 +218,15 @@
       vel += (70 * (target - angle) - 7.5 * vel) * dt;
       angle += vel * dt;
       draw();
+      const settled = weights.length && weights.every((w) => w.landed && w.squash === 0) && Math.abs(vel) < 0.002 && Math.abs(angle) < 0.002;
+      if (settled) { angle = 0; draw(); running = false; done = true; return; }
       if (running) requestAnimationFrame(step);
     };
 
     let running = false;
-    if (reduced) {
+    let seen = false;
+    try { seen = localStorage.getItem("pippa.balanceSeen") === "1"; localStorage.setItem("pippa.balanceSeen", "1"); } catch {}
+    if (reduced || seen) {
       const [L, R] = SETS[0];
       for (let i = 0; i < 3; i++) { weights.push(makeWeight(L[i], "in", i, 0)); weights.push(makeWeight(R[i], "ex", i, 0)); }
       weights.forEach((w) => { w.y = 0; w.op = 1; });
@@ -231,7 +235,7 @@
       draw();
       new IntersectionObserver(([en]) => {
         const should = en.isIntersecting;
-        if (should && !running) { running = true; last = performance.now(); requestAnimationFrame(step); }
+        if (should && !running && !done) { running = true; last = performance.now(); requestAnimationFrame(step); }
         if (!should) running = false;
       }).observe(svg);
     }
