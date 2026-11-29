@@ -196,3 +196,8 @@ export const PURPOSES = [
 export function persona(key?: string): Persona {
   return PERSONAS.find((p) => p.key === key) ?? PERSONAS[0];
 }
+
+/** Organisations and social entrepreneurs hold assets worth reading; individuals (researchers, students, others) usually don't, so Pippa skips Internal resources for them and leads with grants. */
+export function lookInward(key?: string): boolean {
+  return !["researcher", "student", "individual"].includes(key ?? "organisation");
+}

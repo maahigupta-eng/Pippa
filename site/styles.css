@@ -727,3 +727,4 @@ h2 { font-size: clamp(2.2rem, 4vw, 3.4rem); }
 .story-grid { align-items: start; }
 .story-panel { align-self: start; position: sticky; top: 140px; }
 @media (max-width: 980px) { .story-panel { position: static; } }
+.page-head + .team-block { padding-top: clamp(40px, 4vw, 56px); padding-bottom: clamp(64px, 7vw, 96px); }

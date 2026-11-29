@@ -5,7 +5,7 @@ import AutoText from "./AutoText";
 import { PursueCard } from "./Pursue";
 import Thinking from "./Thinking";
 import type { PursueResult } from "../shared/types";
-import { PERSONAS, PURPOSES, persona } from "../shared/personas";
+import { PERSONAS, PURPOSES, lookInward, persona } from "../shared/personas";
 
 const EMPTY_PROFILE: CaseProfile = { office: "", programmes: "", served: "", scale: "" };
 const EMPTY_CHALLENGE: CaseChallenge = { problem: "", mission: "", stakeholders: "", value: "" };
@@ -65,13 +65,14 @@ function CaseStep(props: { n: number; title: string; open: boolean; onToggle: ()
   );
 }
 
-export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSaved: () => void }) {
+export default function CaseView({ cases, onSaved, focus }: { cases: CaseRecord[]; onSaved: () => void; focus?: "pursue" }) {
   const [current, setCurrent] = useState<string>("new");
   const [title, setTitle] = useState("");
   const [profile, setProfile] = useState<CaseProfile>(EMPTY_PROFILE);
   const [challenge, setChallenge] = useState<CaseChallenge>(EMPTY_CHALLENGE);
   const [status, setStatus] = useState<string | null>(null);
   const who = persona(profile.who);
+  const inward = lookInward(profile.who);
   const [openStep, setOpenStep] = useState(0);
   const [pursuing, setPursuing] = useState(false);
   const [pursueError, setPursueError] = useState<string | null>(null);
@@ -95,6 +96,12 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
   }
 
   useEffect(() => {
+    if (focus !== "pursue" || current === "new") return;
+    const t = setTimeout(() => document.getElementById("pursue")?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
+    return () => clearTimeout(t);
+  }, [focus, current]);
+
+  useEffect(() => {
     if (current === "new" && cases.length && !title) setCurrent(cases[0].id);
   }, [cases]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -115,7 +122,8 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
       const { id } = await api.saveCase({ id: current === "new" || asNew ? undefined : current, title, profile, challenge });
       onSaved();
       setCurrent(id);
-      setStatus(asNew ? "Saved as a new case. Next: step 2, internal resources." : "Saved. Next: step 2, internal resources.");
+      const nextStep = lookInward(profile.who) ? "Next: step 2, internal resources." : "Next: see the grants Pippa suggests below.";
+      setStatus(asNew ? `Saved as a new case. ${nextStep}` : `Saved. ${nextStep}`);
     } catch (e) {
       setStatus((e as Error).message);
     }
@@ -315,14 +323,18 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
         </div>
       )}
       {current !== "new" && (
-        <section className="pursue-panel">
+        <section className="pursue-panel" id="pursue">
           <div className="pursue-head">
             <div>
-              <h2>Where to pursue</h2>
-              <p className="muted">Pippa reads your case and your up-front terms, then suggests the routes that fit. Save first if you've made changes.</p>
+              <h2>{inward ? "Where to pursue" : "Grants to pursue"}</h2>
+              <p className="muted">
+                {inward
+                  ? "Pippa reads your case and your up-front terms, then suggests the routes that fit. Save first if you've made changes."
+                  : "Academic and individual work often comes with no grant attached. Pippa reads your case and suggests named grants, fellowships and awards that fit. Save first if you've made changes."}
+              </p>
             </div>
             <button className="primary" onClick={runPursue} disabled={pursuing}>
-              {pursuing ? "Thinking…" : pursued ? "Suggest again" : "Suggest where to pursue"}
+              {pursuing ? "Thinking…" : pursued ? "Suggest again" : inward ? "Suggest where to pursue" : "Suggest grants"}
             </button>
           </div>
           {pursuing && <Thinking kind="pursue" />}

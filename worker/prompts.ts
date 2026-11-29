@@ -260,6 +260,13 @@ Reply with only one JSON object, no prose:
  "next_step": {"action": "under 25 words", "owner": "You", "within": "a timeframe"}}
 Give 5 or 6 options.`;
 
+const INDIVIDUAL_PURSUE = `THIS USER IS AN INDIVIDUAL (researcher, academic, student or similar). Their work often comes with no grant attached, and they have no organisational assets to mobilise, so lead with money they can apply for themselves.
+- Make at least 4 of the options specific, named programmes you are confident exist and that this person could plausibly be eligible for: research council and government schemes, foundation grants, fellowships, residencies, book, writing and publication grants, travel and archive grants, early-career or doctoral awards, as fits the case.
+- Put the named programme and its funder in "route". In "ask", give the usual award size and the usual application cycle, and tell them to confirm the current deadline on the funder's site.
+- The remaining options can be precise types (for example, "university internal seed funds").
+- Check eligibility against what they told you: career stage, nationality or residence, discipline, institution. If eligibility is uncertain, say so in "watch_out".`;
+
 export function pursueContent(kase: CaseRecord): string {
-  return [...caseLines(kase), "Suggest where to pursue now. Reply with the JSON object only."].join("\n");
+  const individual = ["researcher", "student", "individual"].includes(kase.profile.who ?? "");
+  return [...caseLines(kase), ...(individual ? ["", INDIVIDUAL_PURSUE] : []), "", "Suggest where to pursue now. Reply with the JSON object only."].join("\n");
 }

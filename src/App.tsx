@@ -11,10 +11,11 @@ import { ConsentGate, Privacy, Terms } from "./Legal";
 import { ResultView } from "./Results";
 import { SITE } from "./config";
 import ErrorBoundary from "./ErrorBoundary";
+import { lookInward } from "../shared/personas";
 
 type View =
   | { name: "home" }
-  | { name: "classroom" }
+  | { name: "classroom"; focus?: "pursue" }
   | { name: "tool"; tool: Tool }
   | { name: "saved" }
   | { name: "run"; id: string }
@@ -27,6 +28,7 @@ type View =
 function readHash(): View {
   const h = location.hash.replace(/^#\/?/, "");
   if (h === "case" || h === "classroom") return { name: "classroom" };
+  if (h === "grants") return { name: "classroom", focus: "pursue" };
   if (h === "funder") return { name: "tool", tool: "funder" };
   if (h === "resources") return { name: "tool", tool: "resources" };
   if (h === "saved") return { name: "saved" };
@@ -88,9 +90,12 @@ export default function App() {
   }, [refreshCases]);
 
   // The three steps of the method, in order; then the reference pages.
+  const inward = lookInward(cases[0]?.profile.who);
   const steps: [string, string, string, boolean][] = [
-    ["case", "1", "Your case", view.name === "classroom"],
-    ["resources", "2", "Internal resources", view.name === "tool" && view.tool === "resources"],
+    ["case", "1", "Your case", view.name === "classroom" && !(view.focus === "pursue" && !inward)],
+    inward
+      ? ["resources", "2", "Internal resources", view.name === "tool" && view.tool === "resources"]
+      : ["grants", "2", "Grants to pursue", view.name === "classroom" && view.focus === "pursue"],
     ["funder", "3", "Funder check", view.name === "tool" && view.tool === "funder"],
   ];
   const more: [string, string, boolean][] = [
@@ -133,7 +138,7 @@ export default function App() {
         <ErrorBoundary resetKey={location.hash}>
         {authError && <div className="notice error">{authError}</div>}
         {view.name === "home" && <Home cases={cases} />}
-        {view.name === "classroom" && <CaseView cases={cases} onSaved={refreshCases} />}
+        {view.name === "classroom" && <CaseView cases={cases} onSaved={refreshCases} focus={view.focus} />}
         {view.name === "tool" && <ToolFlow key={view.tool} tool={view.tool} cases={cases} />}
         {view.name === "saved" && <Saved />}
         {view.name === "run" && <RunView id={view.id} />}
@@ -171,7 +176,8 @@ function Home({ cases }: { cases: CaseRecord[] }) {
   const lastOf = (tool: Tool) => runs?.find((r) => r.tool === tool);
   const fmt = (d: string) => new Date(d + "Z").toLocaleDateString(undefined, { day: "numeric", month: "short" });
   const caseDone = cases.length > 0;
-  const resDone = !!lastOf("resources");
+  const inward = lookInward(cases[0]?.profile.who);
+  const resDone = inward ? !!lastOf("resources") : !!runs?.find((r) => r.tool === "pursue");
   const funDone = !!lastOf("funder");
   const next = !caseDone ? 1 : !resDone ? 2 : 3;
 
@@ -185,15 +191,25 @@ function Home({ cases }: { cases: CaseRecord[] }) {
       done: caseDone,
       action: caseDone ? "Revisit" : "Set up your case",
     },
-    {
-      n: 2,
-      path: "resources",
-      title: "Internal resources",
-      blurb: "Find idle or underused space, equipment, skills, time and money you already have.",
-      status: resDone ? `Last run ${fmt(lastOf("resources")!.created_at)}` : "Not run yet",
-      done: resDone,
-      action: resDone ? "Run again" : "Look inward",
-    },
+    inward
+      ? {
+          n: 2,
+          path: "resources",
+          title: "Internal resources",
+          blurb: "Find idle or underused space, equipment, skills, time and money you already have.",
+          status: resDone ? `Last run ${fmt(lastOf("resources")!.created_at)}` : "Not run yet",
+          done: resDone,
+          action: resDone ? "Run again" : "Look inward",
+        }
+      : {
+          n: 2,
+          path: "grants",
+          title: "Grants to pursue",
+          blurb: "Grants, fellowships and other funding that fit your work, your stage and your terms.",
+          status: resDone ? "Suggestions saved" : "Not run yet",
+          done: resDone,
+          action: resDone ? "Suggest again" : "See grants",
+        },
     {
       n: 3,
       path: "funder",
@@ -208,7 +224,7 @@ function Home({ cases }: { cases: CaseRecord[] }) {
   return (
     <section className="landing">
       <div className="landing-head">
-        <h1>Look inward first. Then find the partners worth your time.</h1>
+        <h1>{inward ? "Look inward first. Then find the partners worth your time." : "Find the grants worth your time, and the right way to ask."}</h1>
         <p className="lead">Three steps. Pippa reads your documents and tells you plainly what's worth pursuing.</p>
       </div>
 

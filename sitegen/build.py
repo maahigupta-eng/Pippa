@@ -306,7 +306,7 @@ HOW = f"""<section class="page-head wrap">
 TEAM = f"""<section class="page-head wrap">
   <h1 class="split">Meet the team</h1>
 </section>
-<section class="wrap block">
+<section class="wrap block team-block">
   <div class="people">
     <article class="person" data-reveal>
       <div class="photo"><img src="/img/maahi.jpg" alt="Maahi Gupta" width="480" height="480" /></div>
@@ -326,7 +326,7 @@ TEAM = f"""<section class="page-head wrap">
 </section>
 <section class="story">
   <div class="wrap story-grid">
-    <div class="story-panel" data-reveal><img src="/img/quo-vadis.png" alt="Quo Vadis, social business training" width="1200" height="220" /></div>
+    <div class="story-panel" data-reveal><img src="/img/quo-vadis.png" alt="Quo Vadis: where do we go from here?" width="1200" height="220" /></div>
     <div class="story-copy" data-reveal>
       <h2>Our story</h2>
       <p class="story-lede">Pippa began in a classroom.</p>
