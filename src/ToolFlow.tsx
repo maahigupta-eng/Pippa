@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { persona } from "../shared/personas";
+import { getWho } from "./session";
 import type { AnalyzeRequest, Answer, CaseRecord, ClarifyResult, FileRole, FunderResult, Need, ResourcesResult, Tool, UploadedFile } from "../shared/types";
 import { api } from "./api";
 import AutoText from "./AutoText";
@@ -58,7 +59,7 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
   const [reading, setReading] = useState(false);
 
   const effectiveCase = caseId === "none" ? undefined : caseId || cases[0]?.id || undefined;
-  const who = persona(cases.find((c) => c.id === effectiveCase)?.profile.who);
+  const who = persona(cases.find((c) => c.id === effectiveCase)?.profile.who ?? getWho() ?? undefined);
 
   const request = (withAnswers?: Answer[]): AnalyzeRequest => ({ tool, caseId: effectiveCase, need, files, pasted, answers: withAnswers });
 
@@ -125,6 +126,11 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
             Run another
           </button>
           <a href="#/saved">Saved analyses</a>
+          {tool === "resources" && (
+            <a className="primary btn-link" href="#/external">
+              Next: external resources
+            </a>
+          )}
         </div>
         <ResultView tool={tool} output={result.output} runId={result.id} />
       </section>
@@ -133,7 +139,7 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
 
   return (
     <section>
-      <p className="eyebrow">{tool === "resources" ? "Step 2: Internal resources" : "External resources"}</p>
+      <p className="eyebrow">{tool === "resources" ? "Step 2 of 3" : "Step 3 of 3"}</p>
       <h1>{copy.title}</h1>
       <p className="lead">{copy.lead}</p>
       {error && <div className="notice error">{error}</div>}
@@ -154,7 +160,7 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
             </label>
           ) : (
             <div className="notice">
-              No case yet. Pippa works without one, but the read is much sharper with it. <a href="#/case">Start with step 1: your case</a>.
+              No case yet. Pippa works without one, but the read is much sharper with it. <a href="#/case">Start with step 1: Building your case</a>.
             </div>
           )}
 

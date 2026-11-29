@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { CaseChallenge, CaseProfile, CaseRecord } from "../shared/types";
 import { api } from "./api";
 import AutoText from "./AutoText";
-import { PERSONAS, SHORT_LABEL, lookInward, optionsFor, persona } from "../shared/personas";
+import { PERSONAS, SHORT_LABEL, optionsFor, persona } from "../shared/personas";
 import { getWho, setWho } from "./session";
 
 const EMPTY_PROFILE: CaseProfile = { office: "", programmes: "", served: "", scale: "" };
@@ -11,6 +11,24 @@ const EMPTY_CHALLENGE: CaseChallenge = { problem: "", mission: "", stakeholders:
 const PROFILE_KEYS = ["office", "programmes", "served", "scale"] as const;
 
 const CHALLENGE_KEYS = ["problem", "mission", "stakeholders", "value"] as const;
+
+/** A field label with an optional example answer that opens underneath. */
+function FieldLabel({ label, example }: { label: string; example?: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <span className="field-label-row">
+        <span className="field-label">{label}</span>
+        {example && (
+          <button type="button" className="linklike small" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? "Hide example" : "See an example"}
+          </button>
+        )}
+      </span>
+      {open && example && <p className="field-example">{example}</p>}
+    </>
+  );
+}
 
 /** A row of chips where several can be on. Stored as a comma-separated string. */
 function MultiChips({ label, id, options, value, onChange }: { label: string; id: string; options: string[]; value: string; onChange: (v: string) => void }) {
@@ -107,7 +125,7 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
       onSaved();
       setCurrent(id);
       setWho(profile.who || "organisation");
-      const nextStep = lookInward(profile.who) ? "Next: internal resources." : "Next: external resources.";
+      const nextStep = "Next: internal resources.";
       setStatus(asNew ? `Saved as a new case. ${nextStep}` : `Saved. ${nextStep}`);
     } catch (e) {
       setStatus((e as Error).message);
@@ -124,7 +142,7 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
 
   return (
     <section>
-      <p className="eyebrow">Step 1</p>
+      <p className="eyebrow">Step 1 of 3</p>
       <h1>Building your case</h1>
       <p className="lead">
         Tell Pippa who you are and what you need. Everything after builds on this, and Pippa tailors its advice to you. Come back whenever you
@@ -197,7 +215,7 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
         </section>
 
         <section className="cf-block">
-          <h2 className="cf-h">The case</h2>
+          <h2 className="cf-h">Your case</h2>
           <label className="field">
             <span>Title</span>
             <input className="cf-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={who.examples} />
@@ -206,15 +224,15 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
             const inChallenge = f.key === "problem" || f.key === "mission";
             const value = inChallenge ? challenge[f.key as "problem" | "mission"] : (profile[f.key as "office" | "abstract"] ?? "");
             return (
-              <label className="field" key={f.key}>
-                <span>{f.label}</span>
+              <div className="field" key={f.key}>
+                <FieldLabel label={f.label} example={f.key === "abstract" ? who.samples.abstract : who.samples[f.key as "office" | "problem" | "mission"]} />
                 <AutoText
                   minRows={f.rows}
                   value={value}
                   placeholder={f.hint}
                   onChange={(v) => (inChallenge ? setChallenge({ ...challenge, [f.key]: v }) : setProfile({ ...profile, [f.key]: v }))}
                 />
-              </label>
+              </div>
             );
           })}
         </section>
@@ -264,10 +282,10 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
       {current !== "new" && (
         <div className="next-card">
           <p>
-            <b>Next:</b> {lookInward(profile.who) ? "Internal resources, to find what you already hold." : "External resources, to find the funding that fits."}
+            <b>Next:</b> Internal resources, to find what you already hold.
           </p>
-          <a className="primary btn-link" href={lookInward(profile.who) ? "#/resources" : "#/external"}>
-            {lookInward(profile.who) ? "Go to internal resources" : "Go to external resources"}
+          <a className="primary btn-link" href="#/resources">
+            Go to internal resources
           </a>
         </div>
       )}

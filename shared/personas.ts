@@ -12,7 +12,7 @@ export interface Persona {
   internalHint: string[]; // what to upload for "Internal resources"
   amountHint: string;
   /** One sample answer per field, shown behind "See an example". Invented, at the level of detail Pippa needs. */
-  samples: Record<"office" | "programmes" | "served" | "scale" | "problem" | "mission" | "stakeholders" | "value", string>;
+  samples: Record<"office" | "programmes" | "served" | "scale" | "problem" | "mission" | "stakeholders" | "value", string> & { abstract?: string };
   challengeTitle: string;
   challenge: Record<keyof CaseChallenge, [string, string]>; // label, hint
   examples: string; // case title placeholder
@@ -31,14 +31,14 @@ export const PERSONAS: Persona[] = [
       scale: ["Scale", "Annual budget, staff, number of sites"],
     },
     internalHint: ["Asset registers (buildings, vehicles, equipment, land)", "Budgets with line items", "Programme reports (activities, capacity, reach)", "Raw exports are fine. Remove names of children, families and staff."],
-    amountHint: "e.g. 80,000 covers one site; 200,000 covers all four",
+    amountHint: "e.g. 80,000 covers one region; 150,000 covers two",
     samples: {
-      office: "National office, Ghana. Programme team for our four schools across the country.",
+      office: "A national non-profit running education and family programmes in four regions, with about 120 staff.",
       programmes: "Four primary and junior high schools (2,400 pupils), a family support programme for 600 households, and a youth employability course.",
       served: "Children aged 4 to 15 from low-income families, about 1,200 at the Kumasi school, plus 300 caregivers in the family programme.",
       scale: "Annual budget USD 2.1m, 140 staff, four sites. About 70% of income comes from three institutional donors.",
-      problem: "Our Kumasi school runs at twice its capacity: 48 pupils per class against a national standard of 25. We turn away around 200 children a year.",
-      mission: "Build a six-classroom block on land we already own, and rent the hall out for teacher training to cover part of the running costs.",
+      problem: "Demand for our after-school programme has doubled in two years, and we now turn away about 200 children a year.",
+      mission: "Open the programme in two new regions, using space we already have, and train local staff to run it. The money pays for staff, materials and the first two years of running costs.",
       stakeholders: "Parents and pupils; the district education office, which wants more places; two local builders; current donors, who only fund running costs; a nearby private school that may see us as competition.",
       value: "We own the land and already run a proven school, so every dollar goes into classrooms instead of set-up. The district has said it will post teachers if we build.",
     },
@@ -49,7 +49,7 @@ export const PERSONAS: Persona[] = [
       stakeholders: ["Stakeholders", "Everyone affected, everyone you could turn to for resources or partnership, and anyone who might resist."],
       value: ["Value proposition", "Why your approach is the one that will convince them."],
     },
-    examples: "e.g. Kumasi classroom block",
+    examples: "e.g. Expanding our after-school programme",
   },
   {
     key: "company",
@@ -103,6 +103,7 @@ export const PERSONAS: Persona[] = [
       scale: "Two books (one with a university press), twelve peer-reviewed articles, a previous research council grant of GBP 90,000, and one visiting fellowship.",
       problem: "Why do secular states lean on religious institutions when their authority is challenged? Existing work treats this as cultural. No one has traced it as a deliberate tool of statecraft.",
       mission: "A comparative historical study of three states, using foreign ministry archives and interviews with former officials. The argument: religious authority is a reserve of legitimacy that states draw on in a crisis.",
+      abstract: "Why do secular states lean on religious institutions when their authority is challenged? Existing work treats this as cultural. This project traces it as a deliberate tool of statecraft, through a comparative historical study of three states using foreign ministry archives and interviews with former officials. It argues that religious authority is a reserve of legitimacy that states draw on in a crisis, and it will be written as a book for general readers.",
       stakeholders: "My university (sabbatical approved for 2027), the press editor, archive staff in two countries, a co-author for one chapter, and a former ambassador who has agreed to be interviewed.",
       value: "The first systematic account of religion as an instrument of sovereignty, arriving as several governments revive state-church ties. A natural fit for funders interested in public understanding of religion and politics.",
     },
@@ -135,6 +136,7 @@ export const PERSONAS: Persona[] = [
       scale: "Distinction-level grades, one co-authored working paper, and two years at a water NGO before my degree.",
       problem: "I want to spend six weeks in Nairobi in summer 2027 collecting the data my thesis depends on.",
       mission: "Interviews with 40 vendors in three settlements, plus daily price tracking with a local research assistant. My supervisor has approved the method and the ethics review.",
+      abstract: "My thesis asks how informal food vendors in Nairobi set prices when inflation spikes. Over six weeks I will interview 40 vendors in three settlements and track daily prices with a local research assistant. The findings will show how informal markets absorb price shocks, and what that means for food policy.",
       stakeholders: "My supervisor, the department's research office, a Nairobi NGO that will introduce me to vendors, and two referees.",
       value: "I already know this sector and have a local partner ready, so the money buys data from day one.",
     },
@@ -199,6 +201,7 @@ export const PERSONAS: Persona[] = [
       scale: "Running for two years on GBP 1,200 of small donations, with 12 regular volunteers. The library provides the room for free.",
       problem: "Children who arrive mid-year with little English fall behind fast, and school support has long waiting lists.",
       mission: "Grow from one session a week to three, buy graded readers, and train volunteers to work with children learning English.",
+      abstract: "A free reading club at the local library for children who arrive mid-year with little English. Volunteers read with them each week so they can keep up at school while they wait for formal support.",
       stakeholders: "Parents, the library, two primary schools that refer children, the volunteers, and the council, which runs the library.",
       value: "It already works and costs very little. A small grant would triple its reach with almost no overhead.",
     },

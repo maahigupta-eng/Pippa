@@ -100,21 +100,15 @@ export default function App() {
   }, [refreshCases]);
 
   // The three steps of the method, in order; then the reference pages.
-  // Course language: Building your case, Internal resources, External resources.
-  // Researchers, students and individuals skip Internal resources.
+  // The course's three steps, in order, for everyone: Building your case, Internal resources, External resources.
   const activeWho = who ?? cases[0]?.profile.who ?? null;
-  const inward = lookInward(activeWho ?? undefined);
-  const extActive = view.name === "external" || (view.name === "tool" && view.tool === "funder");
-  const steps: [string, string, string, boolean][] = inward
-    ? [
-        ["case", "1", "Building your case", view.name === "classroom"],
-        ["resources", "2", "Internal resources", view.name === "tool" && view.tool === "resources"],
-        ["external", "3", "External resources", extActive],
-      ]
-    : [
-        ["case", "1", "Building your case", view.name === "classroom"],
-        ["external", "2", "External resources", extActive],
-      ];
+  const [runs, setRuns] = useState<RunRecord[]>([]);
+  useEffect(() => {
+    api.runs().then(setRuns).catch(() => {});
+  }, [view]);
+  const flowStep =
+    view.name === "classroom" ? 1 : view.name === "tool" && view.tool === "resources" ? 2 : view.name === "external" || (view.name === "tool" && view.tool === "funder") ? 3 : 0;
+  const stepDone = [cases.length > 0, runs.some((r) => r.tool === "resources"), runs.some((r) => r.tool === "pursue" || r.tool === "funder")];
   const needsStart = !activeWho && cases.length === 0;
   const more: [string, string, boolean][] = [
     ...(online ? ([["online", "Online", view.name === "online"]] as [string, string, boolean][]) : []),
@@ -132,17 +126,9 @@ export default function App() {
           <span className="mark">P</span> Pippa
         </a>
         <nav>
-          <ol className="stepnav">
-            {steps.map(([path, num, label, active]) => (
-              <li key={path}>
-                <a href={`#/${path}`} className={active ? "active" : ""}>
-                  <span className="stepnum">{num}</span>
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ol>
-          <span className="navsep" aria-hidden="true" />
+          <a href="#/" className={view.name === "home" ? "active" : ""}>
+            Your steps
+          </a>
           {more.map(([path, label, active]) => (
             <a key={path} href={`#/${path}`} className={active ? "active" : ""}>
               {label}
@@ -157,9 +143,16 @@ export default function App() {
         {authError && <div className="notice error">{authError}</div>}
         {(view.name === "start" || (view.name === "home" && needsStart)) && <Start />}
         {view.name === "home" && !needsStart && <Home cases={cases} who={activeWho} />}
-        {view.name === "classroom" && <CaseView cases={cases} onSaved={refreshCases} />}
-        {view.name === "external" && <External cases={cases} />}
-        {view.name === "tool" && <ToolFlow key={view.tool} tool={view.tool} cases={cases} />}
+        {flowStep > 0 && (
+          <div className="flow">
+            <Stepper current={flowStep} done={stepDone} who={activeWho} />
+            <div className="flow-main">
+              {view.name === "classroom" && <CaseView cases={cases} onSaved={refreshCases} />}
+              {view.name === "tool" && <ToolFlow key={view.tool} tool={view.tool} cases={cases} />}
+              {view.name === "external" && <External cases={cases} />}
+            </div>
+          </div>
+        )}
         {view.name === "saved" && <Saved />}
         {view.name === "run" && <RunView id={view.id} />}
         {view.name === "about" && <About />}
@@ -191,10 +184,45 @@ const HOME_HEAD: Record<PersonaKey, string> = {
   organisation: "Start with what you hold. Then find the funders and investors worth your time.",
   company: "Start with what you hold. Then find the investors and partners worth your time.",
   founder: "Start with what you hold. Then find the backers worth your time.",
-  researcher: "Find the grants and fellowships your research deserves, and the right way to ask.",
-  student: "Find the scholarships and grants that fit your studies, and the right way to apply.",
-  individual: "Find the funding that fits your project, and the right way to ask.",
+  researcher: "Start with what you already have. Then find the grants and fellowships your research deserves.",
+  student: "Start with what you already have. Then find the scholarships and grants that fit your studies.",
+  individual: "Start with what you already have. Then find the funding that fits your project.",
 };
+
+const STEPS: [string, string, string][] = [
+  ["case", "Building your case", "Who you are and what you need"],
+  ["resources", "Internal resources", "What you already hold"],
+  ["external", "External resources", "Who to ask, and how"],
+];
+
+/** The course's three steps, shown beside the work so people always know where they are. */
+function Stepper({ current, done, who }: { current: number; done: boolean[]; who: string | null }) {
+  const key = (who || "organisation") as PersonaKey;
+  return (
+    <aside className="stepper" aria-label="Your steps">
+      <ol>
+        {STEPS.map(([path, title, sub], i) => {
+          const n = i + 1;
+          const state = n === current ? "current" : done[i] ? "done" : "todo";
+          return (
+            <li key={path} className={`stepper-item ${state}`}>
+              <a href={`#/${path}`} aria-current={n === current ? "step" : undefined}>
+                <span className="stepper-dot">{state === "done" ? "✓" : n}</span>
+                <span className="stepper-text">
+                  <b>{title}</b>
+                  <small>{sub}</small>
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="stepper-who">
+        As {/^[aeiou]/i.test(SHORT_LABEL[key]) ? "an" : "a"} {SHORT_LABEL[key].toLowerCase()}. <a href="#/start">Change</a>
+      </p>
+    </aside>
+  );
+}
 
 /** First screen: who are you? Each answer leads to its own set of screens. */
 function Start() {
@@ -275,7 +303,7 @@ function Home({ cases, who }: { cases: CaseRecord[]; who: string | null }) {
     done: extDone,
     action: extDone ? "Find more" : inward ? "Look outward" : "Find funding",
   };
-  const steps = (inward ? [caseStep, resStep, extStep] : [caseStep, extStep]).map((st, i) => ({ ...st, n: i + 1 }));
+  const steps = [caseStep, resStep, extStep].map((st, i) => ({ ...st, n: i + 1 }));
   const next = steps.find((st) => !st.done)?.n ?? steps.length;
 
   return (
@@ -285,10 +313,10 @@ function Home({ cases, who }: { cases: CaseRecord[]; who: string | null }) {
           Using Pippa as {/^[aeiou]/i.test(SHORT_LABEL[key]) ? "an" : "a"} {SHORT_LABEL[key].toLowerCase()}. <a href="#/start">Change</a>
         </p>
         <h1>{HOME_HEAD[key]}</h1>
-        <p className="lead">{steps.length === 3 ? "Three steps." : "Two steps."} Pippa reads what you give it and tells you plainly what's worth pursuing.</p>
+        <p className="lead">Three steps, in the order of the course. Pippa reads what you give it and tells you plainly what's worth pursuing.</p>
       </div>
 
-      <ol className={"step-cards" + (steps.length === 2 ? " two" : "")}>
+      <ol className="step-cards">
         {steps.map((st) => (
           <li key={st.n} className={`step-card ${st.n === next ? "is-next" : ""} ${st.done ? "is-done" : ""}`}>
             <a href={`#/${st.path}`}>
