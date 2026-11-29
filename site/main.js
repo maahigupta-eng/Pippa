@@ -118,32 +118,29 @@
   }
 
 
-  /* Hero: what Pippa finds, cycling through examples */
-  const rf = document.getElementById("reframe");
-  if (rf) {
-    const EX = [
-      { src: "Your asset register", k: "From your register", input: "A hall, used two days a month", mark: "A training venue a partner could fund.", rest: " About USD 12,000 a year." },
-      { src: "Your lab schedule", k: "From your schedule", input: "Lab time, free at weekends", mark: "Capacity an industry partner could fund and use.", rest: " A route to a co-funded project." },
-      { src: "Your staff list", k: "From your team", input: "A certified trainer on staff", mark: "A paid training service for partners.", rest: " Or co-financing in kind." },
-      { src: "Your CV", k: "From your CV", input: "Three years of fieldwork in Nairobi", mark: "The track record a regional fellowship asks for.", rest: " Lead with it." },
-    ];
-    const $ = (id) => document.getElementById(id);
-    const dots = [...rf.querySelectorAll(".rf-dots i")];
-    let i = 0;
-    const show = (n) => {
-      const e = EX[n];
-      rf.classList.add("swap");
-      setTimeout(() => {
-        $("rf-src").textContent = e.src; $("rf-k-in").textContent = e.k; $("rf-in").textContent = e.input;
-        $("rf-out").innerHTML = `<mark>${e.mark}</mark>${e.rest}`;
-        dots.forEach((d, j) => d.classList.toggle("on", j === n));
-        rf.classList.remove("swap");
-      }, reduced ? 0 : 450);
+  /* Hero: internal and external resources, weighed against each other */
+  const bal = document.getElementById("balance");
+  if (bal) {
+    const beam = document.getElementById("bal-beam");
+    const panL = bal.querySelector(".pan-l"), panR = bal.querySelector(".pan-r");
+    const wl = [...bal.querySelectorAll("#stack-l .w")], wr = [...bal.querySelectorAll("#stack-r .w")];
+    const tilt = (l, r) => {
+      const a = (r - l) * 6;
+      beam.style.transform = `rotate(${a}deg)`;
+      panL.style.transform = panR.style.transform = `rotate(${-a}deg)`;
     };
-    if (!reduced) {
-      let visible = true;
-      new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(rf);
-      setInterval(() => { if (visible && !document.hidden) { i = (i + 1) % EX.length; show(i); } }, 5200);
+    const set = (l, r) => {
+      wl.forEach((w, j) => w.classList.toggle("in", j < l));
+      wr.forEach((w, j) => w.classList.toggle("in", j < r));
+      tilt(l, r);
+    };
+    if (reduced) set(3, 3);
+    else {
+      const seq = [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2], [3, 2], [3, 3], [3, 3], [3, 3], [0, 0]];
+      let k = 0, visible = true;
+      new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(bal);
+      set(0, 0);
+      setInterval(() => { if (!visible || document.hidden) return; k = (k + 1) % seq.length; set(...seq[k]); }, 1300);
     }
   }
 

@@ -149,8 +149,8 @@ CHART = """<section class="aid" data-reveal>
 
 MOCKS = """<div class="mocks">
   <article class="mock mock-verdict" data-reveal>
-    <p class="mock-k">Funder check</p>
-    <p class="mock-verdict-word">Pursue narrowly</p>
+    <p class="mock-k">Funder and investor check</p>
+    <p class="mock-verdict-word">Recommended: pursue narrowly</p>
     <p class="mock-text">Good fit for youth skills in the unused workshop. They don't fund buildings.</p>
     <div class="mock-scores">
       <div><span>Material fit</span><b>71</b><i style="--w:71%"></i></div>
@@ -172,16 +172,33 @@ MOCKS = """<div class="mocks">
 HOME = f"""<section class="hero wrap">
   <div class="hero-copy">
     <h1 class="split">{TAGLINE}</h1>
-    <p class="hero-sub" data-reveal>Pippa reads what you hold, and shows you what to ask for, and from whom.</p>
-    <div class="ctas" data-reveal><a class="btn btn-ink" href="{ACCESS}">Request access</a><a class="btn btn-line" href="/how">How it works</a></div>
+    <p class="hero-sub" data-reveal>Pippa analyses your assets, evaluates surplus capacity and directs you to compatible funders and investors.</p>
+    <div class="ctas" data-reveal><a class="btn btn-ink" href="{ACCESS}">Request access</a><a class="btn btn-line" href="{APP}">Sign in</a></div>
   </div>
   <div class="hero-panel">
-  <figure class="reframe" id="reframe" aria-label="Examples of what Pippa finds in your documents">
-    <div class="rf-head"><span class="rf-title">Pippa is reading</span><span class="rf-status"><span id="rf-src">Your asset register</span></span></div>
-    <div class="rf-card rf-in"><p class="rf-k" id="rf-k-in">From your register</p><p class="rf-text" id="rf-in">A hall, used two days a month</p></div>
-    <div class="rf-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-    <div class="rf-card rf-out"><p class="rf-k">Pippa finds</p><p class="rf-text" id="rf-out"><mark>A training venue a partner could fund.</mark> About USD 12,000 a year.</p></div>
-    <div class="rf-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+  <figure class="balance" id="balance" aria-label="Pippa weighs your internal resources against the external resources you need">
+    <svg viewBox="36 96 488 252" role="img" aria-hidden="true">
+      <g class="bal-base"><path d="M280 214 L248 330 H312 Z" /><rect x="214" y="330" width="132" height="10" rx="5" /></g>
+      <g class="bal-beam" id="bal-beam">
+        <rect x="70" y="206" width="420" height="8" rx="4" class="beam" />
+        <circle cx="280" cy="210" r="11" class="pivot" />
+        <g class="pan pan-l"><line x1="120" y1="214" x2="120" y2="232" /><rect x="52" y="232" width="136" height="8" rx="4" />
+          <g class="stack" id="stack-l">
+            <g class="w" data-i="0"><rect x="60" y="196" width="120" height="30" rx="6"/><text x="120" y="216">Skills</text></g>
+            <g class="w" data-i="1"><rect x="66" y="162" width="108" height="30" rx="6"/><text x="120" y="182">Space</text></g>
+            <g class="w" data-i="2"><rect x="72" y="128" width="96" height="30" rx="6"/><text x="120" y="148">Equipment</text></g>
+          </g>
+        </g>
+        <g class="pan pan-r"><line x1="440" y1="214" x2="440" y2="232" /><rect x="372" y="232" width="136" height="8" rx="4" />
+          <g class="stack" id="stack-r">
+            <g class="w" data-i="0"><rect x="380" y="196" width="120" height="30" rx="6"/><text x="440" y="216">Grants</text></g>
+            <g class="w" data-i="1"><rect x="386" y="162" width="108" height="30" rx="6"/><text x="440" y="182">Investment</text></g>
+            <g class="w" data-i="2"><rect x="392" y="128" width="96" height="30" rx="6"/><text x="440" y="148">Partners</text></g>
+          </g>
+        </g>
+      </g>
+    </svg>
+    <figcaption class="bal-labels"><span><b>Internal resources</b>What you have</span><span><b>External resources</b>What you need</span></figcaption>
   </figure>
   </div>
 </section>
@@ -190,19 +207,20 @@ HOME = f"""<section class="hero wrap">
   <div class="wrap">
     <div class="block-head route-head" data-reveal>
       <h2>From case to ask.</h2>
-      <p>You bring the documents. Pippa does the reading.</p>
+      <p>You have the information. Pippa helps you analyse it.</p>
     </div>
+    <p class="route-eg" data-reveal>For example</p>
     <ol class="route-steps">
       <li class="rstep" data-reveal>
         <div class="vig vig-case" aria-hidden="true">
           <p class="vig-k">Who are you?</p>
           <div class="vig-chips"><span class="on">Organisation</span><span>Researcher</span><span>Student</span></div>
-          <p class="vig-k">The problem</p>
+          <p class="vig-k">The challenge</p>
           <p class="vig-type"><span>Classrooms at twice capacity in Kumasi</span></p>
           <p class="vig-k">The ask</p>
           <p class="vig-type d2"><span>USD 120,000 to 180,000</span></p>
         </div>
-        <div class="rstep-body"><span class="rstep-n">1</span><div><h3>Frame the case</h3><p>Who you are, and what you need.</p></div></div>
+        <div class="rstep-body"><span class="rstep-n">1</span><div><h3>Building your case</h3><p>Who you are, and what you need.</p></div></div>
       </li>
       <li class="rstep" data-reveal>
         <div class="vig vig-in" aria-hidden="true">
@@ -211,7 +229,7 @@ HOME = f"""<section class="hero wrap">
           <div class="vig-row hl d2"><span>Carpentry workshop</span><em>Closed since 2023</em></div>
           <div class="vig-total"><span>Found</span><b>USD 30,500 a year</b></div>
         </div>
-        <div class="rstep-body"><span class="rstep-n">2</span><div><h3>Look inward</h3><p>What you hold, and what to leave alone.</p></div></div>
+        <div class="rstep-body"><span class="rstep-n">2</span><div><h3>Internal resources</h3><p>What you hold, and what to leave alone.</p></div></div>
       </li>
       <li class="rstep" data-reveal>
         <div class="vig vig-out" aria-hidden="true">
@@ -219,11 +237,11 @@ HOME = f"""<section class="hero wrap">
             <svg class="ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="ring-bg"/><circle cx="22" cy="22" r="18" class="ring-fg"/></svg>
             <div><p class="vig-name">Harbourline Foundation</p><p class="vig-fit">Fit 78 of 100</p></div>
           </div>
-          <p class="vig-verdict">Pursue narrowly</p>
+          <p class="vig-verdict">Recommended: pursue</p>
           <p class="vig-k">Route in</p>
           <p class="vig-line">Youth skills window, with the workshop as co-financing</p>
         </div>
-        <div class="rstep-body"><span class="rstep-n">3</span><div><h3>Look outward</h3><p>Which funders and investors fit, and how to ask.</p></div></div>
+        <div class="rstep-body"><span class="rstep-n">3</span><div><h3>External resources</h3><p>Which funders and investors fit, and how to ask.</p></div></div>
       </li>
     </ol>
   </div>
@@ -232,17 +250,17 @@ HOME = f"""<section class="hero wrap">
 
 WHY = f"""<section class="page-head wrap">
   <h1 class="split">Why now</h1>
-  <p class="page-lede" data-reveal>Aid and philanthropic funding are falling, and most organisations still rely on them, so every request has to work harder than it used to.</p>
+  <p class="page-lede" data-reveal>Aid and philanthropic funding are falling, while most organisations still rely on them. So every request has to work harder than it used to.</p>
 </section>
 <section class="decide">
   <div class="wrap decide-grid">
     <h2 data-reveal>Pippa researches.<br />Pippa advises.<br />You decide.</h2>
     <div data-reveal>
-      <p class="decide-lede">Every finding is sourced and every verdict comes with its reasons, so the final call always stays with you.</p>
+      <p class="decide-lede">Every finding is sourced and every recommendation comes with its reasons, while the final call always stays with you.</p>
       <dl class="decide-list">
         <div><dt>Sourced</dt><dd>Each point leads back to the line or page it came from.</dd></div>
-        <div><dt>Explained</dt><dd>Verdicts come with reasons, and with what would change them.</dd></div>
-        <div><dt>Yours</dt><dd>Pippa never writes your proposal or decides for you.</dd></div>
+        <div><dt>Explained</dt><dd>Recommendations come with reasons, and with what would change them.</dd></div>
+        <div><dt>Yours</dt><dd>Pippa never decides for you. It helps you write your proposal.</dd></div>
       </dl>
     </div>
   </div>
@@ -252,8 +270,8 @@ WHY = f"""<section class="page-head wrap">
   <div class="block-head" data-reveal><h2>The gap Pippa fills.</h2><p>Funders and investors have changed what they look for. Most asks haven't.</p></div>
   <div class="gap">
     <div class="gap-side gap-old" data-reveal>
-      <p class="gap-k">What most asks lead with</p>
-      <ul><li>A budget</li><li>A need</li><li>The wrong request</li></ul>
+      <p class="gap-k">What most asks contain</p>
+      <ul><li>A need</li><li>A budget</li><li>Often the wrong request</li></ul>
     </div>
     <div class="gap-mid" aria-hidden="true"></div>
     <div class="gap-side gap-new" data-reveal>
@@ -292,13 +310,13 @@ HOW = f"""<section class="page-head wrap">
     </div></li>
     <li data-reveal><span class="step-n">3</span><div>
       <h2 class="role-h">Contracting <span class="plan-tag soon">Coming soon</span></h2>
-      <p class="role-sub">Through the fine print.</p>
+      <p class="role-sub">Pippa helps you draft.</p>
       <p class="role-p">When a funder or investor comes back with questions or conditions, Pippa drafts answers from your case and flags the terms to check.</p>
     </div></li>
     <li data-reveal><span class="step-n">4</span><div>
       <h2 class="role-h">Reporting <span class="plan-tag soon">Coming soon</span></h2>
-      <p class="role-sub">Long after the grant.</p>
-      <p class="role-p">Pippa tracks what you promised: outcomes, deadlines, spend. It drafts report sections from your updates and spots gaps early.</p>
+      <p class="role-sub">After the grant.</p>
+      <p class="role-p">Pippa tracks your outputs, deadlines and outcomes. It helps you draft reports and spots gaps early.</p>
     </div></li>
   </ol>
 </section>"""
@@ -330,12 +348,12 @@ TEAM = f"""<section class="page-head wrap">
     <div class="story-copy" data-reveal>
       <h2>Our story</h2>
       <p class="story-lede">Pippa began in a classroom.</p>
-      <p>It grew out of Quo Vadis, the social business training course we teach together. The pilot ran over four weeks with a cohort from SOS Children's Villages International: national directors and the partnership and resource mobilisation leads who keep their programmes funded.</p>
-      <p>The course moves through four modules. The first reads the funding environment: how it got here and where it is heading. The second looks for resources inside an organisation before anyone outside is asked, then finds the funders and investors who fit. The third asks how an organisation can grow from delivering services to changing the systems around them.</p>
-      <p>The work is hands-on. We walk through a real, resolved case together: a network of schools in Ghana that used an impact-linked loan to build new classrooms. Then each group picks a real challenge from its own work and builds it into a full case study, module by module, with a method they can take straight back to the office.</p>
-      <p>The fourth module hands that method over. Pippa runs on the same steps participants practise by hand, and every participant gained access to it for a limited time at the end of the course. That pilot is where Pippa started. It is now open to organisations and individuals alike.</p>
+      <p>It grew out of Quo Vadis, the social business training course we teach together. The pilot ran over four weeks with a cohort of more than 30 participants from an international NGO with global reach.</p>
+      <p>The course moves through four modules. The first reads the funding environment: how it got here and where it is heading. The second looks for internal resources before anyone outside is asked, then finds the external resources, the funders and investors, who fit. The third asks how an organisation can grow from delivering services to changing the systems around them. The fourth hands the method over in Pippa, which runs on the same steps participants practise by hand.</p>
+      <p>The work is hands-on and done in groups. Each group takes a real challenge from its own work and solves the questions that come up along the way in partnership building and resource mobilisation today, module by module, until it has a full case and a method to take back to the office.</p>
+      <p>Every participant gained access to Pippa for a limited time at the end of the course. That pilot is where Pippa started. It is now open to organisations and individuals alike.</p>
       <dl class="story-facts">
-        <div><dt>Four modules</dt><dd>Live, problem-rich sessions over four weeks.</dd></div>
+        <div><dt>Four modules</dt><dd>Live sessions over four weeks.</dd></div>
         <div><dt>Their own cases</dt><dd>Each group built a case study from a real challenge.</dd></div>
         <div><dt>Then Pippa</dt><dd>Limited-time access for every participant.</dd></div>
       </dl>
