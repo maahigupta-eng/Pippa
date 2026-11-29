@@ -6,18 +6,27 @@ import type { AnalyzeRequest, CaseRecord, Tool } from "../shared/types";
 export function caseLines(kase: CaseRecord | null): string[] {
   if (!kase) return [];
   const p = persona(kase.profile.who);
+  const pr = kase.profile;
+  const line = (label: string, v?: string) => (v && v.trim() ? [`${label}: ${v.trim()}`] : []);
   return [
     `THE CASE: "${kase.title}"`,
     `Who is asking: ${p.label} (${p.blurb})`,
-    `Why they're here: ${kase.profile.purpose || "not given"}`,
-    ...(["office", "programmes", "served", "scale"] as const).map((k) => `${p.fields[k][0]}: ${kase.profile[k] || "not given"}`),
-    ...(["problem", "mission", "stakeholders", "value"] as const).map((k) => `${p.challenge[k][0]}: ${kase.challenge[k] || "not given"}`),
-    "UP FRONT (the user's terms, settled before any ask)",
-    `Range needed, and what they'd accept: ${kase.profile.range || "not given"}`,
-    `Raised internally so far: ${kase.profile.raised || "not given"}`,
-    `Support they prefer: ${kase.profile.support || "not given"}`,
-    `Whose money they won't take: ${kase.profile.avoid || "not given"}`,
-    `What more money would buy (tiers): ${kase.profile.tiers || "not given"}`,
+    ...line("Why they're here", pr.purpose),
+    ...line(p.key === "organisation" ? "The organisation" : p.key === "founder" ? "The venture" : "About them", pr.office),
+    ...line(p.fields.programmes[0], pr.programmes),
+    ...line(p.fields.served[0], pr.served),
+    ...line(p.fields.scale[0], pr.scale),
+    ...line(p.key === "individual" ? "The project" : "Abstract or project summary", pr.abstract),
+    ...line("The problem", kase.challenge.problem),
+    ...line("Plan, and what the money is for", kase.challenge.mission),
+    ...line(p.challenge.stakeholders[0], kase.challenge.stakeholders),
+    ...line(p.challenge.value[0], kase.challenge.value),
+    "UP FRONT (the user's terms; any not listed were not given)",
+    ...line("Range needed, and what they'd accept", pr.range),
+    ...line("Raised so far", pr.raised),
+    ...line("Support they prefer", pr.support),
+    ...line("Whose money they won't take", pr.avoid),
+    ...line("What more money would buy", pr.tiers),
     "",
   ];
 }
@@ -254,19 +263,65 @@ From the case and the user's up-front terms, suggest where they should pursue re
 
 For each option give the criteria a good match must meet, so the user can test any funder or investor against them. Be specific to this user. Never invent a named programme you are not confident exists; prefer a precise description of the type.
 
-Reply with only one JSON object, no prose:
-{"summary": "under 35 words",
- "options": [{"route": "under 10 words", "fit": "strong | good | stretch", "why": "under 30 words, tied to the case and terms", "criteria": ["3 to 4 tests a match must pass, each under 12 words"], "form": "grant, loan, in kind, partnership, investment, or a mix", "ask": "a range to ask for, tied to their range", "watch_out": "one risk, under 20 words"}],
- "next_step": {"action": "under 25 words", "owner": "You", "within": "a timeframe"}}
-Give 5 or 6 options.`;
+Respond only by calling the "where_to_pursue" tool. Give 5 or 6 options.`;
 
 const INDIVIDUAL_PURSUE = `THIS USER IS AN INDIVIDUAL (researcher, academic, student or similar). Their work often comes with no grant attached, and they have no organisational assets to mobilise, so lead with money they can apply for themselves.
 - Make at least 4 of the options specific, named programmes you are confident exist and that this person could plausibly be eligible for: research council and government schemes, foundation grants, fellowships, residencies, book, writing and publication grants, travel and archive grants, early-career or doctoral awards, as fits the case.
-- Put the named programme and its funder in "route". In "ask", give the usual award size and the usual application cycle, and tell them to confirm the current deadline on the funder's site.
+- Put the programme name in "route" and the organisation that runs it in "funder". In "ask", give the usual award size and the usual application cycle, and tell them to confirm the current deadline on the funder's site.
 - The remaining options can be precise types (for example, "university internal seed funds").
 - Check eligibility against what they told you: career stage, nationality or residence, discipline, institution. If eligibility is uncertain, say so in "watch_out".`;
 
 export function pursueContent(kase: CaseRecord): string {
   const individual = ["researcher", "student", "individual"].includes(kase.profile.who ?? "");
-  return [...caseLines(kase), ...(individual ? ["", INDIVIDUAL_PURSUE] : []), "", "Suggest where to pursue now. Reply with the JSON object only."].join("\n");
+  return [...caseLines(kase), ...(individual ? ["", INDIVIDUAL_PURSUE] : []), "", "Suggest where to pursue now. Respond only by calling the where_to_pursue tool."].join("\n");
+}
+
+export const PURSUE_TOOL = {
+  name: "where_to_pursue",
+  description: "Return the ranked routes to pursue.",
+  input_schema: {
+    type: "object",
+    properties: {
+      summary: str("Under 35 words"),
+      options: {
+        type: "array",
+        minItems: 4,
+        maxItems: 6,
+        items: {
+          type: "object",
+          properties: {
+            route: str("The programme or route, under 10 words"),
+            funder: str("The organisation that runs it, if it is a named programme; otherwise empty"),
+            fit: { type: "string", enum: ["strong", "good", "stretch"] },
+            why: str("Under 30 words, tied to the case and terms"),
+            criteria: { ...strList("3 to 4 tests a match must pass, each under 12 words"), maxItems: 4 },
+            form: str("grant, fellowship, loan, in kind, partnership, investment, prize, or a mix"),
+            ask: str("What to ask for; for named programmes, the usual award size and cycle"),
+            watch_out: str("One risk, under 20 words"),
+          },
+          required: ["route", "fit", "why", "criteria", "form", "ask", "watch_out"],
+        },
+      },
+      next_step: {
+        type: "object",
+        properties: { action: str("Under 25 words"), owner: str("Usually 'You'"), within: str("A timeframe") },
+        required: ["action", "owner", "within"],
+      },
+    },
+    required: ["summary", "options", "next_step"],
+  },
+};
+
+/** A route from "Where to pursue" becomes the material for a full Funder Check. */
+export function grantBrief(o: { route: string; funder?: string; form?: string; why?: string; criteria?: string[]; ask?: string; watch_out?: string }): string {
+  return [
+    `PROGRAMME TO ASSESS: ${o.route}${o.funder ? ` (run by ${o.funder})` : ""}`,
+    o.form ? `Form of support: ${o.form}` : "",
+    o.why ? `Why Pippa suggested it: ${o.why}` : "",
+    o.criteria?.length ? `Tests a match must pass: ${o.criteria.join("; ")}` : "",
+    o.ask ? `Usual ask: ${o.ask}` : "",
+    o.watch_out ? `Risk noted: ${o.watch_out}` : "",
+    "",
+    "No funder documents were uploaded. Assess this programme and its funder from what you reliably know. Where you are unsure of a fact (eligibility, award size, deadline, reporting), mark the hard check 'unclear', list it under unverified, and tell the user what to confirm on the funder's own site. Never invent specifics.",
+  ].filter(Boolean).join("\n");
 }

@@ -134,12 +134,12 @@ function JumpBar() {
 }
 
 /** The result plus the Ask Pippa panel. */
-export function ResultView({ tool, output, runId }: { tool: Tool | "search" | "pursue"; output: unknown; runId?: string }) {
+export function ResultView({ tool, output, runId, caseId }: { tool: Tool | "search" | "pursue"; output: unknown; runId?: string; caseId?: string }) {
   return (
     <>
       <JumpBar key={runId || tool} />
       {tool === "pursue" ? (
-        <PursueCard r={output as PursueResult} />
+        <PursueCard r={output as PursueResult} caseId={caseId} />
       ) : tool === "search" ? (
         <SearchCard r={output as SearchResult} />
       ) : tool === "funder" ? (

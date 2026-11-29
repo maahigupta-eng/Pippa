@@ -30,6 +30,8 @@ export interface CaseProfile {
   programmes: string;
   served: string;
   scale: string;
+  /** Researchers, students, individuals: an abstract or project summary. */
+  abstract?: string;
   /** Up front: settled before any ask. All optional. */
   range?: string;
   raised?: string;
@@ -172,6 +174,7 @@ export interface SearchRequest {
 // ---------- Where to pursue ----------
 export interface PursueOption {
   route: string;
+  funder?: string;
   fit: "strong" | "good" | "stretch";
   why: string;
   criteria: string[];

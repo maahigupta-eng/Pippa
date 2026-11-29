@@ -211,6 +211,7 @@ export function normalizePursue(raw: unknown): PursueResult {
       const fit = str(o.fit).toLowerCase() as Fit;
       return {
         route: str(o.route, "Untitled route"),
+        funder: str(o.funder),
         fit: FITS.includes(fit) ? fit : "good",
         why: str(o.why),
         criteria: list(o.criteria).slice(0, 5),

@@ -324,7 +324,7 @@ function RunView({ id }: { id: string }) {
         <a href="#/saved">← Saved analyses</a>
         <button onClick={() => window.print()}>Print or save as PDF</button>
       </div>
-      <ResultView tool={run.tool} output={run.output} runId={run.id} />
+      <ResultView tool={run.tool} output={run.output} runId={run.id} caseId={run.case_id ?? undefined} />
     </section>
   );
 }

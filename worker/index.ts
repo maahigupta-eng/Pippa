@@ -1,7 +1,7 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
-import type { AnalyzeRequest, CaseRecord, PursueResult, SearchRequest, Tool } from "../shared/types";
+import type { AnalyzeRequest, CaseRecord, PursueOption, PursueResult, SearchRequest, Tool } from "../shared/types";
 import { normalizeClarify, normalizeFunder, normalizePursue, normalizeResources, normalizeSearch, redactPursue } from "../shared/normalize";
-import { CLARIFY_TOOL, FUNDER_TOOL, PURSUE_BRIEF, RESOURCES_TOOL, SEARCH_BRIEF, pursueContent, searchContent, systemPrompt, userContent } from "./prompts";
+import { CLARIFY_TOOL, FUNDER_TOOL, PURSUE_BRIEF, PURSUE_TOOL, RESOURCES_TOOL, grantBrief, SEARCH_BRIEF, pursueContent, searchContent, systemPrompt, userContent } from "./prompts";
 import playbook from "./playbook.md";
 
 export interface Env {
@@ -232,22 +232,31 @@ async function searchClaude(env: Env, kase: CaseRecord, body: SearchRequest) {
 /** Where to pursue: one plain call, JSON back in text. */
 async function pursueClaude(env: Env, kase: CaseRecord): Promise<PursueResult> {
   const system = `${playbook}\n\n---\n\n${PURSUE_BRIEF}`;
-  let lastErr = "";
   for (let attempt = 0; attempt < 2; attempt++) {
     const res = await fetch(env.ANTHROPIC_URL || "https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: env.MODEL, max_tokens: 3000, system, messages: [{ role: "user", content: pursueContent(kase) }] }),
+      body: JSON.stringify({
+        model: env.MODEL,
+        max_tokens: 8000,
+        system,
+        tools: [PURSUE_TOOL],
+        tool_choice: { type: "auto" },
+        messages: [{ role: "user", content: pursueContent(kase) }],
+      }),
     });
     const raw = await res.text();
     if (!res.ok) throw new Error(explainAnthropicError(res.status, raw, env.MODEL));
-    const data = JSON.parse(raw) as { content: ContentBlock[] };
-    const text = data.content.filter((b) => b.type === "text").map((b) => b.text || "").join("");
-    const parsed = jsonFromText(text);
-    if (parsed) return normalizePursue(parsed);
-    lastErr = "Pippa couldn't put the options together.";
+    const data = JSON.parse(raw) as { content: ContentBlock[]; stop_reason?: string };
+    const call = data.content.find((c) => c.type === "tool_use" && c.name === PURSUE_TOOL.name);
+    const parsed = call?.input && typeof call.input === "object" ? call.input : jsonFromText(data.content.filter((b) => b.type === "text").map((b) => b.text || "").join(""));
+    if (parsed) {
+      const out = normalizePursue(parsed);
+      if (out.options.length) return out;
+    }
+    console.warn("Pursue: no usable answer on attempt", attempt + 1, "stop_reason:", data.stop_reason);
   }
-  throw new Error(lastErr + " Try again in a moment.");
+  throw new Error("Pippa couldn't put the options together. Try again in a moment.");
 }
 
 async function handleApi(req: Request, env: Env, url: URL): Promise<Response> {
@@ -434,6 +443,40 @@ ${run.need}`;
         .bind(id, email, kase.id, "pursue", title, "{}", JSON.stringify(out))
         .run();
       return json({ id, title, output: redactPursue(out, isOnline(env, email)) });
+    } catch (e) {
+      return fail(502, e instanceof Error ? e.message : "Something went wrong.");
+    }
+  }
+
+  // Full Funder Check on one route from "Where to pursue"
+  if (path === "/api/grant-check" && method === "POST") {
+    if (!(await hasAccepted(env, email))) return fail(403, "Please accept the Terms of Use and Privacy Notice first (reload the page).");
+    const body = (await req.json().catch(() => null)) as { caseId?: string; option?: PursueOption } | null;
+    if (!body?.caseId || !body.option?.route) return fail(400, "Choose a route to analyse.");
+    const kase = await loadCase(env, email, body.caseId);
+    if (!kase) return fail(404, "That case wasn't found. Save it first.");
+    if (!(await takeQuota(env, email, "run"))) return fail(429, `You've reached today's limit of ${env.DAILY_RUN_LIMIT || "15"} analyses. It resets at midnight UTC.`);
+    const o = body.option;
+    const areq: AnalyzeRequest = {
+      tool: "funder",
+      caseId: kase.id,
+      need: {
+        purpose: kase.challenge.mission || kase.profile.purpose || kase.title,
+        amount: kase.profile.range || "",
+        forms: (kase.profile.support || "").split(",").map((t) => t.trim()).filter(Boolean),
+        notes: "",
+      },
+      files: [],
+      pasted: { funder: grantBrief(o) },
+    };
+    try {
+      const out = normalizeFunder(await callClaude(env, "funder", "analyze", areq, kase));
+      const id = crypto.randomUUID();
+      const title = `Funder Check: ${out.funder_name || o.route}`;
+      await env.DB.prepare("INSERT INTO runs (id, email, case_id, tool, title, need, output) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)")
+        .bind(id, email, kase.id, "funder", title, JSON.stringify({ need: areq.need, answers: [] }), JSON.stringify(out))
+        .run();
+      return json({ id, title, output: out });
     } catch (e) {
       return fail(502, e instanceof Error ? e.message : "Something went wrong.");
     }

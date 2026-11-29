@@ -1,4 +1,4 @@
-import type { AnalyzeRequest, CaseRecord, ClarifyResult, FunderResult, PursueResult, ResourcesResult, RunRecord, SearchRequest, SearchResult } from "../shared/types";
+import type { AnalyzeRequest, CaseRecord, ClarifyResult, FunderResult, PursueOption, PursueResult, ResourcesResult, RunRecord, SearchRequest, SearchResult } from "../shared/types";
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
@@ -23,6 +23,8 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   me: () => call<{ email: string; admin: boolean; online?: boolean; accepted: boolean; termsVersion: string }>("/api/me"),
   pursue: (caseId: string) => call<{ id: string; title: string; output: PursueResult }>("/api/pursue", { method: "POST", body: JSON.stringify({ caseId }) }),
+  grantCheck: (caseId: string, option: PursueOption) =>
+    call<{ id: string; title: string; output: FunderResult }>("/api/grant-check", { method: "POST", body: JSON.stringify({ caseId, option }) }),
   search: (b: SearchRequest) => call<{ id: string; title: string; output: SearchResult }>("/api/search", { method: "POST", body: JSON.stringify(b) }),
   consent: () => call<{ ok: true }>("/api/consent", { method: "POST" }),
   deleteMyData: () => call<{ ok: true }>("/api/me/data", { method: "DELETE" }),

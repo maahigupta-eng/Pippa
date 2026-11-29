@@ -585,3 +585,29 @@ a.upgrade.open { text-decoration: none; cursor: pointer; opacity: 1; background:
 .unlock { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin: 0 0 16px; padding: 16px 20px; border-radius: 14px; background: var(--ink); color: #fff; }
 .unlock .online-text { opacity: 0.8; }
 .unlock .upgrade { border-color: rgba(255, 255, 255, 0.5); }
+
+/* ---------- Your case: one short form ---------- */
+.case-form { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px 24px 8px; margin: 18px 0; }
+.cf-block { padding: 20px 0; border-top: 1px solid var(--line); }
+.cf-block:first-child { border-top: 0; }
+.cf-h { font-size: 1.15rem; margin: 0 0 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.cf-h small { font-family: var(--sans, inherit); font-weight: 400; font-size: .88rem; color: var(--muted); }
+.cf-label { display: block; font-weight: 600; margin: 4px 0 8px; }
+.cf-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; }
+.cf-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.case-form input:not([type]), .case-form .cf-title { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.case-form .field { margin: 10px 0 14px; }
+.case-form .chip { font-size: .92rem; padding: 7px 13px; }
+@media (max-width: 760px) {
+  .case-form { padding: 0 16px 4px; }
+  .cf-pair, .cf-grid2 { grid-template-columns: 1fr; gap: 0; }
+}
+
+/* Routes that open into a full analysis */
+.route-funder { margin: 0 0 6px; color: var(--muted); font-size: .95rem; }
+.route-toggle { margin-top: 12px; }
+.route-card.is-open { border-left-width: 5px; box-shadow: 0 10px 30px -22px rgba(29, 35, 32, .45); }
+.route-analysis { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.route-tests { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 18px; align-items: start; margin-bottom: 18px; }
+.route-analysis .result { margin: 0; }
+@media (max-width: 760px) { .route-tests { grid-template-columns: 1fr; } }
