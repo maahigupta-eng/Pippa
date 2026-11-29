@@ -611,3 +611,7 @@ a.upgrade.open { text-decoration: none; cursor: pointer; opacity: 1; background:
 .route-tests { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 18px; align-items: start; margin-bottom: 18px; }
 .route-analysis .result { margin: 0; }
 @media (max-width: 760px) { .route-tests { grid-template-columns: 1fr; } }
+.cf-stack { display: grid; gap: 14px; }
+.cf-stack .cf-label { margin: 0 0 8px; font-size: .92rem; color: var(--muted); font-weight: 600; }
+.case-form .chips { gap: 6px; }
+.case-form .chip { font-size: .9rem; padding: 6px 12px; }

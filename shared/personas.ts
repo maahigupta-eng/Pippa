@@ -201,3 +201,28 @@ export function persona(key?: string): Persona {
 export function lookInward(key?: string): boolean {
   return !["researcher", "student", "individual"].includes(key ?? "organisation");
 }
+
+/** Short labels for the "You are" choice. */
+export const SHORT_LABEL: Record<PersonaKey, string> = {
+  organisation: "Organisation",
+  researcher: "Researcher",
+  student: "Student",
+  founder: "Social entrepreneur",
+  individual: "Individual",
+};
+
+/** Only the purposes that make sense for each kind of user. */
+export function purposesFor(key?: string): string[] {
+  switch (key) {
+    case "researcher":
+      return ["Research funding", "Book or writing project", "Fieldwork, archives or travel", "Fellowship or scholarship", "Something else"];
+    case "student":
+      return ["Fellowship or scholarship", "Research funding", "Fieldwork, archives or travel", "Something else"];
+    case "founder":
+      return ["Start or grow a venture", "Fund a project or programme", "Partnership or in-kind support", "Something else"];
+    case "individual":
+      return ["Fund a project or programme", "Book or writing project", "Fellowship or scholarship", "Something else"];
+    default:
+      return ["Fund a project or programme", "Core or running costs", "Partnership or in-kind support", "Something else"];
+  }
+}

@@ -5,7 +5,7 @@ import AutoText from "./AutoText";
 import { PursueCard } from "./Pursue";
 import Thinking from "./Thinking";
 import type { PursueResult } from "../shared/types";
-import { PERSONAS, PURPOSES, lookInward, persona } from "../shared/personas";
+import { PERSONAS, SHORT_LABEL, lookInward, persona, purposesFor } from "../shared/personas";
 
 const EMPTY_PROFILE: CaseProfile = { office: "", programmes: "", served: "", scale: "" };
 const EMPTY_CHALLENGE: CaseChallenge = { problem: "", mission: "", stakeholders: "", value: "" };
@@ -163,7 +163,7 @@ export default function CaseView({ cases, onSaved, focus }: { cases: CaseRecord[
       <div className="case-form">
         <section className="cf-block">
           <h2 className="cf-h">Who's asking</h2>
-          <div className="cf-pair">
+          <div className="cf-stack">
             <div>
               <span className="cf-label" id="cf-who">You are</span>
               <div className="chips" role="radiogroup" aria-labelledby="cf-who">
@@ -175,9 +175,9 @@ export default function CaseView({ cases, onSaved, focus }: { cases: CaseRecord[
                     aria-checked={who.key === p.key}
                     title={p.blurb}
                     className={"chip" + (who.key === p.key ? " on" : "")}
-                    onClick={() => setProfile({ ...profile, who: p.key })}
+                    onClick={() => setProfile({ ...profile, who: p.key, purpose: purposesFor(p.key).includes(profile.purpose || "") ? profile.purpose : "" })}
                   >
-                    {p.label.replace(/^(A|An) /, "").replace(/^./, (c) => c.toUpperCase())}
+                    {SHORT_LABEL[p.key]}
                   </button>
                 ))}
               </div>
@@ -185,7 +185,7 @@ export default function CaseView({ cases, onSaved, focus }: { cases: CaseRecord[
             <div>
               <span className="cf-label" id="cf-for">Looking for</span>
               <div className="chips" role="radiogroup" aria-labelledby="cf-for">
-                {PURPOSES.map((x) => (
+                {purposesFor(who.key).map((x) => (
                   <button
                     type="button"
                     key={x}
