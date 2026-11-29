@@ -127,7 +127,7 @@ export function FunderLegend() {
           </tbody>
         </table>
       </div>
-      <h4>Verdicts</h4>
+      <h4>Recommendations</h4>
       <dl className="legend-types">
         <div>
           <dt>Pursue</dt>

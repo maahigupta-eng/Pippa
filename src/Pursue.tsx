@@ -79,9 +79,9 @@ export function PursueCard({ r, caseId }: { r: PursueResult; caseId?: string }) 
   return (
     <div className="result pursue-result">
       <header className="online-hero" data-jump="Summary">
-        <p className="eyebrow">Where to pursue</p>
+        <p className="eyebrow">External resources</p>
         <h2>{r.options.length} routes worth pursuing</h2>
-        <p className="muted small">Open any route for a full analysis: fit, eligibility, the best way in, and what to say.</p>
+        <p className="hero-note">Open any route for a full analysis: fit, eligibility, the best way in, and what to say.</p>
         {r.summary && <p className="lead">{r.summary}</p>}
       </header>
       <ol className="leads" data-jump="Routes">

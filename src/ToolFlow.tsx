@@ -12,7 +12,7 @@ const FORMS = ["Grant", "In-kind", "Corporate partnership", "Loan", "Recoverable
 
 const COPY: Record<Tool, { title: string; lead: string; needHint: string; slots: { role: FileRole; label: string; hint: string[] }[] }> = {
   resources: {
-    title: "Internal Resource Finder",
+    title: "Internal resources",
     lead: "Look inward first. Pippa reads what you already hold for capacity that could fund the work, cut the external ask, or count as co-financing.",
     needHint: "What you're trying to fund or launch, and what would solve it: cash, space, equipment, staff time, a revenue stream.",
     slots: [
@@ -24,13 +24,13 @@ const COPY: Record<Tool, { title: string; lead: string; needHint: string; slots:
     ],
   },
   funder: {
-    title: "Funder Check",
-    lead: "Is this funder worth your time? Pippa scores the fit against what you need, checks eligibility, names the best route in, and says what you can offer them.",
+    title: "Funder and investor check",
+    lead: "Is this funder or investor worth your time? Pippa scores the fit against what you need, checks eligibility, names the best route in, and says what you can offer them.",
     needHint: "What you're raising for (a programme, a gap, a specific cost) and roughly how much.",
     slots: [
       {
         role: "funder",
-        label: "The funder's materials",
+        label: "The funder's or investor's materials",
         hint: ["Mission and focus areas", "Past grantees: the best signal of what they really fund", "Geographies, grant sizes, eligibility, deadlines", "Annual reports, calls for proposals, US 990 filings"],
       },
       {
@@ -133,7 +133,7 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
 
   return (
     <section>
-      <p className="eyebrow">{tool === "resources" ? "Step 2" : "Step 3"}</p>
+      <p className="eyebrow">{tool === "resources" ? "Step 2: Internal resources" : "External resources"}</p>
       <h1>{copy.title}</h1>
       <p className="lead">{copy.lead}</p>
       {error && <div className="notice error">{error}</div>}

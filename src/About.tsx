@@ -7,9 +7,9 @@ const PRINCIPLES = [
 ];
 
 const STEPS = [
-  { n: 1, title: "Your case", text: "Who you are, what you need, and four questions on the problem, the mission, the people involved and the value of your approach." },
+  { n: 1, title: "Building your case", text: "Who you are, what you need, and the challenge you are taking on. The form changes with who is asking." },
   { n: 2, title: "Internal resources", text: "Your registers, budgets and reports, read for capacity that is idle, underused or shareable, and ranked by risk, effort and confidence." },
-  { n: 3, title: "Funder check", text: "A funder's own materials read against your case: eligibility, fit, the route in, and what the partnership offers them." },
+  { n: 3, title: "External resources", text: "Which funders and investors fit your case, and a full check on any one: eligibility, fit, the route in, and what the partnership offers them." },
 ];
 
 export default function About() {
@@ -46,7 +46,7 @@ export default function About() {
             </li>
           ))}
         </ol>
-        <p className="muted small">Ask Pippa sits beside every result: press on a finding, test a framing, or ask what would change the verdict.</p>
+        <p className="muted small">Ask Pippa sits beside every result: press on a finding, test a framing, or ask what would change the recommendation.</p>
       </section>
 
       <section>

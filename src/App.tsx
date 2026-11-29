@@ -5,17 +5,20 @@ import CaseView from "./CaseView";
 import ToolFlow from "./ToolFlow";
 import About from "./About";
 import Online from "./Online";
-import { session } from "./session";
+import { getWho, session, setWho } from "./session";
+import External from "./External";
 import Contact from "./Contact";
 import { ConsentGate, Privacy, Terms } from "./Legal";
 import { ResultView } from "./Results";
 import { SITE } from "./config";
 import ErrorBoundary from "./ErrorBoundary";
-import { lookInward } from "../shared/personas";
+import { PERSONAS, SHORT_LABEL, lookInward, type PersonaKey } from "../shared/personas";
 
 type View =
   | { name: "home" }
-  | { name: "classroom"; focus?: "pursue" }
+  | { name: "classroom" }
+  | { name: "external" }
+  | { name: "start" }
   | { name: "tool"; tool: Tool }
   | { name: "saved" }
   | { name: "run"; id: string }
@@ -28,7 +31,8 @@ type View =
 function readHash(): View {
   const h = location.hash.replace(/^#\/?/, "");
   if (h === "case" || h === "classroom") return { name: "classroom" };
-  if (h === "grants") return { name: "classroom", focus: "pursue" };
+  if (h === "grants" || h === "external") return { name: "external" };
+  if (h === "start") return { name: "start" };
   if (h === "funder") return { name: "tool", tool: "funder" };
   if (h === "resources") return { name: "tool", tool: "resources" };
   if (h === "saved") return { name: "saved" };
@@ -53,6 +57,12 @@ export default function App() {
   const [cases, setCases] = useState<CaseRecord[]>([]);
   const [authError, setAuthError] = useState<string | null>(null);
   const [online, setOnline] = useState(false);
+  const [who, setWhoState] = useState<string | null>(getWho());
+  useEffect(() => {
+    const on = () => setWhoState(getWho());
+    window.addEventListener("pippa-who", on);
+    return () => window.removeEventListener("pippa-who", on);
+  }, []);
 
   useEffect(() => {
     const onHash = () => {
@@ -90,14 +100,22 @@ export default function App() {
   }, [refreshCases]);
 
   // The three steps of the method, in order; then the reference pages.
-  const inward = lookInward(cases[0]?.profile.who);
-  const steps: [string, string, string, boolean][] = [
-    ["case", "1", "Your case", view.name === "classroom" && !(view.focus === "pursue" && !inward)],
-    inward
-      ? ["resources", "2", "Internal resources", view.name === "tool" && view.tool === "resources"]
-      : ["grants", "2", "Grants to pursue", view.name === "classroom" && view.focus === "pursue"],
-    ["funder", "3", "Funder check", view.name === "tool" && view.tool === "funder"],
-  ];
+  // Course language: Building your case, Internal resources, External resources.
+  // Researchers, students and individuals skip Internal resources.
+  const activeWho = who ?? cases[0]?.profile.who ?? null;
+  const inward = lookInward(activeWho ?? undefined);
+  const extActive = view.name === "external" || (view.name === "tool" && view.tool === "funder");
+  const steps: [string, string, string, boolean][] = inward
+    ? [
+        ["case", "1", "Building your case", view.name === "classroom"],
+        ["resources", "2", "Internal resources", view.name === "tool" && view.tool === "resources"],
+        ["external", "3", "External resources", extActive],
+      ]
+    : [
+        ["case", "1", "Building your case", view.name === "classroom"],
+        ["external", "2", "External resources", extActive],
+      ];
+  const needsStart = !activeWho && cases.length === 0;
   const more: [string, string, boolean][] = [
     ...(online ? ([["online", "Online", view.name === "online"]] as [string, string, boolean][]) : []),
     ["saved", "Saved", view.name === "saved" || view.name === "run"],
@@ -137,8 +155,10 @@ export default function App() {
       <main>
         <ErrorBoundary resetKey={location.hash}>
         {authError && <div className="notice error">{authError}</div>}
-        {view.name === "home" && <Home cases={cases} />}
-        {view.name === "classroom" && <CaseView cases={cases} onSaved={refreshCases} focus={view.focus} />}
+        {(view.name === "start" || (view.name === "home" && needsStart)) && <Start />}
+        {view.name === "home" && !needsStart && <Home cases={cases} who={activeWho} />}
+        {view.name === "classroom" && <CaseView cases={cases} onSaved={refreshCases} />}
+        {view.name === "external" && <External cases={cases} />}
         {view.name === "tool" && <ToolFlow key={view.tool} tool={view.tool} cases={cases} />}
         {view.name === "saved" && <Saved />}
         {view.name === "run" && <RunView id={view.id} />}
@@ -167,7 +187,54 @@ export default function App() {
   );
 }
 
-function Home({ cases }: { cases: CaseRecord[] }) {
+const HOME_HEAD: Record<PersonaKey, string> = {
+  organisation: "Start with what you hold. Then find the funders and investors worth your time.",
+  company: "Start with what you hold. Then find the investors and partners worth your time.",
+  founder: "Start with what you hold. Then find the backers worth your time.",
+  researcher: "Find the grants and fellowships your research deserves, and the right way to ask.",
+  student: "Find the scholarships and grants that fit your studies, and the right way to apply.",
+  individual: "Find the funding that fits your project, and the right way to ask.",
+};
+
+/** First screen: who are you? Each answer leads to its own set of screens. */
+function Start() {
+  const groups: [string, PersonaKey[]][] = [
+    ["Organisations", ["organisation", "company", "founder"]],
+    ["Individuals", ["researcher", "student", "individual"]],
+  ];
+  return (
+    <section className="start">
+      <h1>Who are you?</h1>
+      <p className="lead">Pippa works differently for organisations and for individuals. Choose the one closest to you. You can change it later.</p>
+      {groups.map(([g, keys]) => (
+        <div key={g} className="start-group">
+          <h2>{g}</h2>
+          <div className="start-cards">
+            {keys.map((k) => {
+              const p = PERSONAS.find((x) => x.key === k)!;
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  className="start-card"
+                  onClick={() => {
+                    setWho(k);
+                    go("");
+                  }}
+                >
+                  <b>{SHORT_LABEL[k]}</b>
+                  <span>{p.blurb}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function Home({ cases, who }: { cases: CaseRecord[]; who: string | null }) {
   const [runs, setRuns] = useState<RunRecord[] | null>(null);
   useEffect(() => {
     api.runs().then(setRuns).catch(() => setRuns([]));
@@ -175,60 +242,53 @@ function Home({ cases }: { cases: CaseRecord[] }) {
 
   const lastOf = (tool: Tool) => runs?.find((r) => r.tool === tool);
   const fmt = (d: string) => new Date(d + "Z").toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  const key = (who || "organisation") as PersonaKey;
+  const inward = lookInward(key);
   const caseDone = cases.length > 0;
-  const inward = lookInward(cases[0]?.profile.who);
-  const resDone = inward ? !!lastOf("resources") : !!runs?.find((r) => r.tool === "pursue");
-  const funDone = !!lastOf("funder");
-  const next = !caseDone ? 1 : !resDone ? 2 : 3;
+  const resDone = !!lastOf("resources");
+  const extDone = !!runs?.find((r) => r.tool === "pursue" || r.tool === "funder");
+  const lastExt = runs?.find((r) => r.tool === "pursue" || r.tool === "funder");
 
-  const steps = [
-    {
-      n: 1,
-      path: "case",
-      title: "Your case",
-      blurb: "Who you are, what you need, and the problem you're solving.",
-      status: caseDone ? `Done · ${cases[0].title}` : "Start here",
-      done: caseDone,
-      action: caseDone ? "Revisit" : "Set up your case",
-    },
-    inward
-      ? {
-          n: 2,
-          path: "resources",
-          title: "Internal resources",
-          blurb: "Find idle or underused space, equipment, skills, time and money you already have.",
-          status: resDone ? `Last run ${fmt(lastOf("resources")!.created_at)}` : "Not run yet",
-          done: resDone,
-          action: resDone ? "Run again" : "Look inward",
-        }
-      : {
-          n: 2,
-          path: "grants",
-          title: "Grants to pursue",
-          blurb: "Grants, fellowships and other funding that fit your work, your stage and your terms.",
-          status: resDone ? "Suggestions saved" : "Not run yet",
-          done: resDone,
-          action: resDone ? "Suggest again" : "See grants",
-        },
-    {
-      n: 3,
-      path: "funder",
-      title: "Funder check",
-      blurb: "Is a funder worth your time? Fit, eligibility, the best route in, and what you can offer them.",
-      status: funDone ? `Last run ${fmt(lastOf("funder")!.created_at)}` : "Not run yet",
-      done: funDone,
-      action: funDone ? "Check another" : "Check a funder",
-    },
-  ];
+  const caseStep = {
+    path: "case",
+    title: "Building your case",
+    blurb: inward ? "Who you are, what you need, and the challenge you're taking on." : "Who you are, your abstract or project, and what the money is for.",
+    status: caseDone ? `Done · ${cases[0].title}` : "Start here",
+    done: caseDone,
+    action: caseDone ? "Revisit" : "Build your case",
+  };
+  const resStep = {
+    path: "resources",
+    title: "Internal resources",
+    blurb: "Find surplus space, equipment, skills, time and money you already hold.",
+    status: resDone ? `Last run ${fmt(lastOf("resources")!.created_at)}` : "Not run yet",
+    done: resDone,
+    action: resDone ? "Run again" : "Look inward",
+  };
+  const extStep = {
+    path: "external",
+    title: "External resources",
+    blurb: inward
+      ? "Which funders and investors fit, and how to approach them. Check any one in depth."
+      : "Grants, fellowships and awards that fit your work, each with a full analysis.",
+    status: lastExt ? `Last run ${fmt(lastExt.created_at)}` : "Not run yet",
+    done: extDone,
+    action: extDone ? "Find more" : inward ? "Look outward" : "Find funding",
+  };
+  const steps = (inward ? [caseStep, resStep, extStep] : [caseStep, extStep]).map((st, i) => ({ ...st, n: i + 1 }));
+  const next = steps.find((st) => !st.done)?.n ?? steps.length;
 
   return (
     <section className="landing">
       <div className="landing-head">
-        <h1>{inward ? "Look inward first. Then find the partners worth your time." : "Find the grants worth your time, and the right way to ask."}</h1>
-        <p className="lead">Three steps. Pippa reads your documents and tells you plainly what's worth pursuing.</p>
+        <p className="eyebrow">
+          Using Pippa as {/^[aeiou]/i.test(SHORT_LABEL[key]) ? "an" : "a"} {SHORT_LABEL[key].toLowerCase()}. <a href="#/start">Change</a>
+        </p>
+        <h1>{HOME_HEAD[key]}</h1>
+        <p className="lead">{steps.length === 3 ? "Three steps." : "Two steps."} Pippa reads what you give it and tells you plainly what's worth pursuing.</p>
       </div>
 
-      <ol className="step-cards">
+      <ol className={"step-cards" + (steps.length === 2 ? " two" : "")}>
         {steps.map((st) => (
           <li key={st.n} className={`step-card ${st.n === next ? "is-next" : ""} ${st.done ? "is-done" : ""}`}>
             <a href={`#/${st.path}`}>

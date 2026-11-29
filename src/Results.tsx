@@ -191,8 +191,8 @@ export function FunderCard({ r: raw }: { r: FunderResult }) {
   const hasScores = [sc.material, sc.symbolic, sc.drift].some((x) => x.score > 0 || x.reason);
   return (
     <article className="result">
-      <header className={`hero hero-${tone}`} data-jump="Verdict">
-        <p className="eyebrow">Funder check · {r.funder_name}</p>
+      <header className={`hero hero-${tone}`} data-jump="Recommendation">
+        <p className="eyebrow">Recommendation for {r.funder_name}</p>
         <div className="hero-verdict">
           <span className="hero-word">{r.verdict}</span>
           <span className="hero-conf">Confidence: {r.confidence}</span>
@@ -216,7 +216,7 @@ export function FunderCard({ r: raw }: { r: FunderResult }) {
           <FunderLegend />
         </>
       ) : (
-        <p className="muted small">Fit scores weren't returned for this run. The verdict rests on the reasoning above.</p>
+        <p className="muted small">Fit scores weren't returned for this run. The recommendation rests on the reasoning above.</p>
       )}
 
       {r.hard_checks.length > 0 && (

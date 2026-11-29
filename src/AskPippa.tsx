@@ -19,7 +19,7 @@ const SUGGESTIONS: Record<Tool | "search" | "pursue", string[]> = {
     "Why is that one rated medium risk?",
   ],
   funder: [
-    "Explain this verdict in simpler words",
+    "Explain this recommendation in simpler words",
     "What would make this a better fit?",
     "Give me three lines for my first email to them",
     "What should I prepare before applying?",

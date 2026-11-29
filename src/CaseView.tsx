@@ -2,10 +2,8 @@ import { useEffect, useState } from "react";
 import type { CaseChallenge, CaseProfile, CaseRecord } from "../shared/types";
 import { api } from "./api";
 import AutoText from "./AutoText";
-import { PursueCard } from "./Pursue";
-import Thinking from "./Thinking";
-import type { PursueResult } from "../shared/types";
-import { PERSONAS, SHORT_LABEL, lookInward, persona, purposesFor } from "../shared/personas";
+import { PERSONAS, SHORT_LABEL, lookInward, optionsFor, persona } from "../shared/personas";
+import { getWho, setWho } from "./session";
 
 const EMPTY_PROFILE: CaseProfile = { office: "", programmes: "", served: "", scale: "" };
 const EMPTY_CHALLENGE: CaseChallenge = { problem: "", mission: "", stakeholders: "", value: "" };
@@ -14,7 +12,27 @@ const PROFILE_KEYS = ["office", "programmes", "served", "scale"] as const;
 
 const CHALLENGE_KEYS = ["problem", "mission", "stakeholders", "value"] as const;
 
-const SUPPORT = ["Grant", "Fellowship", "Loan", "In kind", "Partnership", "Investment", "Prize"];
+/** A row of chips where several can be on. Stored as a comma-separated string. */
+function MultiChips({ label, id, options, value, onChange }: { label: string; id: string; options: string[]; value: string; onChange: (v: string) => void }) {
+  const on = value.split(",").map((t) => t.trim()).filter(Boolean);
+  return (
+    <div>
+      <span className="cf-label" id={id}>
+        {label}
+      </span>
+      <div className="chips" role="group" aria-labelledby={id}>
+        {options.map((x) => {
+          const active = on.includes(x);
+          return (
+            <button type="button" key={x} aria-pressed={active} className={"chip" + (active ? " on" : "")} onClick={() => onChange((active ? on.filter((t) => t !== x) : [...on, x]).join(", "))}>
+              {x}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 type FieldKey = "office" | "problem" | "mission" | "abstract";
 type FormField = { key: FieldKey; label: string; hint: string; rows: number };
@@ -44,49 +62,32 @@ function formFor(who: string): FormField[] {
     case "founder":
       return [
         { key: "office", label: "Your venture", hint: "Name, stage, where you work, and who you serve.", rows: 2 },
-        { key: "problem", label: "The problem", hint: "What you're solving, for whom, and why now.", rows: 3 },
+        { key: "problem", label: "The challenge", hint: "What you're solving, for whom, and why now.", rows: 3 },
+        { key: "mission", label: "Your plan and the ask", hint: "What you'll do, what the money pays for, and what changes.", rows: 3 },
+      ];
+    case "company":
+      return [
+        { key: "office", label: "Your company", hint: "Name, sector, where you work, and who you serve.", rows: 2 },
+        { key: "problem", label: "The challenge", hint: "What you're trying to solve, and for whom.", rows: 3 },
         { key: "mission", label: "Your plan and the ask", hint: "What you'll do, what the money pays for, and what changes.", rows: 3 },
       ];
     default:
       return [
         { key: "office", label: "Your organisation", hint: "Name, where you work, size, and what you do for whom.", rows: 2 },
-        { key: "problem", label: "The problem", hint: "What you're trying to solve, and for whom.", rows: 3 },
+        { key: "problem", label: "The challenge", hint: "What you're trying to solve, and for whom.", rows: 3 },
         { key: "mission", label: "Your plan and the ask", hint: "What you'll do, what the money pays for, and what changes.", rows: 3 },
       ];
   }
 }
 
-export default function CaseView({ cases, onSaved, focus }: { cases: CaseRecord[]; onSaved: () => void; focus?: "pursue" }) {
+export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSaved: () => void }) {
   const [current, setCurrent] = useState<string>("new");
   const [title, setTitle] = useState("");
   const [profile, setProfile] = useState<CaseProfile>(EMPTY_PROFILE);
   const [challenge, setChallenge] = useState<CaseChallenge>(EMPTY_CHALLENGE);
   const [status, setStatus] = useState<string | null>(null);
   const who = persona(profile.who);
-  const inward = lookInward(profile.who);
-  const [pursuing, setPursuing] = useState(false);
-  const [pursueError, setPursueError] = useState<string | null>(null);
-  const [pursued, setPursued] = useState<{ id: string; output: PursueResult } | null>(null);
-  async function runPursue() {
-    if (current === "new") return;
-    setPursuing(true);
-    setPursueError(null);
-    try {
-      const r = await api.pursue(current);
-      setPursued({ id: r.id, output: r.output });
-    } catch (e) {
-      setPursueError((e as Error).message);
-    } finally {
-      setPursuing(false);
-    }
-  }
-
-  useEffect(() => {
-    if (focus !== "pursue" || current === "new") return;
-    const t = setTimeout(() => document.getElementById("pursue")?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
-    return () => clearTimeout(t);
-  }, [focus, current]);
-
+  const [pickWho, setPickWho] = useState(false);
   useEffect(() => {
     if (current === "new" && cases.length && !title) setCurrent(cases[0].id);
   }, [cases]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -94,11 +95,9 @@ export default function CaseView({ cases, onSaved, focus }: { cases: CaseRecord[
   useEffect(() => {
     const c = cases.find((x) => x.id === current);
     setTitle(c?.title ?? "");
-    setProfile(c?.profile ?? EMPTY_PROFILE);
+    setProfile(c?.profile ?? { ...EMPTY_PROFILE, who: getWho() || EMPTY_PROFILE.who });
     setChallenge(c?.challenge ?? EMPTY_CHALLENGE);
     setStatus(null);
-    setPursued(null);
-    setPursueError(null);
   }, [current, cases]);
 
   async function save(asNew = false) {
@@ -107,7 +106,8 @@ export default function CaseView({ cases, onSaved, focus }: { cases: CaseRecord[
       const { id } = await api.saveCase({ id: current === "new" || asNew ? undefined : current, title, profile, challenge });
       onSaved();
       setCurrent(id);
-      const nextStep = lookInward(profile.who) ? "Next: step 2, internal resources." : "Next: see the grants Pippa suggests below.";
+      setWho(profile.who || "organisation");
+      const nextStep = lookInward(profile.who) ? "Next: internal resources." : "Next: external resources.";
       setStatus(asNew ? `Saved as a new case. ${nextStep}` : `Saved. ${nextStep}`);
     } catch (e) {
       setStatus((e as Error).message);
@@ -117,7 +117,7 @@ export default function CaseView({ cases, onSaved, focus }: { cases: CaseRecord[
   function startNew() {
     setCurrent("new");
     setTitle("");
-    setProfile(EMPTY_PROFILE);
+    setProfile({ ...EMPTY_PROFILE, who: getWho() || EMPTY_PROFILE.who });
     setChallenge(EMPTY_CHALLENGE);
     setStatus(null);
   }
@@ -125,10 +125,10 @@ export default function CaseView({ cases, onSaved, focus }: { cases: CaseRecord[
   return (
     <section>
       <p className="eyebrow">Step 1</p>
-      <h1>Your case</h1>
+      <h1>Building your case</h1>
       <p className="lead">
-        Tell Pippa who you are and what you need. Everything after builds on it, and Pippa tailors its advice to you. Come back whenever you
-        want to rethink the problem.
+        Tell Pippa who you are and what you need. Everything after builds on this, and Pippa tailors its advice to you. Come back whenever you
+        want to rephrase, and Pippa will readjust accordingly.
       </p>
 
       {cases.length > 0 && (
@@ -164,9 +164,14 @@ export default function CaseView({ cases, onSaved, focus }: { cases: CaseRecord[
         <section className="cf-block">
           <h2 className="cf-h">Who's asking</h2>
           <div className="cf-stack">
-            <div>
-              <span className="cf-label" id="cf-who">You are</span>
-              <div className="chips" role="radiogroup" aria-labelledby="cf-who">
+            <p className="cf-who-line">
+              You're building this case as {/^[aeiou]/i.test(SHORT_LABEL[who.key]) ? "an" : "a"} <b>{SHORT_LABEL[who.key].toLowerCase()}</b>.{" "}
+              <button type="button" className="linklike" onClick={() => setPickWho(!pickWho)} aria-expanded={pickWho}>
+                {pickWho ? "Done" : "Change"}
+              </button>
+            </p>
+            {pickWho && (
+              <div className="chips" role="radiogroup" aria-label="Who are you?">
                 {PERSONAS.map((p) => (
                   <button
                     type="button"
@@ -175,30 +180,19 @@ export default function CaseView({ cases, onSaved, focus }: { cases: CaseRecord[
                     aria-checked={who.key === p.key}
                     title={p.blurb}
                     className={"chip" + (who.key === p.key ? " on" : "")}
-                    onClick={() => setProfile({ ...profile, who: p.key, purpose: purposesFor(p.key).includes(profile.purpose || "") ? profile.purpose : "" })}
+                    onClick={() => {
+                      setProfile({ ...profile, who: p.key, purpose: "", support: "" });
+                      setPickWho(false);
+                    }}
                   >
                     {SHORT_LABEL[p.key]}
                   </button>
                 ))}
               </div>
-            </div>
-            <div>
-              <span className="cf-label" id="cf-for">Looking for</span>
-              <div className="chips" role="radiogroup" aria-labelledby="cf-for">
-                {purposesFor(who.key).map((x) => (
-                  <button
-                    type="button"
-                    key={x}
-                    role="radio"
-                    aria-checked={profile.purpose === x}
-                    className={"chip" + (profile.purpose === x ? " on" : "")}
-                    onClick={() => setProfile({ ...profile, purpose: x })}
-                  >
-                    {x}
-                  </button>
-                ))}
-              </div>
-            </div>
+            )}
+            <MultiChips label="What it's for" id="cf-for" options={optionsFor(who.key).forWhat} value={profile.purpose || ""} onChange={(v) => setProfile({ ...profile, purpose: v })} />
+            <MultiChips label="Kind of support" id="cf-support" options={optionsFor(who.key).support} value={profile.support || ""} onChange={(v) => setProfile({ ...profile, support: v })} />
+            <p className="muted small">Choose as many as apply.</p>
           </div>
         </section>
 
@@ -239,24 +233,6 @@ export default function CaseView({ cases, onSaved, focus }: { cases: CaseRecord[
               <input value={profile.raised || ""} onChange={(e) => setProfile({ ...profile, raised: e.target.value })} placeholder="Anything already covered" />
             </label>
           </div>
-          <span className="cf-label" id="cf-support">Support you'd prefer</span>
-          <div className="chips" role="group" aria-labelledby="cf-support">
-            {SUPPORT.map((x) => {
-              const on = (profile.support || "").split(",").map((t) => t.trim()).filter(Boolean);
-              const active = on.includes(x);
-              return (
-                <button
-                  type="button"
-                  key={x}
-                  aria-pressed={active}
-                  className={"chip" + (active ? " on" : "")}
-                  onClick={() => setProfile({ ...profile, support: (active ? on.filter((t) => t !== x) : [...on, x]).join(", ") })}
-                >
-                  {x}
-                </button>
-              );
-            })}
-          </div>
         </section>
       </div>
 
@@ -286,29 +262,14 @@ export default function CaseView({ cases, onSaved, focus }: { cases: CaseRecord[
         </div>
       )}
       {current !== "new" && (
-        <section className="pursue-panel" id="pursue">
-          <div className="pursue-head">
-            <div>
-              <h2>{inward ? "Where to pursue" : "Grants to pursue"}</h2>
-              <p className="muted">
-                {inward
-                  ? "Pippa reads your case and your up-front terms, then suggests the routes that fit. Save first if you've made changes."
-                  : "Academic and individual work often comes with no grant attached. Pippa reads your case and suggests named grants, fellowships and awards that fit. Save first if you've made changes."}
-              </p>
-            </div>
-            <button className="primary" onClick={runPursue} disabled={pursuing}>
-              {pursuing ? "Thinking…" : pursued ? "Suggest again" : inward ? "Suggest where to pursue" : "Suggest grants"}
-            </button>
-          </div>
-          {pursuing && <Thinking kind="pursue" />}
-          {pursueError && <div className="notice error">{pursueError}</div>}
-          {pursued && <PursueCard r={pursued.output} caseId={current} />}
-          {pursued && (
-            <p className="muted small">
-              Saved to <a href={`#/run/${pursued.id}`}>your saved analyses</a>, where you can ask Pippa about it.
-            </p>
-          )}
-        </section>
+        <div className="next-card">
+          <p>
+            <b>Next:</b> {lookInward(profile.who) ? "Internal resources, to find what you already hold." : "External resources, to find the funding that fits."}
+          </p>
+          <a className="primary btn-link" href={lookInward(profile.who) ? "#/resources" : "#/external"}>
+            {lookInward(profile.who) ? "Go to internal resources" : "Go to external resources"}
+          </a>
+        </div>
       )}
     </section>
   );

@@ -5,7 +5,7 @@ const STEPS: Record<string, string[]> = {
   resources: ["Reading your documents", "Checking against your case and need", "Looking for idle or underused capacity", "Checking mission and safeguarding risks", "Writing it up"],
   pursue: ["Reading your case", "Weighing your terms", "Matching routes to your constraints", "Ranking them for you", "Writing it up"],
   search: ["Reading your case", "Searching for open calls", "Checking deadlines and eligibility", "Weighing the fit for you", "Writing it up"],
-  funder: ["Reading the funder's materials", "Checking eligibility", "Scoring material and symbolic fit", "Working out what you can offer them", "Writing it up"],
+  funder: ["Reading the funder's or investor's materials", "Checking eligibility", "Scoring material and symbolic fit", "Working out what you can offer them", "Writing it up"],
 };
 
 /** Shown while Pippa is working: a spinner, the current stage, and elapsed time. */

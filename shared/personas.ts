@@ -1,7 +1,7 @@
 // Who is using Pippa, and why. Drives the labels in "Your case" and tells the model how to tailor its read.
 import type { CaseChallenge, CaseProfile } from "./types";
 
-export type PersonaKey = "organisation" | "researcher" | "student" | "founder" | "individual";
+export type PersonaKey = "organisation" | "company" | "researcher" | "student" | "founder" | "individual";
 
 export interface Persona {
   key: PersonaKey;
@@ -21,8 +21,8 @@ export interface Persona {
 export const PERSONAS: Persona[] = [
   {
     key: "organisation",
-    label: "An organisation",
-    blurb: "Non-profit, NGO, charity or programme team",
+    label: "A social impact organisation",
+    blurb: "Non-profit, NGO, charity, foundation or programme team",
     section: "Your organisation",
     fields: {
       office: ["Organisation", "Name, and which office or team you're in"],
@@ -44,12 +44,44 @@ export const PERSONAS: Persona[] = [
     },
     challengeTitle: "The challenge",
     challenge: {
-      problem: ["Problem statement", "What, specifically, are you trying to solve?"],
+      problem: ["The challenge", "What, specifically, are you trying to solve?"],
       mission: ["Mission statement", "How are you proposing to solve it?"],
       stakeholders: ["Stakeholders", "Everyone affected, everyone you could turn to for resources or partnership, and anyone who might resist."],
       value: ["Value proposition", "Why your approach is the one that will convince them."],
     },
     examples: "e.g. Kumasi classroom block",
+  },
+  {
+    key: "company",
+    label: "A for-profit organisation",
+    blurb: "A company or business with a social or environmental aim",
+    section: "Your company",
+    fields: {
+      office: ["Company", "Name, sector, and which team you're in"],
+      programmes: ["What you do", "Products, services and the impact work you run"],
+      served: ["Who you serve", "Customers and the communities your work reaches"],
+      scale: ["Scale", "Revenue, staff, markets"],
+    },
+    internalHint: ["Asset and equipment lists", "Budgets or P&L with line items", "Capacity and utilisation reports", "Remove personal data before uploading."],
+    amountHint: "e.g. 250,000 for the pilot; 1m to scale across two markets",
+    samples: {
+      office: "Solar installer based in Nairobi. Partnerships team.",
+      programmes: "Rooftop solar for schools and clinics, plus a training academy for installers.",
+      served: "Rural schools and clinics in three counties, and about 200 trainee installers a year.",
+      scale: "Revenue USD 4m, 85 staff, operating in Kenya and Uganda.",
+      problem: "Rural clinics lose vaccines when the grid fails, and most can't afford solar upfront.",
+      mission: "Offer solar to 60 clinics on a pay-as-you-go model, backed by a guarantee fund that lowers the cost of capital.",
+      stakeholders: "County health departments, clinic managers, a local bank, impact investors, and diesel suppliers who may resist.",
+      value: "We already install and maintain systems in the region, so new capital goes into equipment, not set-up.",
+    },
+    challengeTitle: "The challenge",
+    challenge: {
+      problem: ["The challenge", "What, specifically, are you trying to solve?"],
+      mission: ["Your plan", "How are you proposing to solve it?"],
+      stakeholders: ["Stakeholders", "Everyone affected, everyone you could turn to for resources or partnership, and anyone who might resist."],
+      value: ["Value proposition", "Why your approach is the one that will convince them."],
+    },
+    examples: "e.g. Solar for rural clinics",
   },
   {
     key: "researcher",
@@ -204,25 +236,47 @@ export function lookInward(key?: string): boolean {
 
 /** Short labels for the "You are" choice. */
 export const SHORT_LABEL: Record<PersonaKey, string> = {
-  organisation: "Organisation",
+  organisation: "Social impact organisation",
+  company: "For-profit organisation",
   researcher: "Researcher",
   student: "Student",
   founder: "Social entrepreneur",
   individual: "Individual",
 };
 
-/** Only the purposes that make sense for each kind of user. */
-export function purposesFor(key?: string): string[] {
+/** What the money is for, and the kinds of support worth seeking, grouped by who is asking. Both allow several choices. */
+export interface Options { forWhat: string[]; support: string[] }
+export function optionsFor(key?: string): Options {
   switch (key) {
-    case "researcher":
-      return ["Research funding", "Book or writing project", "Fieldwork, archives or travel", "Fellowship or scholarship", "Something else"];
-    case "student":
-      return ["Fellowship or scholarship", "Research funding", "Fieldwork, archives or travel", "Something else"];
+    case "company":
+      return {
+        forWhat: ["Project costs", "Core costs", "Scaling up", "Systems change", "Research and development"],
+        support: ["Impact investment", "Angel investment", "Collateralised loans", "Grants", "Partnerships", "In-kind support"],
+      };
     case "founder":
-      return ["Start or grow a venture", "Fund a project or programme", "Partnership or in-kind support", "Something else"];
+      return {
+        forWhat: ["Starting a venture", "Project costs", "Core costs", "Scaling up", "Systems change"],
+        support: ["Grants", "Prizes and competitions", "Angel investment", "Impact investment", "Collateralised loans", "Partnerships", "In-kind support"],
+      };
+    case "researcher":
+      return {
+        forWhat: ["Research", "Book or writing", "Fieldwork, archives or travel", "Conferences", "Equipment or data"],
+        support: ["Grants", "Fellowships", "Prizes", "Residencies", "Partnerships", "In-kind support"],
+      };
+    case "student":
+      return {
+        forWhat: ["Tuition and living costs", "Thesis research", "Fieldwork or travel", "Conferences"],
+        support: ["Scholarships", "Grants", "Fellowships", "Prizes"],
+      };
     case "individual":
-      return ["Fund a project or programme", "Book or writing project", "Fellowship or scholarship", "Something else"];
+      return {
+        forWhat: ["A project", "Community work", "Creative work", "Scaling up"],
+        support: ["Grants", "Contributions and crowdfunding", "Prizes", "In-kind support", "Partnerships"],
+      };
     default:
-      return ["Fund a project or programme", "Core or running costs", "Partnership or in-kind support", "Something else"];
+      return {
+        forWhat: ["Project costs", "Core costs", "Scaling up", "Systems change"],
+        support: ["Grants", "Contributions and donations", "In-kind support", "Partnerships", "Collateralised loans", "Impact investment"],
+      };
   }
 }
