@@ -118,29 +118,122 @@
   }
 
 
-  /* Hero: internal and external resources, weighed against each other */
-  const bal = document.getElementById("balance");
-  if (bal) {
-    const beam = document.getElementById("bal-beam");
-    const panL = bal.querySelector(".pan-l"), panR = bal.querySelector(".pan-r");
-    const wl = [...bal.querySelectorAll("#stack-l .w")], wr = [...bal.querySelectorAll("#stack-r .w")];
-    const tilt = (l, r) => {
-      const a = (r - l) * 6;
-      beam.style.transform = `rotate(${a}deg)`;
-      panL.style.transform = panR.style.transform = `rotate(${-a}deg)`;
+  /* Hero: internal and external resources, weighed against each other.
+     A small physics loop: weights fall under gravity and settle, the beam follows a damped spring. */
+  const svg = document.getElementById("bal-svg");
+  if (svg) {
+    const NS = "http://www.w3.org/2000/svg";
+    const el = (tag, attrs, parent) => {
+      const n = document.createElementNS(NS, tag);
+      for (const k in attrs) n.setAttribute(k, attrs[k]);
+      (parent || svg).appendChild(n);
+      return n;
     };
-    const set = (l, r) => {
-      wl.forEach((w, j) => w.classList.toggle("in", j < l));
-      wr.forEach((w, j) => w.classList.toggle("in", j < r));
-      tilt(l, r);
+    const PX = 280, PY = 54, HALF = 196, HANG = 122, TRAY = 150, WH = 28, GAP = 5;
+    const SETS = [
+      [["Skills", "Space", "Equipment"], ["Grants", "Investment", "Partners"]],
+      [["Staff time", "Data", "Networks"], ["Loans", "In-kind", "Fellowships"]],
+      [["Facilities", "Know-how", "Surplus"], ["Donors", "Investors", "Sponsors"]],
+    ];
+
+    el("ellipse", { cx: PX, cy: 274, rx: 92, ry: 7, class: "bal-shadow" });
+    el("path", { d: `M${PX - 5} ${PY + 6} L${PX - 30} 264 Q${PX} 270 ${PX + 30} 264 L${PX + 5} ${PY + 6} Z`, class: "bal-stand" });
+    const hangL = el("path", { class: "bal-hang" }), hangR = el("path", { class: "bal-hang" });
+    const trayL = el("rect", { width: TRAY, height: 7, rx: 3.5, class: "bal-tray" });
+    const trayR = el("rect", { width: TRAY, height: 7, rx: 3.5, class: "bal-tray" });
+    const beam = el("rect", { x: PX - HALF - 8, y: PY - 4, width: 2 * HALF + 16, height: 8, rx: 4, class: "bal-beam-bar" });
+    el("circle", { cx: PX, cy: PY, r: 9, class: "bal-pivot" });
+    const layer = el("g", {});
+
+    let angle = 0, vel = 0, set = 0;
+    let weights = [];
+    const ends = () => {
+      const c = Math.cos(angle), s = Math.sin(angle);
+      return { l: [PX - HALF * c, PY - HALF * s], r: [PX + HALF * c, PY + HALF * s] };
     };
-    if (reduced) set(3, 3);
-    else {
-      const seq = [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2], [3, 2], [3, 3], [3, 3], [3, 3], [0, 0]];
-      let k = 0, visible = true;
-      new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(bal);
-      set(0, 0);
-      setInterval(() => { if (!visible || document.hidden) return; k = (k + 1) % seq.length; set(...seq[k]); }, 1300);
+    const makeWeight = (label, side, i, delay) => {
+      const g = el("g", { class: `bal-w ${side}` }, layer);
+      const w = Math.max(78, label.length * 8.4 + 30);
+      el("rect", { x: -w / 2, y: 0, width: w, height: WH, rx: 7 }, g);
+      const tx = el("text", { x: 0, y: WH / 2 + 5 }, g);
+      tx.textContent = label;
+      return { g, side, i, t0: delay, y: -260, vy: 0, landed: false, squash: 0, out: false, op: 0 };
+    };
+    const startSet = (now) => {
+      const [L, R] = SETS[set % SETS.length];
+      set++;
+      weights.forEach((w) => w.g.remove());
+      weights = [];
+      for (let i = 0; i < 3; i++) {
+        weights.push(makeWeight(L[i], "in", i, now + 200 + i * 640));
+        weights.push(makeWeight(R[i], "ex", i, now + 520 + i * 640));
+      }
+      cycleEnd = now + 520 + 2 * 640 + 400 + 2000;
+    };
+    let cycleEnd = 0, leaving = false, last = performance.now();
+
+    const draw = () => {
+      const { l, r } = ends();
+      const ty = (e) => e[1] + HANG;
+      hangL.setAttribute("d", `M${l[0]} ${l[1]} L${l[0]} ${ty(l)}`);
+      hangR.setAttribute("d", `M${r[0]} ${r[1]} L${r[0]} ${ty(r)}`);
+      trayL.setAttribute("x", l[0] - TRAY / 2); trayL.setAttribute("y", ty(l));
+      trayR.setAttribute("x", r[0] - TRAY / 2); trayR.setAttribute("y", ty(r));
+      beam.setAttribute("transform", `rotate(${(angle * 180) / Math.PI} ${PX} ${PY})`);
+      for (const w of weights) {
+        const e = w.side === "in" ? l : r;
+        const rest = ty(e) - (w.i + 1) * (WH + GAP) + GAP;
+        const sq = 1 - w.squash * 0.12, sx = 1 + w.squash * 0.06;
+        w.g.setAttribute("transform", `translate(${e[0]} ${rest + w.y + WH * (1 - sq)}) scale(${sx} ${sq})`);
+        w.g.style.opacity = w.op;
+      }
+    };
+
+    const step = (now) => {
+      const dt = Math.min(0.033, (now - last) / 1000);
+      last = now;
+      if (!cycleEnd) startSet(now);
+      if (!leaving && now > cycleEnd) leaving = true;
+      let mL = 0, mR = 0;
+      for (const w of weights) {
+        if (now < w.t0) continue;
+        if (leaving) {
+          w.op = Math.max(0, w.op - dt * 4.5);
+          continue;
+        }
+        w.op = Math.min(1, w.op + dt * 6);
+        if (!w.landed) {
+          w.vy += 3000 * dt; w.y += w.vy * dt;
+          if (w.y >= 0) {
+            w.y = 0;
+            if (w.vy > 420) { w.squash = Math.min(1, w.vy / 1400); w.vy = -w.vy * 0.22; }
+            else { w.vy = 0; w.landed = true; }
+          }
+        }
+        w.squash = Math.max(0, w.squash - dt * 7);
+        if (w.y > -6) w.side === "in" ? mL++ : mR++;
+      }
+      if (leaving && weights.every((w) => w.op <= 0 || now < w.t0)) { leaving = false; startSet(now); }
+      const target = Math.max(-0.12, Math.min(0.12, (mR - mL) * 0.075));
+      vel += (70 * (target - angle) - 7.5 * vel) * dt;
+      angle += vel * dt;
+      draw();
+      if (running) requestAnimationFrame(step);
+    };
+
+    let running = false;
+    if (reduced) {
+      const [L, R] = SETS[0];
+      for (let i = 0; i < 3; i++) { weights.push(makeWeight(L[i], "in", i, 0)); weights.push(makeWeight(R[i], "ex", i, 0)); }
+      weights.forEach((w) => { w.y = 0; w.op = 1; });
+      draw();
+    } else {
+      draw();
+      new IntersectionObserver(([en]) => {
+        const should = en.isIntersecting;
+        if (should && !running) { running = true; last = performance.now(); requestAnimationFrame(step); }
+        if (!should) running = false;
+      }).observe(svg);
     }
   }
 

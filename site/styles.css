@@ -729,25 +729,21 @@ h2 { font-size: clamp(2.2rem, 4vw, 3.4rem); }
 @media (max-width: 980px) { .story-panel { position: static; } }
 .page-head + .team-block { padding-top: clamp(40px, 4vw, 56px); padding-bottom: clamp(64px, 7vw, 96px); }
 
-/* ================= Hero balance (Nov 29) ================= */
-.balance { margin: 0; padding: clamp(20px, 3vw, 36px) clamp(16px, 2.5vw, 32px) clamp(18px, 2.5vw, 28px); background: #fffdf8; border: 1px solid var(--rule); border-radius: 12px; }
+/* ================= Hero balance (Nov 29, physics) ================= */
+.balance { margin: 0; }
 .balance svg { display: block; width: 100%; height: auto; overflow: visible; }
-.bal-base path, .bal-base rect { fill: var(--ink); }
-.bal-beam { transform-box: view-box; transform-origin: 280px 210px; transition: transform 1s cubic-bezier(.34, 1.4, .5, 1); }
-.bal-beam .beam { fill: var(--ink); }
-.bal-beam .pivot { fill: var(--mark); stroke: var(--ink); stroke-width: 3; }
-.pan { transform-box: view-box; transition: transform 1s cubic-bezier(.34, 1.4, .5, 1); }
-.pan-l { transform-origin: 120px 214px; }
-.pan-r { transform-origin: 440px 214px; }
-.pan line { stroke: var(--ink); stroke-width: 3; }
-.pan > rect { fill: var(--ink); }
-.stack .w { opacity: 0; transform: translateY(-70px); transition: opacity .35s ease, transform .55s cubic-bezier(.3, 1.5, .55, 1); }
-.stack .w.in { opacity: 1; transform: none; }
-#stack-l rect { fill: var(--green); }
-#stack-l text { fill: #f8f2e7; }
-#stack-r rect { fill: var(--mark); }
-#stack-r text { fill: var(--ink); }
-.stack text { font: 600 15px var(--sans); text-anchor: middle; }
+.bal-shadow { fill: rgba(20, 35, 31, .08); }
+.bal-stand { fill: var(--ink); }
+.bal-beam-bar { fill: var(--ink); }
+.bal-pivot { fill: var(--mark); stroke: var(--ink); stroke-width: 3; }
+.bal-hang { stroke: var(--ink); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.bal-tray { fill: var(--ink); }
+.bal-w rect { stroke: rgba(20, 35, 31, .14); stroke-width: 1; }
+.bal-w.in rect { fill: var(--green); }
+.bal-w.in text { fill: #f8f2e7; }
+.bal-w.ex rect { fill: var(--mark); }
+.bal-w.ex text { fill: var(--ink); }
+.bal-w text { font: 600 14px var(--sans); text-anchor: middle; }
 .bal-labels { display: flex; justify-content: space-between; gap: 16px; margin-top: 10px; }
 .bal-labels span { display: grid; gap: 2px; font-size: 1.05rem; color: #3f3b33; }
 .bal-labels span:last-child { text-align: right; }
@@ -758,3 +754,19 @@ h2 { font-size: clamp(2.2rem, 4vw, 3.4rem); }
 .stack text { font-size: 16px; }
 .bal-labels { margin-top: 22px; }
 .bal-labels b { font-size: clamp(1.3rem, 1.8vw, 1.6rem); }
+
+/* ================= Tighter rhythm (Nov 29) ================= */
+.block { padding-top: clamp(56px, 6vw, 88px); padding-bottom: clamp(56px, 6vw, 88px); }
+.page-head { padding-top: clamp(48px, 6vw, 80px); }
+.hero { padding-top: clamp(28px, 4vw, 56px); padding-bottom: clamp(40px, 5vw, 72px); }
+.aid, .route, .results, .kinds-band { padding: clamp(56px, 6vw, 88px) 0; }
+.decide { padding: clamp(44px, 5vw, 68px) 0; margin-top: clamp(28px, 3vw, 44px); }
+.page-head + .aid { margin-top: clamp(32px, 4vw, 52px); }
+.story { padding: clamp(48px, 6vw, 80px) 0; }
+.roles-block { padding-top: clamp(40px, 5vw, 64px); }
+.roles > li, .steps > li { padding-bottom: clamp(40px, 5vw, 64px); }
+.faq { padding-top: clamp(44px, 6vw, 72px); padding-bottom: clamp(40px, 5vw, 64px); }
+.next-wrap { padding-bottom: clamp(40px, 5vw, 64px); }
+.block.block-tight { padding-top: clamp(44px, 5vw, 64px); padding-bottom: clamp(44px, 5vw, 64px); }
+.write { margin-top: clamp(44px, 5vw, 64px); }
+.foot { padding-top: clamp(44px, 5vw, 64px); }
