@@ -78,11 +78,11 @@ For asset registers look at: land and buildings with low use, vehicles beyond pr
 For budgets: recurring underspends, fixed costs serving few people, shared costs a partner could split, purchases that could be pooled.
 For programme reports: capacity against reach, marketable staff skills, training that could be sold.
 Every opportunity must cite where in the document it comes from. Flag mission and safeguarding risks.
-Think inventively, as a resourceful colleague would, and put these in "ideas" (at least one per type where the material allows):
+Think inventively, as a resourceful colleague and social entrepreneur would. Sort what you find into the four types, then build the 3 best "propositions" from them:
 - Could the work partly pay for itself? For example, open places to paying participants from surrounding communities so the programme becomes partly self-financing, or sell a product or service it creates.
 - Is there spare human capacity in parallel projects or other offices? Ask, for example, "Before paying consultants, is there a trainer in another office who could lead this?"
 - Could a cost be shared, pooled or avoided?
-Phrase ideas as short suggestions or questions the user can act on.`,
+Use the user's answers to the "thinking bigger" questions. Where they say what more money would do, fill "range". Keep every line short; the user reads this on one screen.`,
 };
 
 export function systemPrompt(tool: Tool): string {
@@ -215,55 +215,59 @@ export const FUNDER_TOOL = {
 
 export const RESOURCES_TOOL = {
   name: "resource_finder",
-  description: "Return the structured Resource Finder analysis.",
+  description: "Return the structured Internal resources analysis. Keep every line short and plain: people will read this on one screen.",
   input_schema: {
     type: "object",
     properties: {
-      document_type: str("Short title, at most 8 words, e.g. 'Fixed asset register, Kumasi and Site B'"),
-      document_summary: str("One line under 25 words: period, number of items, total value"),
-      headline: str("At most 2 short sentences (under 40 words), outcome first. Say plainly if there is no strong opportunity."),
+      document_type: str("Short title, at most 6 words"),
+      document_summary: str("One line under 15 words"),
+      headline: str("One sentence under 20 words, outcome first"),
       opportunities: {
         type: "array",
-        maxItems: 6,
-        description: "Strongest first (lowest risk, lowest effort, highest confidence).",
+        maxItems: 10,
+        description: "The internal resources you identified, sorted into the four types. Strongest first.",
         items: {
           type: "object",
           properties: {
-            title: str("Under 8 words"),
-            source: str("Asset IDs or rows only, under 10 words, e.g. 'B-002, training hall'"),
-            type: { type: "string", enum: ["human", "material", "project", "saving"], description: "Per the Rating definitions in the playbook. Selling or leasing an asset is material." },
-            how: str("One or two sentences, under 30 words: what to do and what it gains"),
-            mission_risk: level("Per the Rating definitions: risk to children, families, core programmes or donor restrictions"),
-            effort: level("Per the Rating definitions: time, cost and level of approval needed"),
-            confidence: level("Per the Rating definitions: how directly the documents and answers support it"),
-            approval: str("Role only, under 6 words, e.g. 'National director'"),
+            title: str("The resource, 2 to 5 words, e.g. 'Idle carpentry workshop'"),
+            source: str("Asset IDs or rows, under 8 words"),
+            type: { type: "string", enum: ["human", "material", "project", "saving"], description: "Per the playbook. Selling or leasing an asset is material." },
+            how: str("What it could do, under 12 words"),
+            mission_risk: level("Risk to children, families, core programmes or donor restrictions"),
+            effort: level("Time, cost and approval needed"),
+            confidence: level("How directly the documents and answers support it"),
+            approval: str("Role only, under 5 words"),
           },
           required: ["title", "source", "type", "how", "mission_risk", "effort", "confidence", "approval"],
         },
       },
-      top: {
+      propositions: {
         type: "array",
-        maxItems: 2,
+        maxItems: 3,
+        description: "The 3 best ideas: viable, creative social-enterprise propositions built from the resources above. Attractive and correct.",
         items: {
           type: "object",
-          properties: { title: str("Under 8 words"), asset: str("Under 8 words"), model: str("How it earns or saves, under 12 words"), who_pays: str("Under 10 words"), impact: str("Under 15 words"), first_step: str("Under 12 words"), approver: str("Role, under 6 words") },
-          required: ["title", "asset", "model", "who_pays", "impact", "first_step", "approver"],
+          properties: {
+            title: str("A short, inviting name, under 7 words"),
+            pitch: str("What it is, one sentence under 20 words"),
+            uses: str("Which resources it uses, under 10 words"),
+            earns: str("Who pays, or what it earns or saves, under 12 words"),
+            type: { type: "string", enum: ["human", "material", "project", "saving"] },
+          },
+          required: ["title", "pitch", "uses", "earns", "type"],
         },
       },
-      ideas: {
-        type: "array",
-        maxItems: 8,
-        description: "Inventive suggestions and questions, grouped by resource type",
-        items: { type: "object", properties: { type: { type: "string", enum: ["human", "material", "project", "saving"] }, idea: str("A suggestion or question, under 25 words") }, required: ["type", "idea"] },
+      range: {
+        type: "object",
+        description: "How the ask could be tiered, from the case and the user's answers. Each under 18 words: amount, then what it buys.",
+        properties: { minimum: str("e.g. 'USD 250,000: one site, 60 young people'"), target: str(""), stretch: str("") },
       },
-      leverage: { ...strList("What can be offered to funders as co-financing or collateral, each under 15 words"), maxItems: 4 },
-      cautions: { ...strList("Most important cautions first: safeguarding, donor restrictions, approvals. Each under 20 words."), maxItems: 4 },
-      unverified: { ...strList("What the document does not establish, each under 12 words"), maxItems: 5 },
-      next_action: str("One concrete next action, under 15 words"),
+      unverified: { ...strList("What Pippa still needs from the user, most important first, each under 10 words"), maxItems: 3 },
+      next_action: str("One concrete next action, under 12 words"),
       next_owner: str("Who does it, a role under 5 words"),
       next_within: str("Timeframe, e.g. 'two weeks'"),
     },
-    required: ["document_type", "document_summary", "headline", "opportunities", "top", "leverage", "cautions", "unverified", "next_action", "next_owner", "next_within"],
+    required: ["document_type", "document_summary", "headline", "opportunities", "propositions", "unverified", "next_action", "next_owner", "next_within"],
   },
 };
 
@@ -303,6 +307,9 @@ export const PURSUE_TOOL = {
           properties: {
             route: str("The programme or route, under 10 words"),
             funder: str("The organisation that runs it, if it is a named programme; otherwise empty"),
+            funder_type: { type: "string", enum: ["Multilateral", "Bilateral donor", "National government", "Local government", "Foundation", "Corporate", "Impact investor", "Individuals"] },
+            instrument: { type: "string", enum: ["Grant", "Recoverable grant", "Loan", "Investment", "In kind", "Prize"], description: "The main kind of support this route gives" },
+            score: { type: "integer", minimum: 0, maximum: 100, description: "How likely this user is to succeed here, 0 to 100" },
             fit: { type: "string", enum: ["strong", "good", "stretch"] },
             why: str("Under 30 words, tied to the case and terms"),
             criteria: { ...strList("3 to 4 tests a match must pass, each under 12 words"), maxItems: 4 },
@@ -310,7 +317,7 @@ export const PURSUE_TOOL = {
             ask: str("What to ask for; for named programmes, the usual award size and cycle"),
             watch_out: str("One risk, under 20 words"),
           },
-          required: ["route", "fit", "why", "criteria", "form", "ask", "watch_out"],
+          required: ["route", "funder_type", "instrument", "score", "fit", "why", "criteria", "form", "ask", "watch_out"],
         },
       },
       next_step: {
@@ -338,9 +345,11 @@ export function grantBrief(o: { route: string; funder?: string; form?: string; w
 }
 
 // ---------- Determining the range of your ask ----------
-export const RANGE_BRIEF = `MODE: DETERMINING THE RANGE OF YOUR ASK
+export const RANGE_BRIEF = `MODE: THINKING BIGGER ABOUT THE ASK
 
-This step comes after Internal resources and before External resources, as in the course. The user knows what they hold. Now they decide how much to ask for, and what each amount would buy.
+The user has just described their need and shared their internal documents. Before Pippa analyses them, ask a few sharp, creative questions that help the user see their case as a social enterprise: what could earn money, who else might pay, what the money would do at different amounts.
+
+Ask questions that make people think, not forms to fill. For example: "Could young people from surrounding villages pay a small fee, so the hub partly funds itself?" or "If you had twice the money, what would you do that you can't now?" or "Is there a trainer in another office before you pay a consultant?"
 
 Good asks are tiered: "With X we can do this; with 2X we can do this much more." Each tier must be tied to concrete costs (people, materials, space, equipment, placements) and to what the user already holds, so a funder can see exactly what their money buys and what the user brings.
 
@@ -356,16 +365,16 @@ export const RANGE_Q_TOOL = {
   input_schema: {
     type: "object",
     properties: {
-      intro: str("One sentence, under 25 words, saying what Pippa needs to know"),
+      intro: str("One short sentence, under 15 words"),
       questions: {
         type: "array",
-        minItems: 4,
-        maxItems: 6,
+        minItems: 2,
+        maxItems: 3,
         items: {
           type: "object",
           properties: {
-            id: str("q1, q2, ..."),
-            question: str("One probing question, under 30 words, specific to this case"),
+            id: str("r1, r2, ..."),
+            question: str("One creative, probing question, under 25 words, specific to this case. Plain words."),
             why: str("Why it matters for the ask, under 15 words"),
             example: str("A short example answer, under 25 words"),
           },

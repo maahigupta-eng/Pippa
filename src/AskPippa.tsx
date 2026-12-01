@@ -14,10 +14,10 @@ const SUGGESTIONS: Record<Tool | "search" | "pursue" | "range", string[]> = {
     "Draft an outline of what to say in the opening paragraph",
   ],
   resources: [
-    "Explain this in simpler words",
+    "Which of the top ideas is easiest to start?",
+    "Who would pay for the top idea, and how much?",
+    "How could this become self-financing?",
     "What should I do first?",
-    "How do I present the co-financing to a funder?",
-    "Why is that one rated medium risk?",
   ],
   funder: [
     "Explain this recommendation in simpler words",
@@ -96,6 +96,18 @@ export default function AskPippa({ runId, tool }: { runId: string; tool: Tool | 
       setBusy(false);
     }
   }
+
+  // Buttons elsewhere on the page ("Ask Pippa about this idea") open the chat with a question.
+  const sendRef = useRef(send);
+  sendRef.current = send;
+  useEffect(() => {
+    const on = (e: Event) => {
+      setOpen(true);
+      void sendRef.current(String((e as CustomEvent).detail || ""));
+    };
+    window.addEventListener("pippa-ask", on);
+    return () => window.removeEventListener("pippa-ask", on);
+  }, []);
 
   if (!open) {
     return (

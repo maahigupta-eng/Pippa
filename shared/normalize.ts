@@ -149,6 +149,11 @@ export function normalizeResources(raw: unknown): ResourcesResult {
     cautions: list(r.cautions),
     unverified: list(r.unverified),
     next_step: step(r),
+    propositions: (Array.isArray(r.propositions) ? r.propositions : []).filter(isObj).map((x) => {
+      const t = str(x.type).toLowerCase();
+      return { title: str(x.title), pitch: str(x.pitch), uses: str(x.uses), earns: str(x.earns), type: (TYPES.includes(t) ? t : "project") as Opportunity["type"] };
+    }).filter((x) => x.title),
+    range: isObj(r.range) ? { minimum: str(r.range.minimum), target: str(r.range.target), stretch: str(r.range.stretch) } : undefined,
     ideas: (Array.isArray(r.ideas) ? r.ideas : []).filter(isObj).map((x) => {
       const t = str(x.type).toLowerCase();
       return { type: (TYPES.includes(t) ? t : "material") as Opportunity["type"], idea: str(x.idea) };
@@ -216,6 +221,9 @@ export function normalizePursue(raw: unknown): PursueResult {
       return {
         route: str(o.route, "Untitled route"),
         funder: str(o.funder),
+        funder_type: str(o.funder_type),
+        instrument: str(o.instrument),
+        score: typeof o.score === "number" ? Math.max(0, Math.min(100, Math.round(o.score))) : fit === "strong" ? 80 : fit === "stretch" ? 45 : 65,
         fit: FITS.includes(fit) ? fit : "good",
         why: str(o.why),
         criteria: list(o.criteria).slice(0, 5),
@@ -231,6 +239,8 @@ export function normalizePursue(raw: unknown): PursueResult {
 /** Free accounts see the first two options in full; the rest keep only their title. */
 export function redactPursue(r: PursueResult, online: boolean, open = 2): PursueResult {
   if (online) return { ...r, locked_count: 0 };
-  const options = r.options.map((o, i) => (i < open ? o : { route: o.route, fit: o.fit, why: "", criteria: [], form: "", ask: "", watch_out: "", locked: true }));
+  const options = r.options.map((o, i) =>
+    i < open ? o : { route: o.route, fit: o.fit, funder_type: o.funder_type, instrument: o.instrument, score: o.score, why: "", criteria: [], form: "", ask: "", watch_out: "", locked: true },
+  );
   return { ...r, options, locked_count: Math.max(0, r.options.length - open) };
 }

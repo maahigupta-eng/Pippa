@@ -115,6 +115,8 @@ export interface Opportunity {
 
 export interface ResourcesResult {
   ideas?: { type: "human" | "material" | "project" | "saving"; idea: string }[];
+  propositions?: { title: string; pitch: string; uses: string; earns: string; type: "human" | "material" | "project" | "saving" }[];
+  range?: { minimum?: string; target?: string; stretch?: string };
   document_type: string;
   document_summary: string;
   headline: string;
@@ -189,6 +191,9 @@ export interface SearchRequest {
 export interface PursueOption {
   route: string;
   funder?: string;
+  funder_type?: string;
+  instrument?: string;
+  score?: number;
   fit: "strong" | "good" | "stretch";
   why: string;
   criteria: string[];

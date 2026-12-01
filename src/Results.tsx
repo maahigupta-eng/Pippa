@@ -5,7 +5,6 @@ import AskPippa from "./AskPippa";
 import { SearchCard } from "./Online";
 import { PursueCard } from "./Pursue";
 import { RangeCard } from "./Range";
-import { QuickFeedback } from "./Feedback";
 import { session } from "./session";
 
 // ---------- Small building blocks ----------
@@ -150,7 +149,6 @@ export function ResultView({ tool, output, runId, caseId }: { tool: Tool | "sear
       ) : (
         <ResourcesCard r={output as ResourcesResult} />
       )}
-      <QuickFeedback step={tool} runId={runId} />
       {runId && <AskPippa runId={runId} tool={tool} />}
     </>
   );
@@ -343,155 +341,149 @@ function OppCard({ o }: { o: Opportunity }) {
   );
 }
 
+const ICON: Record<Opportunity["type"], ReactNode> = {
+  human: <path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm8 1a3 3 0 1 0 0-6M2.5 20c.6-3.4 3.3-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 14.6c2.6.3 4.7 2.2 5.2 5.4" />,
+  material: <path d="M3 10.5 12 4l9 6.5M5 9v11h14V9M10 20v-6h4v6" />,
+  project: <path d="M4 7h16v12H4zM9 7V5h6v2M4 12h16M11 12v2h2v-2" />,
+  saving: <path d="M12 3v18M16.5 7.5C16 5.9 14.3 5 12 5c-2.6 0-4.5 1.3-4.5 3.2 0 4.6 9 2.4 9 7.1 0 2-2 3.2-4.5 3.2-2.4 0-4.2-1-4.8-2.8" />,
+};
 const QUADS: [Opportunity["type"], string, string][] = [
-  ["human", "Human", "Skills and time"],
-  ["material", "Material", "Buildings, land, equipment"],
-  ["project", "Project", "Spare capacity in programmes"],
+  ["human", "Human", "People and skills"],
+  ["material", "Material", "Space and equipment"],
+  ["project", "Project", "Spare programme capacity"],
   ["saving", "Saving", "Costs cut or avoided"],
 ];
+const RISK_DOT: Record<string, string> = { low: "good", medium: "ok", high: "bad" };
 
-/** The four kinds of internal resource from the course, with what Pippa found and ideas to explore in each. */
+/** Ask Pippa about something on the page: opens the chat and sends the question. */
+export function askPippa(text: string) {
+  window.dispatchEvent(new CustomEvent("pippa-ask", { detail: text }));
+}
+
+/** What Pippa found, sorted into the four kinds of internal resource from the course. */
 function Quadrants({ r }: { r: ResourcesResult }) {
-  const ideas = r.ideas || [];
   return (
-    <section data-jump="By type">
-      <h3 className="section-title">Your resources, by type</h3>
+    <section className="quads-wrap" data-jump="What you hold">
       <div className="quads">
         {QUADS.map(([t, name, sub]) => {
           const found = r.opportunities.filter((o) => o.type === t);
-          const its = ideas.filter((x) => x.type === t);
           return (
-            <div key={t} className={`quad quad-${t}`}>
-              <p className="quad-name">{name}</p>
-              <p className="quad-sub">{sub}</p>
+            <div key={t} className={`quad quad-${t}` + (found.length ? "" : " empty")}>
+              <div className="quad-top">
+                <span className="quad-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                    {ICON[t]}
+                  </svg>
+                </span>
+                <div>
+                  <p className="quad-name">{name}</p>
+                  <p className="quad-sub">{sub}</p>
+                </div>
+                <span className="quad-count">{found.length}</span>
+              </div>
               {found.length > 0 ? (
-                <ul className="quad-found">
+                <ul className="quad-chips">
                   {found.map((o, i) => (
-                    <li key={i}>{o.title}</li>
+                    <li key={i} title={o.how}>
+                      <span className={`dot ${RISK_DOT[o.mission_risk] || "ok"}`} aria-label={`${o.mission_risk} risk`} />
+                      {o.title}
+                    </li>
                   ))}
                 </ul>
               ) : (
-                <p className="muted small">Nothing found in your documents yet.</p>
-              )}
-              {its.length > 0 && (
-                <>
-                  <p className="quad-k">Ideas to explore</p>
-                  <ul className="quad-ideas">
-                    {its.map((x, i) => (
-                      <li key={i}>{x.idea}</li>
-                    ))}
-                  </ul>
-                </>
+                <p className="quad-none">Nothing found yet</p>
               )}
             </div>
           );
         })}
       </div>
+      <p className="quad-key">
+        <span className="dot good" /> Low risk <span className="dot ok" /> Medium <span className="dot bad" /> High.{" "}
+        <a href="#/glossary">What the ratings mean</a>
+      </p>
     </section>
   );
 }
 
 export function ResourcesCard({ r: raw }: { r: ResourcesResult }) {
   const r = normalizeResources(raw);
-  const sorted = [...r.opportunities].sort((a, b) => rank(b) - rank(a));
-  const best = sorted.slice(0, 3);
-  const rest = sorted.slice(3);
-  const plan = r.top[0];
+  const props = r.propositions || [];
+  const range = r.range && (r.range.minimum || r.range.target || r.range.stretch) ? r.range : null;
 
   return (
-    <article className="result">
-      <header className="hero hero-good" data-jump="Summary">
-        <p className="eyebrow">Internal resources · {r.document_type}</p>
-        {r.headline && <p className="hero-text big">{r.headline}</p>}
-        {r.document_summary && <p className="hero-note">{r.document_summary}</p>}
+    <article className="result res-v2">
+      <header className="res-head" data-jump="Summary">
+        <p className="eyebrow">Internal resources</p>
+        {r.headline && <h2 className="res-headline">{r.headline}</h2>}
       </header>
 
-      {best.length > 0 ? (
-        <section data-jump="Best bets">
-          <h3 className="section-title">Best bets</h3>
-          <div className="opp-grid">
-            {best.map((o, i) => (
-              <OppCard o={o} key={i} />
-            ))}
-          </div>
-          <a className="glossary-link" href="#/glossary">How to read these ratings</a>
-        </section>
+      {r.opportunities.length > 0 ? (
+        <Quadrants r={r} />
       ) : (
-        <Box tone="grey" icon="i" title="No strong opportunities found">
-          <p>Pippa didn't find idle or underused resources that fit this need. Try a different document, such as a budget or programme report.</p>
+        <Box tone="grey" icon="i" title="Nothing strong found yet">
+          <p>Try another document, such as a budget or programme report.</p>
         </Box>
       )}
 
-      <Quadrants r={r} />
-
-      {plan && (
-        <section className="plan" data-jump="The plan">
-          <h3 className="section-title">How the best one would work: {plan.title}</h3>
-          <ol className="plan-strip">
-            {(
-              [
-                ["What you have", plan.asset],
-                ["How it earns or saves", plan.model],
-                ["Who pays or benefits", plan.who_pays],
-                ["Why it matters", plan.impact],
-                ["First step", plan.first_step],
-              ] as [string, string][]
-            )
-              .filter(([, v]) => v)
-              .map(([k, v]) => (
-                <li key={k}>
-                  <span className="plan-k">{k}</span>
-                  <span className="plan-v">{v}</span>
-                </li>
-              ))}
+      {props.length > 0 && (
+        <section data-jump="Top ideas">
+          <h3 className="res-h">Pippa's top {props.length === 1 ? "idea" : `${props.length} ideas`}</h3>
+          <ol className="props">
+            {props.map((p, i) => (
+              <li key={i} className={`prop prop-${p.type}`}>
+                <span className="prop-n">{i + 1}</span>
+                <div className="prop-body">
+                  <p className="prop-title">{p.title}</p>
+                  <p className="prop-pitch">{p.pitch}</p>
+                  <p className="prop-meta">
+                    <span><b>Uses</b> {p.uses}</span>
+                    <span><b>Earns</b> {p.earns}</span>
+                  </p>
+                  <button type="button" className="linklike small" onClick={() => askPippa(`Help me think through this idea: "${p.title}". ${p.pitch} What would it take to make it work, who would pay, and what could go wrong?`)}>
+                    Ask Pippa about this idea
+                  </button>
+                </div>
+              </li>
+            ))}
           </ol>
-          {plan.approver && <p className="muted small">Approval: {plan.approver}</p>}
         </section>
       )}
 
-      <div className="box-row" data-jump="Co-financing">
-        {r.leverage.length > 0 && (
-          <Box tone="green" icon="✓" title="Bring to funders as co-financing">
-            <Bullets items={r.leverage} />
-          </Box>
-        )}
-        {r.cautions.length > 0 && (
-          <Box tone="amber" icon="!" title="Watch out">
-            <Bullets items={r.cautions} />
-          </Box>
-        )}
-      </div>
-
-      <NextStep s={r.next_step} />
-
-      <div className="mores">
-        {rest.length > 0 && (
-          <More title="More ideas" count={rest.length}>
-            <div className="opp-grid">
-              {rest.map((o, i) => (
-                <OppCard o={o} key={i} />
+      {range && (
+        <section data-jump="Your range">
+          <h3 className="res-h">The range of your ask</h3>
+          <div className="range-strip">
+            {(
+              [
+                ["Minimum", range.minimum],
+                ["Target", range.target],
+                ["Stretch", range.stretch],
+              ] as [string, string | undefined][]
+            )
+              .filter(([, v]) => v)
+              .map(([k, v]) => (
+                <div key={k} className={`rs rs-${k.toLowerCase()}`}>
+                  <span className="rs-k">{k}</span>
+                  <span className="rs-v">{v}</span>
+                </div>
               ))}
-            </div>
-          </More>
-        )}
-        {r.top.length > 1 && (
-          <More title="Another worked example">
-            {r.top.slice(1).map((t, i) => (
-              <dl className="opp-details" key={i}>
-                <dt>{t.title}</dt>
-                <dd>
-                  {[t.asset, t.model, t.who_pays, t.impact, t.first_step].filter(Boolean).join(" → ")}
-                </dd>
-              </dl>
+          </div>
+        </section>
+      )}
+
+      {r.unverified.length > 0 && (
+        <section className="needs" data-jump="Still needs">
+          <h3 className="res-h">Pippa still needs</h3>
+          <ol>
+            {r.unverified.slice(0, 3).map((u, i) => (
+              <li key={i}>{u}</li>
             ))}
-          </More>
-        )}
-        {r.unverified.length > 0 && (
-          <More title="What Pippa couldn't confirm" count={r.unverified.length}>
-            <Bullets items={r.unverified} />
-          </More>
-        )}
-      </div>
+          </ol>
+          <a className="needs-link" href="#/case">
+            Go back to Building your case to add this →
+          </a>
+        </section>
+      )}
       <AiNote />
     </article>
   );

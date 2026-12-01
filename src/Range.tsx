@@ -4,7 +4,6 @@ import type { CaseRecord, RangeQuestions, RangeResult } from "../shared/types";
 import { api } from "./api";
 import AutoText from "./AutoText";
 import Thinking from "./Thinking";
-import { QuickFeedback } from "./Feedback";
 
 export function RangeCard({ r }: { r: RangeResult }) {
   return (
@@ -203,7 +202,6 @@ export default function Range({ cases, onSaved }: { cases: CaseRecord[]; onSaved
       {result && (
         <>
           <RangeCard r={result.output} />
-          <QuickFeedback step="range" runId={result.id} />
           <div className="cta-row range-actions">
             <button className="secondary" onClick={useRange} disabled={applied}>
               {applied ? "Saved to your case" : "Use this range in my case"}

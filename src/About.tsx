@@ -9,8 +9,7 @@ const PRINCIPLES = [
 const STEPS = [
   { n: 1, title: "Building your case", text: "Who you are, what you need, and the challenge you are taking on. The form changes with who is asking." },
   { n: 2, title: "Internal resources", text: "Your registers, budgets and reports, read for capacity that is idle, underused or shareable, and ranked by risk, effort and confidence." },
-  { n: 3, title: "Determining the range of your ask", text: "Pippa asks what the money would do, then sets out what each amount buys: a minimum, a target and a stretch." },
-  { n: 4, title: "External resources", text: "Which funders and investors fit your case, and a full check on any one: eligibility, fit, the route in, and what the partnership offers them." },
+  { n: 3, title: "External resources", text: "Which funders and investors fit your case, and a full check on any one: eligibility, fit, the route in, and what the partnership offers them." },
 ];
 
 export default function About() {

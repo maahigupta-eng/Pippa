@@ -98,8 +98,20 @@ function formFor(who: string): FormField[] {
   }
 }
 
+// Unsaved edits survive moving between pages in the same session.
+type Draft = { current: string; title: string; profile: CaseProfile; challenge: CaseChallenge };
+const DRAFT_KEY = "pippa.caseDraft";
+function readDraft(): Draft | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null");
+  } catch {
+    return null;
+  }
+}
+
 export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSaved: () => void }) {
-  const [current, setCurrent] = useState<string>("new");
+  const [draft] = useState<Draft | null>(readDraft);
+  const [current, setCurrent] = useState<string>(draft?.current ?? "new");
   const [title, setTitle] = useState("");
   const [profile, setProfile] = useState<CaseProfile>(EMPTY_PROFILE);
   const [challenge, setChallenge] = useState<CaseChallenge>(EMPTY_CHALLENGE);
@@ -107,16 +119,32 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
   const who = persona(profile.who);
   const [pickWho, setPickWho] = useState(false);
   useEffect(() => {
-    if (current === "new" && cases.length && !title) setCurrent(cases[0].id);
+    if (current === "new" && cases.length && !title && !draft) setCurrent(cases[0].id);
   }, [cases]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const [usedDraft, setUsedDraft] = useState(false);
   useEffect(() => {
+    if (draft && !usedDraft && draft.current === current) {
+      setTitle(draft.title);
+      setProfile(draft.profile);
+      setChallenge(draft.challenge);
+      setUsedDraft(true);
+      return;
+    }
     const c = cases.find((x) => x.id === current);
     setTitle(c?.title ?? "");
     setProfile(c?.profile ?? { ...EMPTY_PROFILE, who: getWho() || EMPTY_PROFILE.who });
     setChallenge(c?.challenge ?? EMPTY_CHALLENGE);
     setStatus(null);
   }, [current, cases]);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ current, title, profile, challenge }));
+    } catch {
+      /* storage full or unavailable */
+    }
+  }, [current, title, profile, challenge]);
 
   async function save(asNew = false) {
     setStatus("Saving…");
@@ -142,7 +170,7 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
 
   return (
     <section>
-      <p className="eyebrow">Step 1 of 4</p>
+      <p className="eyebrow">Step 1 of 3</p>
       <h1>Building your case</h1>
       <p className="lead">
         Tell Pippa who you are and what you need. Everything after builds on this, and Pippa tailors its advice to you. Come back whenever you

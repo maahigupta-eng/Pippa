@@ -40,7 +40,7 @@ export default function External({ cases }: { cases: CaseRecord[] }) {
   if (!cases.length) {
     return (
       <section>
-        <p className="eyebrow">Step 4 of 4</p>
+        <p className="eyebrow">Step 3 of 3</p>
         <h1>External resources</h1>
         <p className="lead">Pippa needs your case first. It takes about five minutes.</p>
         <a className="primary btn-link" href="#/case">
@@ -52,7 +52,7 @@ export default function External({ cases }: { cases: CaseRecord[] }) {
 
   return (
     <section>
-      <p className="eyebrow">Step 4 of 4</p>
+      <p className="eyebrow">Step 3 of 3</p>
       <h1>External resources</h1>
       <p className="lead">
         {inward

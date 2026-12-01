@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { persona } from "../shared/personas";
 import { getWho } from "./session";
 import type { AnalyzeRequest, Answer, CaseRecord, ClarifyResult, FileRole, FunderResult, Need, ResourcesResult, Tool, UploadedFile } from "../shared/types";
@@ -47,10 +47,30 @@ type Step = "input" | "asking" | "questions" | "running" | "result";
 
 export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecord[] }) {
   const copy = COPY[tool];
-  const [caseId, setCaseId] = useState<string>(cases[0]?.id ?? "none");
-  const [need, setNeed] = useState<Need>({ purpose: "", amount: "", forms: [], notes: "" });
-  const [files, setFiles] = useState<UploadedFile[]>([]);
-  const [pasted, setPasted] = useState<Partial<Record<FileRole, string>>>({});
+  // The form survives moving between pages in the same session.
+  const key = `pippa.form.${tool}`;
+  const saved = (() => {
+    try {
+      return JSON.parse(sessionStorage.getItem(key) || "null") as { caseId: string; need: Need; files: UploadedFile[]; pasted: Partial<Record<FileRole, string>> } | null;
+    } catch {
+      return null;
+    }
+  })();
+  const [caseId, setCaseId] = useState<string>(saved?.caseId ?? cases[0]?.id ?? "none");
+  const [need, setNeed] = useState<Need>(saved?.need ?? { purpose: "", amount: "", forms: [], notes: "" });
+  const [files, setFiles] = useState<UploadedFile[]>(saved?.files ?? []);
+  const [pasted, setPasted] = useState<Partial<Record<FileRole, string>>>(saved?.pasted ?? {});
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(key, JSON.stringify({ caseId, need, files, pasted }));
+    } catch {
+      try {
+        sessionStorage.setItem(key, JSON.stringify({ caseId, need, files: [], pasted }));
+      } catch {
+        /* storage unavailable */
+      }
+    }
+  }, [key, caseId, need, files, pasted]);
   const [clarify, setClarify] = useState<ClarifyResult | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<{ id: string; output: FunderResult | ResourcesResult } | null>(null);
@@ -61,6 +81,7 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
   const effectiveCase = caseId === "none" ? undefined : caseId || cases[0]?.id || undefined;
   const who = persona(cases.find((c) => c.id === effectiveCase)?.profile.who ?? getWho() ?? undefined);
 
+  const [extra, setExtra] = useState<{ id: string; question: string; why: string }[]>([]);
   const request = (withAnswers?: Answer[]): AnalyzeRequest => ({ tool, caseId: effectiveCase, need, files, pasted, answers: withAnswers });
 
   async function addFiles(list: FileList | null, role: FileRole) {
@@ -83,9 +104,13 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
     setError(null);
     setStep("asking");
     try {
-      const c = normalizeClarify(await api.clarify(request()));
+      // For internal resources, Pippa also asks a few "thinking bigger" questions about the case.
+      const extraP =
+        tool === "resources" && effectiveCase ? api.rangeQuestions(effectiveCase).then((x) => x.questions.map((q) => ({ id: q.id, question: q.question, why: q.why }))).catch(() => []) : Promise.resolve([]);
+      const [c, more] = await Promise.all([api.clarify(request()).then(normalizeClarify), extraP]);
       setClarify(c);
-      if (c.questions.length === 0) return run([]);
+      setExtra(more);
+      if (c.questions.length === 0 && more.length === 0) return run([]);
       setStep("questions");
     } catch (e) {
       setError((e as Error).message);
@@ -127,8 +152,8 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
           </button>
           <a href="#/saved">Saved analyses</a>
           {tool === "resources" && (
-            <a className="primary btn-link next-big" href="#/range">
-              Next: Determining the range of your ask →
+            <a className="primary btn-link next-big" href="#/external">
+              Next: External resources →
             </a>
           )}
         </div>
@@ -139,7 +164,7 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
 
   return (
     <section>
-      <p className="eyebrow">{tool === "resources" ? "Step 2 of 4" : "Step 4 of 4"}</p>
+      <p className="eyebrow">{tool === "resources" ? "Step 2 of 3" : "Step 3 of 3"}</p>
       <h1>{copy.title}</h1>
       <p className="lead">{copy.lead}</p>
       {error && <div className="notice error">{error}</div>}
@@ -238,51 +263,48 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
         </fieldset>
       ) : null}
 
-      {(step === "questions" || step === "running") && clarify && (
-        <div>
-          <details className="seen">
-            <summary>
-              Pippa has read {clarify.doc_check.length} {clarify.doc_check.length === 1 ? "document" : "documents"}
-            </summary>
-            <ul className="hint">
-              {clarify.doc_check.map((d) => (
-                <li key={d.name}>
-                  <strong>{d.name}:</strong> {d.looks_like}
-                </li>
-              ))}
-            </ul>
-          </details>
-          {clarify.safeguarding_flag && <div className="notice error">{clarify.safeguarding_flag}</div>}
-
-          <h2>A few questions first</h2>
-          <fieldset disabled={step === "running"}>
+      {step === "questions" && clarify && (
+        <div className="modal-back" role="dialog" aria-modal="true" aria-labelledby="qs-title">
+          <div className="modal">
+            <p className="eyebrow">Before Pippa reads</p>
+            <h2 id="qs-title">A few questions</h2>
+            <p className="muted small">
+              Pippa has read {clarify.doc_check.length} {clarify.doc_check.length === 1 ? "document" : "documents"}. Short answers are fine. Skip any you can't answer.
+            </p>
+            {clarify.safeguarding_flag && <div className="notice error">{clarify.safeguarding_flag}</div>}
             {clarify.questions.map((q) => (
-              <label className="field" key={q.id}>
+              <label className="field mq" key={q.id}>
                 <span>{q.question}</span>
-                <small className="muted">{q.why}</small>
-                <AutoText minRows={2} value={answers[q.id] ?? ""} onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
+                <AutoText minRows={1} value={answers[q.id] ?? ""} onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
               </label>
             ))}
-            {step === "running" ? (
-              <Thinking kind={tool} />
-            ) : (
-              <div className="cta-row">
-                <button className="primary" onClick={() => run(clarify.questions.map((q) => ({ id: q.id, question: q.question, answer: answers[q.id] ?? "" })))}>
-                  Run the analysis
-                </button>
-                <button className="link" onClick={() => run([])}>
-                  Skip questions
-                </button>
-                <button className="link" onClick={() => setStep("input")}>
-                  Back
-                </button>
+            {extra.length > 0 && (
+              <div className="mq-bigger">
+                <p className="mq-k">Thinking bigger</p>
+                {extra.map((q) => (
+                  <label className="field mq" key={q.id}>
+                    <span>{q.question}</span>
+                    <AutoText minRows={1} value={answers[q.id] ?? ""} onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
+                  </label>
+                ))}
               </div>
             )}
-          </fieldset>
+            <div className="cta-row">
+              <button className="primary" onClick={() => run([...clarify.questions, ...extra].map((q) => ({ id: q.id, question: q.question, answer: answers[q.id] ?? "" })))}>
+                Run the analysis
+              </button>
+              <button className="link" onClick={() => run([])}>
+                Skip
+              </button>
+              <button className="link" onClick={() => setStep("input")}>
+                Back to the form
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
-      {step === "running" && !clarify && <Thinking kind={tool} />}
+      {step === "running" && <Thinking kind={tool} />}
     </section>
   );
 }

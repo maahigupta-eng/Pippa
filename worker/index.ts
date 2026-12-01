@@ -509,7 +509,7 @@ ${run.need}`;
     const ctx = await rangeContext(env, email, kase);
     try {
       if (body.phase !== "plan") {
-        const o = await toolCall(env, system, `${ctx}\nAsk the 4 to 6 questions you most need answered to build a tiered ask for this case. Respond only by calling the tool.`, RANGE_Q_TOOL, 2500);
+        const o = await toolCall(env, system, `${ctx}\nAsk 2 or 3 creative questions that will help Pippa find business opportunities in this case and set the range of the ask. Respond only by calling the tool.`, RANGE_Q_TOOL, 2500);
         const qs = (Array.isArray(o.questions) ? o.questions : []) as Record<string, unknown>[];
         return json({
           intro: String(o.intro || ""),
