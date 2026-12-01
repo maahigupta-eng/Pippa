@@ -54,6 +54,11 @@ const num = (v: unknown): number => {
   return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : 0;
 };
 
+const amount = (v: unknown): number => {
+  const n = typeof v === "number" ? v : parseFloat(String(v ?? "").replace(/[^0-9.]/g, ""));
+  return Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
+};
+
 /** If the model wrapped its answer, e.g. { "funder_check": { ... } }, unwrap it. */
 function unwrap(raw: unknown, marker: string): Obj {
   if (!isObj(raw)) return {};
@@ -158,6 +163,18 @@ export function normalizeResources(raw: unknown): ResourcesResult {
       return { title: str(x.title), pitch: str(x.pitch), uses: str(x.uses), earns: str(x.earns), type: (TYPES.includes(t) ? t : "project") as Opportunity["type"] };
     }).filter((x) => x.title),
     range: isObj(r.range) ? { minimum: str(r.range.minimum), target: str(r.range.target), stretch: str(r.range.stretch) } : undefined,
+    bridge:
+      isObj(r.bridge) && amount(r.bridge.target) > 0
+        ? {
+            currency: str(r.bridge.currency, "USD"),
+            minimum: amount(r.bridge.minimum),
+            target: amount(r.bridge.target),
+            stretch: amount(r.bridge.stretch),
+            hold_value: Math.max(0, amount(r.bridge.hold_value)),
+            hold: list(r.bridge.hold).slice(0, 4),
+            need: list(r.bridge.need).slice(0, 4),
+          }
+        : undefined,
     ideas: (Array.isArray(r.ideas) ? r.ideas : []).filter(isObj).map((x) => {
       const t = str(x.type).toLowerCase();
       return { type: (TYPES.includes(t) ? t : "material") as Opportunity["type"], idea: str(x.idea) };

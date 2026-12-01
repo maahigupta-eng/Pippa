@@ -4,11 +4,10 @@ import { api } from "./api";
 import CaseView from "./CaseView";
 import ToolFlow from "./ToolFlow";
 import About from "./About";
-import Online from "./Online";
 import { getWho, session, setWho } from "./session";
 import External from "./External";
 import Glossary from "./Glossary";
-import FeedbackPage, { FeedbackAll } from "./Feedback";
+import FeedbackPage, { FeedbackAll, FeedbackNudge } from "./Feedback";
 import Contact from "./Contact";
 import { ConsentGate, Privacy, Terms } from "./Legal";
 import { ResultView } from "./Results";
@@ -49,7 +48,6 @@ function readHash(): View {
   if (h === "privacy") return { name: "privacy" };
   if (h === "terms") return { name: "terms" };
   if (h === "contact") return { name: "contact" };
-  if (h === "online") return { name: "online" };
   return { name: "home" };
 }
 
@@ -119,7 +117,6 @@ export default function App() {
     view.name === "classroom" ? 1 : view.name === "tool" && view.tool === "resources" ? 2 : view.name === "external" || (view.name === "tool" && view.tool === "funder") ? 3 : 0;
   const stepDone = [cases.length > 0, runs.some((r) => r.tool === "resources"), runs.some((r) => r.tool === "pursue" || r.tool === "funder")];
   const more: [string, string, boolean][] = [
-    ...(online ? ([["online", "Online", view.name === "online"]] as [string, string, boolean][]) : []),
     ["saved", "Saved", view.name === "saved" || view.name === "run"],
     ["glossary", "Glossary", view.name === "glossary"],
     ["about", "About", view.name === "about"],
@@ -150,6 +147,7 @@ export default function App() {
       <main>
         <ErrorBoundary resetKey={location.hash}>
         {authError && <div className="notice error">{authError}</div>}
+        {!authError && view.name !== "feedback" && view.name !== "feedbackAll" && <FeedbackNudge onGo={() => go("feedback")} />}
         {view.name !== "home" && view.name !== "start" && (
           <button type="button" className="backlink no-print" onClick={() => (history.length > 1 ? history.back() : go(""))}>
             ← Back
@@ -173,7 +171,6 @@ export default function App() {
         {view.name === "saved" && <Saved />}
         {view.name === "run" && <RunView id={view.id} />}
         {view.name === "about" && <About />}
-        {view.name === "online" && <Online cases={cases} />}
         {view.name === "privacy" && <Privacy />}
         {view.name === "terms" && <Terms />}
         {view.name === "contact" && <Contact />}

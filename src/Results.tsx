@@ -9,6 +9,85 @@ import { session } from "./session";
 
 // ---------- Small building blocks ----------
 
+function money(n: number, cur: string) {
+  if (n >= 1e6) return `${cur} ${(n / 1e6).toFixed(n % 1e6 >= 5e4 ? 1 : 0).replace(/\.0$/, "")} million`;
+  return `${cur} ${Math.round(n).toLocaleString("en-US")}`;
+}
+
+/** The bridge from Step 2 to Step 3: what you bring, and what must come from outside. */
+function Bridge({ b }: { b: NonNullable<ResourcesResult["bridge"]> }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setOn(true), 120);
+    return () => clearTimeout(t);
+  }, []);
+  const max = Math.max(b.stretch, b.target, b.minimum, 1);
+  const pct = (n: number) => `${Math.min(100, (n / max) * 100)}%`;
+  const hold = Math.min(b.hold_value, b.target);
+  const outside = Math.max(0, b.target - hold);
+  const ticks = (
+    [
+      ["Minimum", b.minimum],
+      ["Target", b.target],
+      ["Stretch", b.stretch],
+    ] as [string, number][]
+  ).filter(([, v]) => v > 0);
+  return (
+    <div className={"bridge" + (on ? " on" : "")}>
+      <div className="br-ticks" aria-hidden="true">
+        {ticks.map(([k, v]) => (
+          <span key={k} className={`br-tick br-t-${k.toLowerCase()}`} style={{ left: pct(v) }}>
+            <b>{k}</b>
+            {money(v, b.currency)}
+          </span>
+        ))}
+      </div>
+      <div className="br-bar" role="img" aria-label={`You bring about ${money(hold, b.currency)}. About ${money(outside, b.currency)} must come from outside to reach the target.`}>
+        <span className="br-hold" style={{ width: on ? pct(hold) : 0 }} />
+        <span className="br-out" style={{ left: pct(hold), width: on ? pct(outside) : 0 }} />
+        {b.stretch > b.target && <span className="br-stretch" style={{ left: pct(b.target), width: on ? pct(b.stretch - b.target) : 0 }} />}
+      </div>
+      <div className="br-key">
+        <span>
+          <i className="k-hold" /> You bring about <b>{money(hold, b.currency)}</b>
+        </span>
+        <span>
+          <i className="k-out" /> From outside, to reach the target: <b>{money(outside, b.currency)}</b>
+        </span>
+        {b.stretch > b.target && (
+          <span>
+            <i className="k-stretch" /> More, to reach the stretch
+          </span>
+        )}
+      </div>
+      <div className="br-cols">
+        <div className="br-col">
+          <h3>What you bring</h3>
+          <ul>
+            {b.hold.map((h, i) => (
+              <li key={i}>{h}</li>
+            ))}
+          </ul>
+        </div>
+        <div className="br-arrow" aria-hidden="true">
+          <svg viewBox="0 0 40 24" width="40" height="24">
+            <path d="M2 12h32M26 4l8 8-8 8" fill="none" stroke="currentColor" strokeWidth="2" />
+          </svg>
+        </div>
+        <div className="br-col br-need">
+          <h3>What you still need from outside</h3>
+          <ul>
+            {b.need.map((h, i) => (
+              <li key={i}>{h}</li>
+            ))}
+          </ul>
+          <p className="br-next">This is what Step 3, External resources, looks for.</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const RISKISH = { low: "good", medium: "ok", high: "bad" } as const; // low is good
 const CONF = { low: "bad", medium: "ok", high: "good" } as const; // high is good
 
@@ -77,25 +156,6 @@ function NextStep({ s }: { s: { action: string; owner: string; within: string } 
             <dd>Within {s.within}</dd>
           </div>
         </dl>
-      </div>
-      <div className="nextstep-online no-print">
-        <div>
-          <p className="online-title">Take Pippa online</p>
-          <p className="online-text">Live search for open calls, deadline tracking and funder alerts, matched to this case.</p>
-        </div>
-        {session.online ? (
-          <a className="upgrade open" href="#/online">
-            Open Pippa Online
-          </a>
-        ) : (
-        <button className="upgrade" disabled title="Coming soon" aria-label="Upgrade, coming soon">
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            <rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          </svg>
-          Upgrade
-        </button>
-        )}
       </div>
     </section>
   );
@@ -194,7 +254,7 @@ export function FunderCard({ r: raw }: { r: FunderResult }) {
   return (
     <article className="result">
       <header className={`hero hero-${tone}`} data-jump="Recommendation">
-        <p className="eyebrow">Recommendation for {r.funder_name}</p>
+        <p className="eyebrow">Pippa's recommendation for {r.funder_name}</p>
         <div className="hero-verdict">
           <span className="hero-word">{r.verdict}</span>
           <span className="hero-conf">Confidence: {r.confidence}</span>
@@ -392,7 +452,7 @@ function Quadrants({ r }: { r: ResourcesResult }) {
                 </ul>
               ) : (
                 <div className="quad-else">
-                  <p className="quad-k">Not in your documents. Where to look</p>
+                  <p className="quad-k">Not in your information. Where to look</p>
                   <ul>
                     {(r.look_elsewhere || []).filter((x) => x.type === t).map((x, i) => (
                       <li key={i}>{x.where}</li>
@@ -437,7 +497,7 @@ export function ResourcesCard({ r: raw }: { r: ResourcesResult }) {
           {r.opportunities.length > 0 || (r.look_elsewhere || []).length > 0 ? (
             <Quadrants r={r} />
           ) : (
-            <p className="muted">Pippa didn't find much in this document. Try a budget or programme report.</p>
+            <p className="muted">Pippa didn't find much here. Try a budget or programme report.</p>
           )}
         </>
       ),
@@ -450,6 +510,7 @@ export function ResourcesCard({ r: raw }: { r: ResourcesResult }) {
       body: (
         <>
           <h2 className="res-headline">Pippa's top {props.length === 1 ? "idea" : `${props.length} ideas`}</h2>
+          <p className="ideas-note">These are starting points to build on, the way you'd brainstorm with a colleague. Ask Pippa about any of them, push back, and shape your own.</p>
           <ol className="props">
             {props.map((p, i) => (
               <li key={i} className={`prop prop-${p.type}`}>
@@ -479,29 +540,33 @@ export function ResourcesCard({ r: raw }: { r: ResourcesResult }) {
         </>
       ),
     });
-  if (range)
+  if (range || r.bridge)
     pages.push({
       key: "range",
       label: "Your range",
       body: (
         <>
-          <h2 className="res-headline">The range of your ask</h2>
-          <div className="range-strip">
-            {(
-              [
-                ["Minimum", range.minimum],
-                ["Target", range.target],
-                ["Stretch", range.stretch],
-              ] as [string, string | undefined][]
-            )
-              .filter(([, v]) => v)
-              .map(([k, v]) => (
-                <div key={k} className={`rs rs-${k.toLowerCase()}`}>
-                  <span className="rs-k">{k}</span>
-                  <span className="rs-v">{v}</span>
-                </div>
-              ))}
-          </div>
+          <h2 className="res-headline">{r.bridge ? "What you hold, and what you still need" : "The range of your ask"}</h2>
+          {r.bridge && <p className="muted">Pippa's estimate of how far your own resources go toward the ask, and what has to come from funders and investors.</p>}
+          {r.bridge && <Bridge b={r.bridge} />}
+          {range && (
+            <div className="range-strip">
+              {(
+                [
+                  ["Minimum", range.minimum],
+                  ["Target", range.target],
+                  ["Stretch", range.stretch],
+                ] as [string, string | undefined][]
+              )
+                .filter(([, v]) => v)
+                .map(([k, v]) => (
+                  <div key={k} className={`rs rs-${k.toLowerCase()}`}>
+                    <span className="rs-k">{k}</span>
+                    <span className="rs-v">{v}</span>
+                  </div>
+                ))}
+            </div>
+          )}
         </>
       ),
     });

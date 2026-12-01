@@ -107,7 +107,7 @@ export function FunderLegend({ open = false }: { open?: boolean }) {
               <td className="nowrap">
                 <strong>Material fit</strong>
               </td>
-              <td>Does the substance line up? Focus, geography, organisation type, grant size, instrument, timing, and what they've actually funded before.</td>
+              <td>Does the substance line up? Focus, geography, organisation type, size of the grant or investment, instrument, timing, and what they've actually funded before.</td>
               <td>70+ strong · 45–69 partial · under 45 weak</td>
             </tr>
             <tr>

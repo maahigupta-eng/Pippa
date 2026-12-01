@@ -120,6 +120,7 @@ export interface ResourcesResult {
   look_elsewhere?: { type: "human" | "material" | "project" | "saving"; where: string }[];
   propositions?: { title: string; pitch: string; uses: string; earns: string; type: "human" | "material" | "project" | "saving" }[];
   range?: { minimum?: string; target?: string; stretch?: string };
+  bridge?: { currency: string; minimum: number; target: number; stretch: number; hold_value: number; hold: string[]; need: string[] };
   document_type: string;
   document_summary: string;
   headline: string;

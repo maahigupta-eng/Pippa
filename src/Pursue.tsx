@@ -7,22 +7,22 @@ import { FunderCard } from "./Results";
 import Thinking from "./Thinking";
 
 const FIT: Record<string, string> = { strong: "Strong fit", good: "Good fit", stretch: "Stretch" };
+const FIT_SAYS: Record<string, string> = { strong: "Pippa believes this is a strong fit", good: "Pippa believes this is a good fit", stretch: "Pippa believes this is a stretch" };
 type Analysis = { loading: boolean; error?: string; result?: FunderResult; runId?: string };
 
 // Chart geometry: the fit line runs from bottom-left (weaker) to top-right (stronger).
-const W = 760, H = 380, X0 = 70, Y0 = 320, X1 = 700, Y1 = 50;
+const W = 780, H = 400, X0 = 170, Y0 = 310, X1 = 740, Y1 = 40;
 const along = (t: number) => ({ x: X0 + (X1 - X0) * t, y: Y0 + (Y1 - Y0) * t });
 const NX = -(Y1 - Y0), NY = X1 - X0; // normal to the line
 const NL = Math.hypot(NX, NY);
+const ANG = (Math.atan2(Y1 - Y0, X1 - X0) * 180) / Math.PI;
 
 function place(options: PursueOption[]) {
   return options.map((o, i) => {
     const n = options.length;
     const t = n < 2 ? 0.85 : 0.9 - (0.72 * i) / (n - 1);
     const p = along(t);
-    const side = i % 2 ? 1 : -1;
-    const d = 22;
-    return { x: p.x + (side * d * NX) / NL, y: p.y + (side * d * NY) / NL, lx: p.x, ly: p.y, side };
+    return { x: p.x, y: p.y, lx: p.x, ly: p.y, side: 1 };
   });
 }
 
@@ -37,6 +37,7 @@ export function FitChart({ options, thinking, active, onPick }: { options: Pursu
   const pos = place(options);
   const ghosts = Array.from({ length: 6 }, (_, i) => i);
   return (
+    <div className="fit-scroll">
     <svg viewBox={`0 0 ${W} ${H}`} className={"fit-svg" + (thinking ? " thinking" : "")} role="img" aria-label="Funders and investors ranked along a fit line">
       <defs>
         <linearGradient id="fitg" x1="0" y1="1" x2="1" y2="0">
@@ -52,18 +53,39 @@ export function FitChart({ options, thinking, active, onPick }: { options: Pursu
       ))}
       <line x1={X0} y1={Y0} x2={X0} y2={Y1 - 10} className="fit-axis" />
       <line x1={X0} y1={Y0} x2={X1 + 10} y2={Y0} className="fit-axis" />
-      <text x={X0} y={Y0 + 26} className="fit-axlab">
+      <text x={14} y={(Y0 + Y1) / 2} className="fit-axtitle" transform={`rotate(-90 14 ${(Y0 + Y1) / 2})`} textAnchor="middle">
+        Kinds of funders
+      </text>
+      <text x={(X0 + X1) / 2} y={H - 8} className="fit-axtitle" textAnchor="middle">
+        Kinds of aid
+      </text>
+      <text x={X0 + 30} y={Y0 - 8 + 22} className="fit-linelab" transform={`rotate(${ANG} ${X0 + 30} ${Y0 + 14})`}>
         Weaker fit
       </text>
-      <text x={X1} y={Y0 + 26} className="fit-axlab" textAnchor="end">
-        Stronger fit →
+      <text x={X1} y={Y1 + 22} className="fit-linelab" textAnchor="end" transform={`rotate(${ANG} ${X1} ${Y1 + 22})`}>
+        Stronger fit, as Pippa believes
       </text>
-      <text x={X0 - 12} y={Y1} className="fit-axlab" textAnchor="end">
-        Likely
-      </text>
-      <text x={X0 - 12} y={Y0} className="fit-axlab" textAnchor="end">
-        Unlikely
-      </text>
+      {!thinking &&
+        options.map((o, i) => {
+          const p = pos[i];
+          const show = settled ? 1 : 0;
+          return (
+            <g key={`t${i}`} className={"fit-ticks" + (active === i ? " active" : "")} style={{ opacity: show, transitionDelay: `${300 + i * 90}ms` }}>
+              <line x1={X0} x2={p.x} y1={p.y} y2={p.y} className="fit-proj" />
+              <line x1={p.x} x2={p.x} y1={Y0} y2={p.y} className="fit-proj" />
+              {o.funder_type && (
+                <text x={X0 - 10} y={p.y + 4} textAnchor="end" className="fit-tick">
+                  {o.funder_type}
+                </text>
+              )}
+              {o.instrument && (
+                <text x={p.x} y={Y0 + 20 + (i % 2) * 15} textAnchor="middle" className="fit-tick">
+                  {o.instrument}
+                </text>
+              )}
+            </g>
+          );
+        })}
       <line x1={X0} y1={Y0} x2={X1} y2={Y1} className="fit-line" stroke="url(#fitg)" />
       {thinking && <circle r="5" className="fit-scan" />}
 
@@ -93,7 +115,7 @@ export function FitChart({ options, thinking, active, onPick }: { options: Pursu
             >
               {top && <circle r="14" className="fit-pulse" />}
               <rect x="-7" y="-7" width="14" height="14" transform="rotate(45)" />
-              <text x={p.side > 0 ? -16 : 16} y="5" textAnchor={p.side > 0 ? "end" : "start"} className="fit-rank">
+              <text x={-12} y={-12} textAnchor="end" className="fit-rank">
                 {i + 1}
               </text>
               <text x={p.x > W - 180 ? 12 : p.x < 200 ? -12 : 0} y="-20" textAnchor={p.x > W - 180 ? "end" : p.x < 200 ? "start" : "middle"} className="fit-name">
@@ -103,6 +125,7 @@ export function FitChart({ options, thinking, active, onPick }: { options: Pursu
           );
         })}
     </svg>
+    </div>
   );
 }
 
@@ -131,7 +154,8 @@ function RouteWindow({
       </button>
     );
   return (
-    <aside className="rw" role="dialog" aria-label={o.route}>
+    <div className="rw-back" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <aside className="rw" role="dialog" aria-modal="true" aria-label={o.route}>
       <header className="rw-head">
         <span className="rw-rank">{i + 1}</span>
         <div className="rw-title">
@@ -155,7 +179,7 @@ function RouteWindow({
           </div>
         ) : (
           <>
-            <p className={`fit-pill ${o.fit}`}>{FIT[o.fit]}</p>
+            <p className={`fit-pill ${o.fit}`}>{FIT_SAYS[o.fit] || FIT[o.fit]}</p>
             {o.why && <p className="rw-why">{o.why}</p>}
             <dl className="rw-facts">
               {o.ask && (
@@ -204,6 +228,7 @@ function RouteWindow({
         )}
       </div>
     </aside>
+    </div>
   );
 }
 
@@ -238,22 +263,16 @@ export function PursueCard({ r, caseId }: { r: PursueResult; caseId?: string }) 
           </li>
         ))}
       </ol>
-      <p className="pv-hint">Click a funder or investor on the line, or in the list, to open it.</p>
+      <p className="pv-hint">Pippa ranks these by how well it believes each one fits your case. The higher up the line, the stronger the fit. Click one to open it.</p>
       {r.locked_count > 0 && (
         <section className="unlock">
           <div>
             <p className="online-title">{r.locked_count} more routes are ready</p>
             <p className="online-text">Upgrade to open every route in full.</p>
           </div>
-          {session.online ? (
-            <a className="upgrade open" href="#/online">
-              Open Pippa Online
-            </a>
-          ) : (
-            <button className="upgrade" disabled title="Coming soon">
-              Upgrade
-            </button>
-          )}
+          <button className="upgrade" disabled title="Coming soon">
+            Upgrade
+          </button>
         </section>
       )}
       {active !== null && r.options[active] && (

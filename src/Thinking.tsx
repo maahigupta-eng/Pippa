@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 const STEPS: Record<string, string[]> = {
   clarify: ["Reading your documents", "Checking them against your case", "Working out what's missing"],
-  resources: ["Reading your documents", "Checking against your case and need", "Looking for idle or underused capacity", "Checking mission and safeguarding risks", "Writing it up"],
+  resources: ["Reading your information", "Checking against your case and need", "Looking for idle or underused capacity", "Checking mission and safeguarding risks", "Writing it up"],
   pursue: ["Reading your case", "Weighing your terms", "Matching routes to your constraints", "Ranking them for you", "Writing it up"],
   search: ["Reading your case", "Searching for open calls", "Checking deadlines and eligibility", "Weighing the fit for you", "Writing it up"],
   rangeq: ["Reading your case", "Reading your internal resources", "Working out what to ask you"],

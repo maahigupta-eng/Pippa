@@ -279,7 +279,7 @@ export function optionsFor(key?: string): Options {
     default:
       return {
         forWhat: ["Project costs", "Core costs", "Partnerships", "Scaling up", "Systems change"],
-        support: ["Grants", "Contributions and donations", "In-kind support", "Partnerships", "Loans", "Impact investment"],
+        support: ["Grants", "Contributions and donations", "In-kind support", "Partnerships", "Loans", "Impact investment", "Angel investment"],
       };
   }
 }

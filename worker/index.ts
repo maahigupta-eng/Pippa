@@ -14,7 +14,7 @@ export interface Env {
   ACCESS_TEAM_DOMAIN: string;
   ACCESS_AUD: string;
   ADMIN_EMAILS: string;
-  /** Comma-separated emails with Pippa Online (live search). Admins always have it. */
+  /** Comma-separated emails with full access (every funder route open). Admins always have it. */
   ONLINE_EMAILS?: string;
   DAILY_SEARCH_LIMIT?: string;
   /** Local development only (set in .dev.vars). Skips Access when present. */
@@ -493,6 +493,18 @@ ${run.need}`;
       .bind(crypto.randomUUID(), email, b.kind === "form" ? "form" : "quick", (b.step || "").slice(0, 40), b.runId || null, answers).run();
     return json({ ok: true });
   }
+  if (path === "/api/feedback/me" && method === "GET") {
+    const last = await env.DB.prepare("SELECT max(created_at) AS t FROM feedback WHERE email = ?1 AND kind = 'form'").bind(email).first<{ t: string | null }>();
+    const first = await env.DB.prepare("SELECT min(created_at) AS t FROM runs WHERE email = ?1").bind(email).first<{ t: string | null }>();
+    const since = last?.t || "1970-01-01";
+    const { results: runs } = await env.DB.prepare(
+      "SELECT r.id, r.tool, r.title, r.created_at, c.title AS case_title FROM runs r LEFT JOIN cases c ON c.id = r.case_id WHERE r.email = ?1 AND r.created_at > ?2 ORDER BY r.created_at DESC LIMIT 20",
+    )
+      .bind(email, since)
+      .all<Record<string, string>>();
+    const { results: cases } = await env.DB.prepare("SELECT title FROM cases WHERE email = ?1 ORDER BY updated_at DESC LIMIT 3").bind(email).all<{ title: string }>();
+    return json({ last_feedback: last?.t || null, first_use: first?.t || null, runs, cases: cases.map((c) => c.title) });
+  }
   if (path === "/api/feedback" && method === "GET") {
     if (!isAdmin(env, email)) return fail(403, "Only admins can read feedback.");
     const { results } = await env.DB.prepare("SELECT id, email, kind, step, run_id, answers, created_at FROM feedback ORDER BY created_at DESC LIMIT 1000").all<Record<string, string>>();
@@ -592,28 +604,6 @@ ${run.need}`;
       const title = `Funder Check: ${out.funder_name || o.route}`;
       await env.DB.prepare("INSERT INTO runs (id, email, case_id, tool, title, need, output) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)")
         .bind(id, email, kase.id, "funder", title, JSON.stringify({ need: areq.need, answers: [] }), JSON.stringify(out))
-        .run();
-      return json({ id, title, output: out });
-    } catch (e) {
-      return fail(502, e instanceof Error ? e.message : "Something went wrong.");
-    }
-  }
-
-  // Pippa Online: live search for open calls (upgraded accounts only)
-  if (path === "/api/search" && method === "POST") {
-    if (!isOnline(env, email)) return fail(403, "Pippa Online isn't switched on for your account yet.");
-    if (!(await hasAccepted(env, email))) return fail(403, "Please accept the Terms of Use and Privacy Notice first (reload the page).");
-    const body = (await req.json().catch(() => null)) as SearchRequest | null;
-    if (!body?.caseId) return fail(400, "Choose a case first. Pippa searches against it.");
-    const kase = await loadCase(env, email, body.caseId);
-    if (!kase) return fail(404, "That case wasn't found. Save it in step 1 first.");
-    if (!(await takeQuota(env, email, "search"))) return fail(429, `You've reached today's limit of ${env.DAILY_SEARCH_LIMIT || "5"} live searches. It resets at midnight UTC.`);
-    try {
-      const out = await searchClaude(env, kase, body);
-      const id = crypto.randomUUID();
-      const title = `Pippa Online: ${kase.title}`;
-      await env.DB.prepare("INSERT INTO runs (id, email, case_id, tool, title, need, output) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)")
-        .bind(id, email, kase.id, "search", title, JSON.stringify({ focus: body.focus, region: body.region }), JSON.stringify(out))
         .run();
       return json({ id, title, output: out });
     } catch (e) {

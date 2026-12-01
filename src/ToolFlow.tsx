@@ -12,7 +12,7 @@ import Thinking from "./Thinking";
 import { ACCEPT, MAX_TOTAL_MB, readFile, totalSizeMB } from "./files";
 import { ResultView } from "./Results";
 
-const FORMS = ["Grant", "In-kind", "Corporate partnership", "Loan", "Recoverable grant", "Investment", "Matching funds"];
+const FORMS = ["Grant", "In-kind", "Corporate partnership", "Loan", "Recoverable grant", "Investment", "Angel investment", "Matching funds"];
 
 const COPY: Record<Tool, { title: string; lead: string; needHint: string; slots: { role: FileRole; label: string; hint: string[] }[] }> = {
   resources: {
@@ -22,7 +22,7 @@ const COPY: Record<Tool, { title: string; lead: string; needHint: string; slots:
     slots: [
       {
         role: "internal",
-        label: "Your internal documents",
+        label: "Information on what you hold",
         hint: ["Asset registers (buildings, vehicles, equipment, land)", "Budgets with line items", "Programme reports (activities, capacity, reach)", "Raw exports are fine. Remove names of children, families and staff first."],
       },
     ],
@@ -294,7 +294,7 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
       {step === "questions" && clarify && (
         <QuestionFlow
           title="Pippa has a few questions"
-          intro={clarify.safeguarding_flag || `Pippa has read ${clarify.doc_check.length} ${clarify.doc_check.length === 1 ? "document" : "documents"}. Answer what you can; skip the rest.`}
+          intro={clarify.safeguarding_flag || `Pippa has read ${clarify.doc_check.length === 1 ? "your information" : `${clarify.doc_check.length} files`}. Answer what you can; skip the rest.`}
           questions={[...clarify.questions.slice(0, extra.length ? 2 : 3), ...extra].slice(0, 3)}
           finishLabel="Run the analysis"
           prefill={isDemo ? (q) => demoAnswer(q.question, q.example, q.why) : undefined}

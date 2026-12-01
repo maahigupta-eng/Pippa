@@ -352,7 +352,7 @@ FAQS = [
     ("Who is Pippa for?", "Anyone raising resources for meaningful work: social impact and for-profit organisations, social entrepreneurs, researchers, students and individuals with a cause."),
     ("What does Pippa help with?", "It reads what you already hold, tells you which funders and investors are worth your time, and helps you shape the ask."),
     ("What do I need to get started?", "A short description of your case, plus the documents you have: a register, budget or report for organisations; a CV or project outline for individuals."),
-    ("Does Pippa find funders and investors for me?", "Yes. Pippa suggests funders and investors that fit your case and checks any one in depth. Pippa Online, on an upgraded plan, adds a live search for calls that are open now."),
+    ("Does Pippa find funders and investors for me?", "Yes. Pippa suggests funders and investors that fit your case and checks any one in depth."),
     ("How is my information handled?", "Files are read for your analysis and never kept. Results stay in your account until you delete them. Nothing you share trains AI models."),
     ("How do I get access?", "Tell us who you are and what you're raising funds for. We read every note, and we'll be in touch faster than you can say shukriya."),
 ]

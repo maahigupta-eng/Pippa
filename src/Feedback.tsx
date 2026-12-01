@@ -46,12 +46,70 @@ export function QuickFeedback({ step, runId }: { step: string; runId?: string })
   );
 }
 
-const STEPS = ["Building your case", "Internal resources", "Determining the range of your ask", "External resources", "Ask Pippa", "All of it"];
+const STEPS = ["Building your case", "Internal resources", "External resources", "Checking a funder or investor", "Ask Pippa", "All of it"];
+const TOOL_STEP: Record<string, { key: string; label: string }> = {
+  resources: { key: "s_internal", label: "Internal resources" },
+  pursue: { key: "s_external", label: "External resources" },
+  funder: { key: "s_funder", label: "Funder check" },
+};
+type Me = Awaited<ReturnType<typeof api.feedbackMe>>;
+const days = (iso: string) => (Date.now() - new Date(iso.replace(" ", "T") + "Z").getTime()) / 864e5;
+
+/** Every two weeks of use, a gentle nudge to give feedback. Snoozes for two weeks when dismissed. */
+export function FeedbackNudge({ onGo }: { onGo: () => void }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    let snooze = 0;
+    try {
+      snooze = Number(localStorage.getItem("pippa.fbSnooze") || 0);
+    } catch {
+      /* storage blocked */
+    }
+    if (Date.now() - snooze < 14 * 864e5) return;
+    api
+      .feedbackMe()
+      .then((m) => {
+        if (!m.first_use || !m.runs.length) return;
+        if (days(m.last_feedback || m.first_use) >= 14) setShow(true);
+      })
+      .catch(() => {});
+  }, []);
+  if (!show) return null;
+  const later = () => {
+    try {
+      localStorage.setItem("pippa.fbSnooze", String(Date.now()));
+    } catch {
+      /* storage blocked */
+    }
+    setShow(false);
+  };
+  return (
+    <div className="fb-nudge no-print" role="status">
+      <p>It's been two weeks. How is Pippa working for you? Two minutes of feedback shapes what we build next.</p>
+      <div>
+        <button className="primary" onClick={() => { later(); onGo(); }}>
+          Give feedback
+        </button>
+        <button className="linkish" onClick={later}>
+          Later
+        </button>
+      </div>
+    </div>
+  );
+}
 const SCALE = (name: string) => [1, 2, 3, 4, 5].map((n) => ({ name, n }));
 
 /** The focus-group form: structured, so answers can be compared across the cohort. */
 export default function FeedbackPage() {
   const [a, setA] = useState<Record<string, string>>({});
+  const [me, setMe] = useState<Me | null>(null);
+  useEffect(() => {
+    api.feedbackMe().then((m) => {
+      setMe(m);
+      if (m.cases[0]) setA((x) => ({ used_for: m.cases[0], ...x }));
+    }).catch(() => {});
+  }, []);
+  const used = me ? Object.entries(TOOL_STEP).filter(([t]) => me.runs.some((r) => r.tool === t)) : [];
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const set = (k: string, v: string) => setA({ ...a, [k]: v });
@@ -59,7 +117,7 @@ export default function FeedbackPage() {
   async function send() {
     setError(null);
     try {
-      await api.feedback({ kind: "form", step: a.step || "", answers: a });
+      await api.feedback({ kind: "form", step: a.step || "", answers: { ...a, runs: (me?.runs || []).map((r) => r.id).join(" ") } });
       setSent(true);
     } catch (e) {
       setError((e as Error).message);
@@ -105,6 +163,31 @@ export default function FeedbackPage() {
       )}
 
       <div className="case-form">
+        {me && me.runs.length > 0 && (
+          <section className="cf-block fb-you">
+            <h2 className="cf-h">{me.last_feedback ? "Since your last feedback" : "What you've done so far"}</h2>
+            <ul className="fb-did">
+              {used.map(([t, s]) => {
+                const rs = me.runs.filter((r) => r.tool === t);
+                return (
+                  <li key={t}>
+                    <b>{s.label}</b>, {rs.length === 1 ? "once" : `${rs.length} times`}
+                    {rs[0].case_title ? ` on "${rs[0].case_title}"` : ""}
+                  </li>
+                );
+              })}
+            </ul>
+            {used.map(([t, s]) => (
+              <div key={t}>
+                <Scale k={s.key} label={`How useful was the ${s.label} step?`} low="Not useful" high="Very useful" />
+                <label className="field">
+                  <span>Anything we should fix in {s.label}? (optional)</span>
+                  <textarea rows={2} value={a[s.key + "_note"] || ""} onChange={(e) => set(s.key + "_note", e.target.value)} />
+                </label>
+              </div>
+            ))}
+          </section>
+        )}
         <section className="cf-block">
           <h2 className="cf-h">About your use</h2>
           <label className="field">
@@ -156,7 +239,7 @@ export default function FeedbackPage() {
         </section>
       </div>
       {error && <p className="notice error">{error}</p>}
-      <button className="primary" onClick={send} disabled={!a.step && !a.best && !a.worst && !a.change}>
+      <button className="primary" onClick={send} disabled={!a.step && !a.best && !a.worst && !a.change && !used.some(([, s]) => a[s.key])}>
         Send feedback
       </button>
     </section>
@@ -170,7 +253,7 @@ export function FeedbackAll() {
   useEffect(() => {
     api.feedbackList().then(setRows).catch((e) => setError((e as Error).message));
   }, []);
-  const keys = ["step", "role", "used_for", "rating", "ease", "useful", "accurate", "recommend", "best", "worst", "action", "change", "note"];
+  const keys = ["step", "role", "used_for", "rating", "ease", "useful", "accurate", "recommend", "s_internal", "s_internal_note", "s_external", "s_external_note", "s_funder", "s_funder_note", "best", "worst", "action", "change", "note", "runs"];
   function csv() {
     if (!rows) return;
     const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
@@ -215,7 +298,7 @@ export function FeedbackAll() {
                 <td>{r.email}</td>
                 <td>{r.step || String(r.answers.step || "")}</td>
                 <td className="nowrap">
-                  {["rating", "ease", "useful", "accurate", "recommend"]
+                  {["rating", "ease", "useful", "accurate", "recommend", "s_internal", "s_external", "s_funder"]
                     .filter((k) => r.answers[k])
                     .map((k) => `${k} ${r.answers[k]}`)
                     .join(", ")}

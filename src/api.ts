@@ -31,6 +31,8 @@ export const api = {
     call<{ id: string; title: string; output: RangeResult }>("/api/range", { method: "POST", body: JSON.stringify({ caseId, phase: "plan", answers }) }),
   feedback: (b: { kind: "quick" | "form"; step?: string; runId?: string; answers: Record<string, unknown> }) =>
     call<{ ok: true }>("/api/feedback", { method: "POST", body: JSON.stringify(b) }),
+  feedbackMe: () =>
+    call<{ last_feedback: string | null; first_use: string | null; runs: { id: string; tool: string; title: string; created_at: string; case_title: string | null }[]; cases: string[] }>("/api/feedback/me"),
   feedbackList: () => call<{ id: string; email: string; kind: string; step: string; run_id: string | null; answers: Record<string, unknown>; created_at: string }[]>("/api/feedback"),
   search: (b: SearchRequest) => call<{ id: string; title: string; output: SearchResult }>("/api/search", { method: "POST", body: JSON.stringify(b) }),
   consent: () => call<{ ok: true }>("/api/consent", { method: "POST" }),

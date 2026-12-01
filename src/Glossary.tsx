@@ -27,7 +27,7 @@ const GROUPS: [string, [string, string][]][] = [
     "In Pippa's results",
     [
       ["Co-financing", "The share of a project you cover yourself, in cash or in kind. Many funders and investors expect it."],
-      ["Material fit", "Whether the substance lines up: focus, place, size of grant, kind of support, timing."],
+      ["Material fit", "Whether the substance lines up: focus, place, size of the award, kind of support, timing."],
       ["Symbolic fit", "Whether you share a language and values: how they talk about the problem, and what they want to be seen supporting."],
       ["Drift", "How far you would have to bend your work to fit a funder or investor."],
     ],
