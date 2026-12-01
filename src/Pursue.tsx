@@ -55,7 +55,15 @@ export function FitChart({ options, thinking, active, onPick }: { options: Pursu
     const key = r + "|" + c;
     const n = seen.get(key) || 0;
     seen.set(key, n + 1);
-    return { x: colX(c) + (n ? (n % 2 ? 1 : -1) * 15 * Math.ceil(n / 2) : 0), y: rowY(r), r, c };
+    return { x: colX(c), y: rowY(r), r, c, n };
+  });
+  // Markers sharing a cell sit side by side, centred in the cell.
+  const counts = new Map<string, number>();
+  pos.forEach((p) => counts.set(p.r + "|" + p.c, (counts.get(p.r + "|" + p.c) || 0) + 1));
+  pos.forEach((p) => {
+    const k = counts.get(p.r + "|" + p.c) || 1;
+    const gap = Math.min(36, (cw - 30) / Math.max(1, k - 1));
+    p.x += (p.n - (k - 1) / 2) * gap;
   });
   const act = active != null ? pos[active] : null;
   const mid = { x: (X0 + X1) / 2, y: (Y0 + Y1) / 2 };
@@ -69,10 +77,9 @@ export function FitChart({ options, thinking, active, onPick }: { options: Pursu
             <stop offset="1" stopColor="#2f5d50" stopOpacity=".2" />
           </linearGradient>
         </defs>
-        <rect x={X0} y={Y0} width={X1 - X0} height={Y1 - Y0} className="fm-plot" />
-        {FUNDER_TYPES.map((_, r) => r % 2 === 1 && <rect key={r} x={X0} y={Y0 + r * rh} width={X1 - X0} height={rh} className="fm-band" />)}
-        <rect x={X0} y={Y0} width={X1 - X0} height={Y1 - Y0} fill="url(#fitzone)" />
-        {INSTRUMENTS.map((_, c) => c > 0 && <line key={c} x1={X0 + c * cw} x2={X0 + c * cw} y1={Y0} y2={Y1} className="fm-grid" />)}
+        <line x1={X0} y1={Y1} x2={X1} y2={Y1} className="fm-axis" />
+        <line x1={X0} y1={Y0} x2={X0} y2={Y1} className="fm-axis" />
+        {o.rows.map((k) => o.usedRows.has(k) && <line key={"r" + k} x1={X0} x2={X1} y1={rowY(k)} y2={rowY(k)} className="fm-guide" style={{ transform: "none" }} />)}
         {act && (
           <g className="fm-cross">
             <rect x={X0} y={act.y - rh / 2} width={X1 - X0} height={rh} />
@@ -113,7 +120,10 @@ export function FitChart({ options, thinking, active, onPick }: { options: Pursu
           ))}
 
         {!thinking &&
-          options.map((op, i) => {
+          options
+            .map((op, i) => [op, i] as const)
+            .sort((a, b) => (a[1] === active ? 1 : 0) - (b[1] === active ? 1 : 0))
+            .map(([op, i]) => {
             const p = settled ? pos[i] : mid;
             const top = i < 3 && !op.locked;
             const tipLeft = pos[i].x > X1 - 200;
@@ -128,13 +138,13 @@ export function FitChart({ options, thinking, active, onPick }: { options: Pursu
                 onClick={() => onPick?.(i)}
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onPick?.(i)}
               >
-                {top && <circle r="20" className="fit-pulse" />}
+                {top && <circle r="17" className="fit-pulse" />}
                 <circle r="14" className="fm-dot" />
                 <text y="5" textAnchor="middle" className="fm-num">
                   {i + 1}
                 </text>
-                <g className="fm-tip" transform={`translate(${tipLeft ? -22 : 22}, -22)`}>
-                  <text textAnchor={tipLeft ? "end" : "start"} className="fit-name">
+                <g className="fm-tip" transform={`translate(${tipLeft ? -20 : 20}, -24)`}>
+                  <text textAnchor={tipLeft ? "end" : "start"} className="fit-name fm-name">
                     {op.route.length > 40 ? op.route.slice(0, 39) + "…" : op.route}
                   </text>
                 </g>

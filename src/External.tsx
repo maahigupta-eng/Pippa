@@ -109,7 +109,7 @@ export default function External({ cases }: { cases: CaseRecord[] }) {
         )}
         {pursued && (
           <p className="muted small">
-            Where does Pippa look, and what does it leave out? <a href="#/about">Read Pippa's constitution</a>.
+            Where does Pippa look, and what does it leave out? <a href="#/constitution">Read Pippa's constitution</a>.
           </p>
         )}
       </section>

@@ -4,6 +4,7 @@ import { api } from "./api";
 import CaseView from "./CaseView";
 import ToolFlow from "./ToolFlow";
 import About from "./About";
+import Constitution from "./Constitution";
 import { getWho, session, setWho } from "./session";
 import External from "./External";
 import Glossary from "./Glossary";
@@ -27,6 +28,7 @@ type View =
   | { name: "saved" }
   | { name: "run"; id: string }
   | { name: "about" }
+  | { name: "constitution" }
   | { name: "privacy" }
   | { name: "terms" }
   | { name: "contact" }
@@ -45,6 +47,7 @@ function readHash(): View {
   if (h === "saved") return { name: "saved" };
   if (h.startsWith("run/")) return { name: "run", id: h.slice(4) };
   if (h === "about") return { name: "about" };
+  if (h === "constitution") return { name: "constitution" };
   if (h === "privacy") return { name: "privacy" };
   if (h === "terms") return { name: "terms" };
   if (h === "contact") return { name: "contact" };
@@ -141,6 +144,9 @@ export default function App() {
               {label}
             </a>
           ))}
+          <a href="https://pippa-site.maahigupta.workers.dev/" target="_blank" rel="noopener">
+            Our story ↗
+          </a>
         </nav>
       </header>
 
@@ -171,6 +177,7 @@ export default function App() {
         {view.name === "saved" && <Saved />}
         {view.name === "run" && <RunView id={view.id} />}
         {view.name === "about" && <About />}
+        {view.name === "constitution" && <Constitution />}
         {view.name === "privacy" && <Privacy />}
         {view.name === "terms" && <Terms />}
         {view.name === "contact" && <Contact />}
@@ -182,9 +189,8 @@ export default function App() {
           <a href="#/privacy">Privacy Notice</a>
           <a href="#/terms">Terms of Use</a>
           <a href="#/glossary">Glossary</a>
-          <a href="#/about">About</a>
+          <a href="#/constitution">Pippa's constitution</a>
           <a href="#/contact">Contact</a>
-          <a href="https://pippa-site.maahigupta.workers.dev/">Pippa website</a>
         </nav>
         <p>Pippa uses AI. Check results before you act on them. Don't upload files that name children, families or staff.</p>
         <p>© 2026 Pippa</p>

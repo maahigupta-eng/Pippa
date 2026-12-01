@@ -1,3 +1,5 @@
+import html
+import json
 """Builds the public site's pages into ../site. Run: python3 sitegen/build.py
 Each page shares one header and footer so they stay identical."""
 from pathlib import Path
@@ -48,7 +50,7 @@ def footer():
   <div class="foot-inner">
     <a class="brand foot-brand" href="/">{LOGO}<span class="brand-name">Pippa</span></a>
     <p class="foot-tag">Find what you already have. Then find who to ask, and how.</p>
-    <nav class="foot-links" aria-label="Footer">{links}<a href="/privacy">Privacy</a><a href="{APP}">Sign in</a></nav>
+    <nav class="foot-links" aria-label="Footer">{links}<a href="/constitution">Pippa's constitution</a><a href="/privacy">Privacy</a><a href="{APP}">Sign in</a></nav>
     <p class="foot-copy">© 2026 Pippa. All rights reserved. Pippa uses AI; check results before you act on them.</p>
   </div>
 </footer>"""
@@ -347,17 +349,6 @@ HOW = f"""<section class="page-head wrap">
       <p class="role-p">Pippa tracks your outputs, deadlines and outcomes. It helps you draft reports and spots gaps early.</p>
     </div></li>
   </ol>
-</section>
-<section class="wrap block const" id="constitution">
-  <div class="block-head" data-reveal><h2>Pippa's constitution.</h2><p>Where Pippa's information comes from, what it keeps, what it leaves out, and how it advises.</p></div>
-  <div class="const-grid">
-    <div class="const-card const-read" data-reveal><h3>What Pippa reads</h3><ul><li>Your case: the problem, the mission, the range and the terms you set.</li><li>Your files: asset registers, budgets, reports, or a funder's call. Every internal resources finding comes from these, and points back to the line it came from.</li><li>Its method: the Quo Vadis approach to social enterprise and resource mobilisation, and two fit measures, material and symbolic, from <em>Disciplining God</em> (Maahi Gupta, NYU, 2026).</li></ul></div>
-    <div class="const-card const-look" data-reveal><h3>Where it looks for funders and investors</h3><ul><li>Funders' own pages: programme pages, calls for proposals, eligibility rules and guidelines.</li><li>Official sources: government, bilateral and multilateral programme pages.</li><li>Published records: annual reports, lists of past grantees, and public filings such as US 990s.</li><li>Only what is open to the public. Pippa can't read pages behind a login or paywall, or sites that block automated reading.</li></ul></div>
-    <div class="const-card const-keep" data-reveal><h3>What it keeps</h3><ul><li>Funders and investors that fit your case on both measures: what they fund, and what they stand for.</li><li>Calls that are open now, rolling, or opening soon.</li><li>Two or three named funders, each linked to the page Pippa found, and one or two kinds of funder worth exploring.</li><li>Award sizes and deadlines as the page states them. Where a page doesn't say, Pippa writes “Not stated”.</li></ul></div>
-    <div class="const-card const-reject" data-reveal><h3>What it leaves out</h3><ul><li>Calls that have closed.</li><li>Funders whose rules rule you out: the wrong country, type of organisation or size, or something they don't fund.</li><li>Funders you asked to avoid, and kinds of support you said you won't take.</li><li>Listings sites, when the funder's own page is available.</li><li>Anything it can't stand behind. Pippa never invents a funder, programme, link, amount or deadline, and drops any link it didn't find itself.</li></ul></div>
-    <div class="const-card const-advise" data-reveal><h3>How it advises</h3><ul><li>It ranks by how well it believes each option fits, and says why.</li><li>It names what to watch out for, and what it couldn't confirm.</li><li>It asks when information is missing, instead of guessing.</li><li>It suggests. You decide.</li></ul></div>
-    <div class="const-card const-data" data-reveal><h3>Your information</h3><ul><li>Files are read for your analysis and not kept.</li><li>Results stay in your account until you delete them.</li><li>Nothing you share trains AI models.</li><li>Remove names of children, families and staff before you upload.</li></ul></div>
-  </div>
 </section>"""
 
 TEAM = f"""<section class="page-head wrap">
@@ -466,6 +457,37 @@ PRIVACY_PAGE = """<section class="page-head wrap narrow">
   <p>Remove names and details that identify beneficiaries, children, families or staff before you upload a document.</p>
 </section>"""
 
+
+CONST = json.loads((Path(__file__).resolve().parent.parent / "shared" / "constitution.json").read_text())
+
+def esc(t):
+    return html.escape(t, quote=False)
+
+def const_page():
+    out = [f'''<section class="page-head wrap narrow">
+  <h1 class="split">{esc(CONST["title"])}</h1>
+  <p class="page-lede" data-reveal>{esc(CONST["lede"])}</p>
+</section>
+<section class="wrap narrow cdoc">
+  <div class="c-preface" data-reveal>''' + "".join(f"<p>{esc(x)}</p>" for x in CONST["preface"]) + "</div>"]
+    out.append('<ol class="c-toc" data-reveal>' + "".join(f'<li><a href="#c{i}">{esc(sec["h"])}</a></li>' for i, sec in enumerate(CONST["sections"])) + "</ol>")
+    for i, sec in enumerate(CONST["sections"]):
+        key = " c-key" if sec["h"] == "Pippa does not invent" else ""
+        b = [f'<section class="c-sec{key}" id="c{i}" data-reveal><h2><span class="c-n">{i + 1}</span>{esc(sec["h"])}</h2>']
+        b += [f"<p>{esc(x)}</p>" for x in sec.get("p", [])]
+        if sec.get("list"):
+            b.append('<dl class="c-list">' + "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in sec["list"]) + "</dl>")
+        if sec.get("two"):
+            b.append('<div class="c-two">' + "".join(f'<div class="{"keep" if t["k"] == "Keeps" else "drop"}"><h3>{esc(t["k"])}</h3><ul>' + "".join(f"<li>{esc(x)}</li>" for x in t["items"]) + "</ul></div>" for t in sec["two"]) + "</div>")
+        if sec.get("after"):
+            b.append(f'<p class="c-after">{esc(sec["after"])}</p>')
+        b.append("</section>")
+        out.append("".join(b))
+    out.append("</section>")
+    return "\n".join(out)
+
+CONSTITUTION_PAGE = const_page()
+
 BODIES = {
     "home": ("Pippa", HOME, "Pippa reads what you hold, and shows you what to ask for, and from whom."),
     "why": ("Why now", WHY, "Aid and philanthropic funding are falling, and most organisations still rely on them. Pippa helps every request work harder."),
@@ -473,6 +495,7 @@ BODIES = {
     "team": ("Meet the team", TEAM, "Maahi Gupta and Andras Vamos-Goldman."),
     "contact": ("Contact", CONTACT, "Getting access, your documents, and working with us."),
     "access": ("Request access", ACCESS_PAGE, "Request access to the Pippa pilot."),
+    "constitution": ("Pippa's constitution", CONSTITUTION_PAGE, "How Pippa is built to behave, what it will and will not do, and why."),
     "privacy": ("Privacy", PRIVACY_PAGE, "How Pippa handles your information."),
 }
 

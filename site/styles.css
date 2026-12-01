@@ -802,3 +802,28 @@ h2 { font-size: clamp(2.2rem, 4vw, 3.4rem); }
 .const-data { border-top-color: #8a857a; } .const-data li::before { background: #8a857a; }
 @media (max-width: 1000px) { .const .const-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 680px) { .const .const-grid { grid-template-columns: 1fr; } }
+
+/* Constitution page */
+.cdoc { padding-bottom: clamp(72px, 9vw, 120px); }
+.c-preface { border-left: 3px solid #2f5d50; padding: 4px 0 4px 26px; margin: 8px 0 40px; }
+.c-preface p { font-size: 1.3rem; line-height: 1.6; color: #2b2e29; margin: 0 0 16px; }
+.c-toc { background: #fffdf8; border: 1px solid var(--rule); padding: 22px 28px 22px 48px; margin: 0 0 56px; columns: 2; column-gap: 40px; font-size: 1.1rem; }
+.c-toc li { margin: 5px 0; break-inside: avoid; }
+.c-toc a { color: var(--ink); text-decoration-color: var(--rule); }
+.c-sec { margin: 0 0 60px; }
+.c-sec h2 { display: flex; align-items: baseline; gap: 16px; font: 500 clamp(1.8rem, 3vw, 2.3rem)/1.15 var(--serif); margin: 0 0 18px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+.c-n { font: 500 1rem/1 var(--sans, "IBM Plex Sans", sans-serif); color: #2f5d50; min-width: 26px; }
+.c-sec > p { font-size: 1.22rem; line-height: 1.7; color: #2b2e29; margin: 0 0 16px; }
+.c-list { margin: 10px 0 0; }
+.c-list div { display: grid; grid-template-columns: 230px 1fr; gap: 24px; padding: 16px 0; border-top: 1px solid var(--rule); }
+.c-list dt { font-weight: 600; font-size: 1.15rem; }
+.c-list dd { margin: 0; font-size: 1.12rem; line-height: 1.6; color: #2b2e29; }
+.c-after { background: #fffdf8; border: 1px solid var(--rule); padding: 18px 22px; margin-top: 20px !important; }
+.c-key { background: #fffdf8; border: 1px solid var(--rule); border-top: 5px solid #2f5d50; padding: clamp(24px, 3vw, 40px); }
+.c-key .c-after { background: #f3efe4; }
+.c-two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.c-two > div { background: #fffdf8; border: 1px solid var(--rule); border-top: 4px solid #2f7a55; padding: 22px 24px; }
+.c-two > div.drop { border-top-color: #9b3b2f; }
+.c-two h3 { font: 600 1.4rem/1.2 var(--serif); margin: 0 0 10px; }
+.c-two li { font-size: 1.1rem; line-height: 1.55; margin: 8px 0; }
+@media (max-width: 700px) { .c-list div { grid-template-columns: 1fr; gap: 4px; } .c-two { grid-template-columns: 1fr; } .c-toc { columns: 1; } }
