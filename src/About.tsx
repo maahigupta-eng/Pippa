@@ -49,10 +49,6 @@ export default function About() {
         <p className="muted small">Ask Pippa sits beside every result: press on a finding, test a framing, or ask what would change the recommendation.</p>
       </section>
 
-      <p className="about-const">
-        Where Pippa's information comes from, and the rules it is built to follow: <a href="#/constitution">read Pippa's constitution</a>.
-      </p>
-
       <section>
         <h2>Meet the team</h2>
         <div className="about-team">

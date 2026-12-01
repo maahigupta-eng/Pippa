@@ -107,11 +107,6 @@ export default function External({ cases }: { cases: CaseRecord[] }) {
             Saved to <a href={`#/run/${pursued.id}`}>your saved analyses</a>, where you can ask Pippa about it.
           </p>
         )}
-        {pursued && (
-          <p className="muted small">
-            Where does Pippa look, and what does it leave out? <a href="#/constitution">Read Pippa's constitution</a>.
-          </p>
-        )}
       </section>
 
       {kase && !pursued && !pursuing && <CaseSoFar kase={kase} withInternal />}

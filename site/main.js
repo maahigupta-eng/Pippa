@@ -108,7 +108,7 @@
         if (!res.ok || !out.success) throw new Error(out.message || "Something went wrong.");
         const first = String(data.get("name") || "").trim().split(/\s+/)[0];
         form.classList.add("sent");
-        form.innerHTML = `<div class="sent-box" role="status"><span class="sent-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h2>Thank you${first ? ", " + first.replace(/[<>&"]/g, "") : ""}.</h2><p>Your request is in. We'll reply faster than you can say shukriya.</p><a class="tlink" href="/about">While you wait, see how Pippa works</a></div>`;
+        form.innerHTML = `<div class="sent-box" role="status"><span class="sent-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h2>Thank you${first ? ", " + first.replace(/[<>&"]/g, "") : ""}.</h2><p>Your request is in. We'll reply faster than you can say shukriya.</p><a class="tlink" href="/how">While you wait, see how Pippa works</a></div>`;
       } catch (err) {
         btn.disabled = false; btn.textContent = "Send request";
         note.className = "form-note err";

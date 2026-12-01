@@ -15,7 +15,7 @@ LOGO = """<svg class="logo-mark" viewBox="0 0 54 54" aria-hidden="true"><circle 
 
 PAGES = [  # slug, nav label, title (these appear in the nav, in this order)
     ("why", "Why now", "Why now"),
-    ("about", "About us", "About us"),
+    ("how", "How it works", "How it works"),
     ("team", "Team", "Meet the team"),
     ("contact", "Contact", "Contact"),
 ]
@@ -50,7 +50,7 @@ def footer():
   <div class="foot-inner">
     <a class="brand foot-brand" href="/">{LOGO}<span class="brand-name">Pippa</span></a>
     <p class="foot-tag">Find what you already have. Then find who to ask, and how.</p>
-    <nav class="foot-links" aria-label="Footer">{links}<a href="/constitution">Pippa's constitution</a><a href="/privacy">Privacy</a><a href="{APP}">Sign in</a></nav>
+    <nav class="foot-links" aria-label="Footer">{links}<a href="/privacy">Privacy</a><a href="{APP}">Sign in</a></nav>
     <p class="foot-copy">© 2026 Pippa. All rights reserved. Pippa uses AI; check results before you act on them.</p>
   </div>
 </footer>"""
@@ -265,7 +265,7 @@ WHY = f"""<section class="page-head wrap">
 </section>"""
 
 HOW = f"""<section class="page-head wrap">
-  <h1 class="split">About us</h1>
+  <h1 class="split">How it works</h1>
   <p class="page-lede" data-reveal>Pippa researches. Pippa advises. You decide.</p>
 </section>
 <section class="route">
@@ -491,11 +491,10 @@ CONSTITUTION_PAGE = const_page()
 BODIES = {
     "home": ("Pippa", HOME, "Pippa reads what you hold, and shows you what to ask for, and from whom."),
     "why": ("Why now", WHY, "Aid and philanthropic funding are falling, and most organisations still rely on them. Pippa helps every request work harder."),
-    "about": ("About us", HOW, "How Pippa works, where its information comes from, and what it will and will not do."),
+    "how": ("How it works", HOW, "Pippa researches. Pippa advises. You decide."),
     "team": ("Meet the team", TEAM, "Maahi Gupta and Andras Vamos-Goldman."),
     "contact": ("Contact", CONTACT, "Getting access, your documents, and working with us."),
     "access": ("Request access", ACCESS_PAGE, "Request access to the Pippa pilot."),
-    "constitution": ("Pippa's constitution", CONSTITUTION_PAGE, "How Pippa is built to behave, what it will and will not do, and why."),
     "privacy": ("Privacy", PRIVACY_PAGE, "How Pippa handles your information."),
 }
 
