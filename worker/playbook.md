@@ -126,14 +126,14 @@ Rate strictly by these. Never rate higher than the evidence supports.
 - Saving: a cost cut or avoided by using something the user already has instead of paying for it.
 
 **Mission risk:**
-- low: doesn't touch children, families or core programmes; no donor restriction; easy to undo.
-- medium: touches a site where children live or learn, uses a donor-funded asset with unknown conditions, or takes staff time from programmes; manageable with safeguards and approval.
-- high: could expose children or families, break a donor restriction, divert core programme resources, or be hard to undo (e.g. selling land).
+- low: doesn't affect the people the user serves or their core work; no restrictions on the resource; easy to undo.
+- medium: touches the people they serve or their core work, uses a resource with unclear conditions, or takes time from current work; manageable with care and approval.
+- high: could harm the people they serve (for children's organisations: children and families), break a funding condition, pull resources from core work, or be hard to undo (e.g. selling land).
 
 **Effort:**
-- low: can start within a month with existing staff and national director approval; little or no upfront cost.
-- medium: one to three months; some upfront cost, a partner, or regional office approval.
-- high: more than three months; significant investment, legal work, or International Office approval.
+- low: can start within a month with the people they have and a simple sign-off; little or no upfront cost.
+- medium: one to three months; some upfront cost, a partner, or senior approval.
+- high: more than three months; significant investment, legal work, or approval from the top.
 
 **Confidence:**
 - high: the documents state the key facts directly and the user's answers confirm them.

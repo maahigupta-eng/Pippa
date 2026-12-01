@@ -4,6 +4,8 @@ import { api } from "./api";
 import AutoText from "./AutoText";
 import { PERSONAS, SHORT_LABEL, optionsFor, persona } from "../shared/personas";
 import { getWho, setWho } from "./session";
+import QuestionFlow from "./QuestionFlow";
+import CaseSoFar from "./CaseSoFar";
 
 const EMPTY_PROFILE: CaseProfile = { office: "", programmes: "", served: "", scale: "" };
 const EMPTY_CHALLENGE: CaseChallenge = { problem: "", mission: "", stakeholders: "", value: "" };
@@ -52,7 +54,7 @@ function MultiChips({ label, id, options, value, onChange }: { label: string; id
   );
 }
 
-type FieldKey = "office" | "problem" | "mission" | "abstract";
+type FieldKey = "office" | "problem" | "mission" | "stakeholders" | "value" | "abstract";
 type FormField = { key: FieldKey; label: string; hint: string; rows: number };
 
 /** The short form, tailored to who is asking. Three or four fields, no more. */
@@ -80,20 +82,26 @@ function formFor(who: string): FormField[] {
     case "founder":
       return [
         { key: "office", label: "Your venture", hint: "Name, stage, where you work, and who you serve.", rows: 2 },
-        { key: "problem", label: "The challenge", hint: "What you're solving, for whom, and why now.", rows: 3 },
-        { key: "mission", label: "Your plan and the ask", hint: "What you'll do, what you already have, what the money pays for, and what a smaller or larger amount would let you do.", rows: 5 },
+        { key: "problem", label: "Problem statement", hint: "The problem you are solving, for whom, and why it matters now. One or two sentences.", rows: 3 },
+        { key: "mission", label: "Mission statement", hint: "What you will do about it, and what changes. Add what a smaller or larger amount would let you do.", rows: 4 },
+        { key: "stakeholders", label: "Stakeholder segment", hint: "Everyone affected, everyone who could help or pay, and anyone who might resist.", rows: 3 },
+        { key: "value", label: "Value proposition", hint: "What each stakeholder gains, and why your approach is the one that works.", rows: 3 },
       ];
     case "company":
       return [
         { key: "office", label: "Your company", hint: "Name, sector, where you work, and who you serve.", rows: 2 },
-        { key: "problem", label: "The challenge", hint: "What you're trying to solve, and for whom.", rows: 3 },
-        { key: "mission", label: "Your plan and the ask", hint: "What you'll do, what you already have, what the money pays for, and what a smaller or larger amount would let you do.", rows: 5 },
+        { key: "problem", label: "Problem statement", hint: "The problem you are solving, for whom, and why it matters now. One or two sentences.", rows: 3 },
+        { key: "mission", label: "Mission statement", hint: "What you will do about it, and what changes. Add what a smaller or larger amount would let you do.", rows: 4 },
+        { key: "stakeholders", label: "Stakeholder segment", hint: "Everyone affected, everyone who could help or pay, and anyone who might resist.", rows: 3 },
+        { key: "value", label: "Value proposition", hint: "What each stakeholder gains, and why your approach is the one that works.", rows: 3 },
       ];
     default:
       return [
         { key: "office", label: "Your organisation", hint: "Name, where you work, size, and what you do for whom.", rows: 2 },
-        { key: "problem", label: "The challenge", hint: "What you're trying to solve, and for whom.", rows: 3 },
-        { key: "mission", label: "Your plan and the ask", hint: "What you'll do, what you already have, what the money pays for, and what a smaller or larger amount would let you do.", rows: 5 },
+        { key: "problem", label: "Problem statement", hint: "The problem you are solving, for whom, and why it matters now. One or two sentences.", rows: 3 },
+        { key: "mission", label: "Mission statement", hint: "What you will do about it, and what changes. Add what a smaller or larger amount would let you do.", rows: 4 },
+        { key: "stakeholders", label: "Stakeholder segment", hint: "Everyone affected, everyone who could help or pay, and anyone who might resist.", rows: 3 },
+        { key: "value", label: "Value proposition", hint: "What each stakeholder gains, and why your approach is the one that works.", rows: 3 },
       ];
   }
 }
@@ -118,6 +126,25 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
   const [status, setStatus] = useState<string | null>(null);
   const who = persona(profile.who);
   const [pickWho, setPickWho] = useState(false);
+  const [flow, setFlow] = useState<{ phase: "reading" | "asking" | "done"; id: string; qs?: { id: string; question: string; why: string; example: string }[] } | null>(null);
+  async function addFollowups(ans: Record<string, string>) {
+    if (!flow?.qs) return;
+    const text = flow.qs
+      .filter((q) => (ans[q.id] || "").trim())
+      .map((q) => `${q.question} ${ans[q.id].trim()}`)
+      .join(" | ");
+    const nextProfile = { ...profile, followups: text || "(skipped)" };
+    setProfile(nextProfile);
+    try {
+      await api.saveCase({ id: flow.id, title, profile: nextProfile, challenge });
+      onSaved();
+    } catch {
+      /* keep going */
+    }
+    setFlow({ phase: "done", id: flow.id });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  const savedCase = cases.find((c) => c.id === current);
   useEffect(() => {
     if (current === "new" && cases.length && !title && !draft) setCurrent(cases[0].id);
   }, [cases]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -153,8 +180,17 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
       onSaved();
       setCurrent(id);
       setWho(profile.who || "organisation");
-      const nextStep = "Next: internal resources.";
-      setStatus(asNew ? `Saved as a new case. ${nextStep}` : `Saved. ${nextStep}`);
+      setStatus(asNew ? "Saved as a new case." : "Saved.");
+      // First time: Pippa reads the case and asks three questions to sharpen it.
+      if (!profile.followups) {
+        setFlow({ phase: "reading", id });
+        try {
+          const q = await api.caseQuestions(id);
+          setFlow(q.questions.length ? { phase: "asking", id, qs: q.questions } : { phase: "done", id });
+        } catch {
+          setFlow({ phase: "done", id });
+        }
+      } else setFlow({ phase: "done", id });
     } catch (e) {
       setStatus((e as Error).message);
     }
@@ -170,6 +206,25 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
 
   return (
     <section>
+      {flow?.phase === "reading" && (
+        <div className="modal-back" role="status">
+          <div className="modal reading">
+            <span className="spinner" aria-hidden="true" />
+            <p className="reading-t">Pippa is reading your case…</p>
+            <p className="muted small">Three quick questions are on their way.</p>
+          </div>
+        </div>
+      )}
+      {flow?.phase === "asking" && flow.qs && (
+        <QuestionFlow
+          title="Pippa is building your case"
+          intro="Three quick questions make your case sharper. Answer what you can."
+          questions={flow.qs}
+          finishLabel="Add to my case"
+          onClose={() => setFlow({ phase: "done", id: flow.id })}
+          onFinish={addFollowups}
+        />
+      )}
       <p className="eyebrow">Step 1 of 3</p>
       <h1>Building your case</h1>
       <p className="lead">
@@ -204,6 +259,20 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
         </p>
       ) : (
         cases.length > 0 && <p className="case-mode new">New case. Your other cases stay as they are.</p>
+      )}
+
+      {flow?.phase === "done" && savedCase && (
+        <div className="case-ready">
+          <CaseSoFar kase={savedCase} />
+          <div className="case-ready-next">
+            <p>
+              <b>Next, Internal resources.</b> Pippa looks at what you already hold, then asks three questions before it reads.
+            </p>
+            <a className="primary btn-link next-big" href="#/resources">
+              Next: Internal resources →
+            </a>
+          </div>
+        </div>
       )}
 
       <div className="case-form">
@@ -249,11 +318,11 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
             <input className="cf-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={who.examples} />
           </label>
           {formFor(who.key).map((f) => {
-            const inChallenge = f.key === "problem" || f.key === "mission";
-            const value = inChallenge ? challenge[f.key as "problem" | "mission"] : (profile[f.key as "office" | "abstract"] ?? "");
+            const inChallenge = f.key === "problem" || f.key === "mission" || f.key === "stakeholders" || f.key === "value";
+            const value = inChallenge ? challenge[f.key as "problem" | "mission" | "stakeholders" | "value"] : (profile[f.key as "office" | "abstract"] ?? "");
             return (
               <div className="field" key={f.key}>
-                <FieldLabel label={f.label} example={f.key === "abstract" ? who.samples.abstract : who.samples[f.key as "office" | "problem" | "mission"]} />
+                <FieldLabel label={f.label} example={f.key === "abstract" ? who.samples.abstract : who.samples[f.key as "office" | "problem" | "mission" | "stakeholders" | "value"]} />
                 <AutoText
                   minRows={f.rows}
                   value={value}

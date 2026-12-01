@@ -508,6 +508,20 @@ ${run.need}`;
     const system = `${playbook}\n\n---\n\n${RANGE_BRIEF}`;
     const ctx = await rangeContext(env, email, kase);
     try {
+      if ((body.phase as string) === "case") {
+        const o = await toolCall(
+          env,
+          `${playbook}\n\n---\n\nMODE: STRENGTHENING THE CASE\nThe user has just built their case (problem statement, mission statement, stakeholder segment, value proposition). Ask exactly 3 short, smart questions that would most sharpen it before they look at internal and external resources: a missing fact, a stakeholder who could pay or partner, a way the work could earn money. Plain words, under 25 words each.`,
+          `${caseLines(kase).join("\n")}\nAsk your 3 questions. Respond only by calling the tool.`,
+          RANGE_Q_TOOL,
+          2000,
+        );
+        const qs = (Array.isArray(o.questions) ? o.questions : []) as Record<string, unknown>[];
+        return json({
+          intro: String(o.intro || ""),
+          questions: qs.slice(0, 3).map((q, i) => ({ id: `c${i + 1}`, question: String(q.question || ""), why: String(q.why || ""), example: String(q.example || "") })).filter((q) => q.question),
+        });
+      }
       if (body.phase !== "plan") {
         const o = await toolCall(env, system, `${ctx}\nAsk 2 or 3 creative questions that will help Pippa find business opportunities in this case and set the range of the ask. Respond only by calling the tool.`, RANGE_Q_TOOL, 2500);
         const qs = (Array.isArray(o.questions) ? o.questions : []) as Record<string, unknown>[];

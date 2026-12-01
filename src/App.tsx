@@ -118,7 +118,6 @@ export default function App() {
   const flowStep =
     view.name === "classroom" ? 1 : view.name === "tool" && view.tool === "resources" ? 2 : view.name === "external" || (view.name === "tool" && view.tool === "funder") ? 3 : 0;
   const stepDone = [cases.length > 0, runs.some((r) => r.tool === "resources"), runs.some((r) => r.tool === "pursue" || r.tool === "funder")];
-  const needsStart = !activeWho && cases.length === 0;
   const more: [string, string, boolean][] = [
     ...(online ? ([["online", "Online", view.name === "online"]] as [string, string, boolean][]) : []),
     ["saved", "Saved", view.name === "saved" || view.name === "run"],
@@ -146,7 +145,6 @@ export default function App() {
             </a>
           ))}
         </nav>
-        <span className="who">{email}</span>
       </header>
 
       <main>
@@ -160,8 +158,8 @@ export default function App() {
         {view.name === "glossary" && <Glossary />}
         {view.name === "feedback" && <FeedbackPage />}
         {view.name === "feedbackAll" && <FeedbackAll />}
-        {(view.name === "start" || (view.name === "home" && needsStart)) && <Start />}
-        {view.name === "home" && !needsStart && <Home cases={cases} who={activeWho} />}
+        {view.name === "start" && <Start />}
+        {view.name === "home" && <Home cases={cases} who={activeWho} />}
         {flowStep > 0 && (
           <div className="flow">
             <Stepper current={flowStep} done={stepDone} who={activeWho} />
@@ -267,7 +265,7 @@ function Start() {
                   className="start-card"
                   onClick={() => {
                     setWho(k);
-                    go("");
+                    go("case");
                   }}
                 >
                   <b>{SHORT_LABEL[k]}</b>
@@ -327,57 +325,38 @@ function Home({ cases, who }: { cases: CaseRecord[]; who: string | null }) {
   const next = steps.find((st) => !st.done)?.n ?? steps.length;
 
   return (
-    <section className="landing">
-      <div className="landing-head">
-        <p className="eyebrow">
-          Using Pippa as {/^[aeiou]/i.test(SHORT_LABEL[key]) ? "an" : "a"} {SHORT_LABEL[key].toLowerCase()}. <a href="#/start">Change</a>
-        </p>
-        <h1>{HOME_HEAD[key]}</h1>
-        <p className="lead">Three steps, in the order of the course. Pippa reads what you give it and tells you plainly what's worth pursuing.</p>
-      </div>
-
-      <ol className="step-cards">
+    <section className="landing2">
+      <svg className="l2-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" strokeWidth="2.5" />
+        <path d="M32 10 L38 32 L32 54 L26 32 Z" fill="#2f5d50" />
+        <path d="M32 32 L38 32 L32 54 Z" fill="#f2d35b" />
+      </svg>
+      <h1 className="l2-name">Pippa</h1>
+      <p className="l2-line">An advisor for resource mobilisation.</p>
+      {caseDone ? (
+        <a className="l2-start" href={`#/${steps[next - 1].path}`}>
+          {steps.every((st) => st.done) ? "Open your case" : `Continue: ${steps[next - 1].title}`}
+        </a>
+      ) : (
+        <a className="l2-start" href={who ? "#/case" : "#/start"}>
+          Start
+        </a>
+      )}
+      <ol className="l2-steps" aria-label="Your steps">
         {steps.map((st) => (
-          <li key={st.n} className={`step-card ${st.n === next ? "is-next" : ""} ${st.done ? "is-done" : ""}`}>
+          <li key={st.n} className={st.done ? "l2-done" : st.n === next ? "l2-next" : ""}>
             <a href={`#/${st.path}`}>
-              <div className="step-card-top">
-                <span className="step-badge">{st.done ? "✓" : st.n}</span>
-                {st.n === next && <span className="next-tag">Next</span>}
-              </div>
-              <h2>{st.title}</h2>
-              <p>{st.blurb}</p>
-              <p className="step-status">{st.status}</p>
-              <span className="step-action">{st.action} →</span>
+              <span>{st.done ? "✓" : st.n}</span>
+              {st.title}
             </a>
           </li>
         ))}
       </ol>
-
-      {runs && runs.length > 0 && (
-        <div className="recent">
-          <div className="recent-head">
-            <h3>Recent analyses</h3>
-            <a href="#/saved">See all</a>
-          </div>
-          <ul>
-            {runs.slice(0, 4).map((r) => (
-              <li key={r.id}>
-                <a href={`#/run/${r.id}`}>
-                  <span className={`recent-dot ${r.tool}`} />
-                  <span className="recent-title">{r.title.replace(/^Resource Finder:/, "Internal Resource Finder:")}</span>
-                  <span className="muted small">{fmt(r.created_at)}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
+      {who && (
+        <p className="l2-who">
+          Using Pippa as {/^[aeiou]/i.test(SHORT_LABEL[key]) ? "an" : "a"} {SHORT_LABEL[key].toLowerCase()}. <a href="#/start">Change</a>
+        </p>
       )}
-
-      <ul className="promises">
-        <li>Works only from what you give it</li>
-        <li>Asks before it answers</li>
-        <li>Your material is never used to train AI</li>
-      </ul>
     </section>
   );
 }

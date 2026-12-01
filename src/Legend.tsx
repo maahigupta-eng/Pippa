@@ -3,14 +3,14 @@
 
 const LEVELS = {
   risk: {
-    low: "Doesn't touch children, families or core programmes. No donor restriction. Easy to undo.",
-    medium: "Touches a site where children live or learn, uses a donor-funded asset with unknown conditions, or takes staff time from programmes. Manageable with safeguards and approval.",
-    high: "Could expose children or families, break a donor restriction, divert core programme resources, or be hard to undo (for example, selling land).",
+    low: "Doesn't affect the people you serve or your core work. No restrictions on the resource. Easy to undo.",
+    medium: "Touches the people you serve or your core work, uses a resource with unclear conditions, or takes time from current work. Manageable with care and approval.",
+    high: "Could harm the people you serve, break a funding condition, pull resources from your core work, or be hard to undo (for example, selling land).",
   },
   effort: {
-    low: "Can start within a month with existing staff and national director approval. Little or no upfront cost.",
-    medium: "One to three months. Some upfront cost, a partner, or regional office approval.",
-    high: "More than three months. Significant investment, legal work, or International Office approval.",
+    low: "Can start within a month with the people you have and a simple sign-off. Little or no upfront cost.",
+    medium: "One to three months. Some upfront cost, a partner, or senior approval.",
+    high: "More than three months. Significant investment, legal work, or approval from the top.",
   },
   confidence: {
     high: "Your documents state the key facts directly, and your answers confirm them.",
@@ -28,7 +28,7 @@ const TYPES: [string, string][] = [
 
 function LevelTable() {
   const rows: [string, keyof typeof LEVELS][] = [
-    ["Mission risk", "risk"],
+    ["Risk", "risk"],
     ["Effort", "effort"],
     ["Confidence", "confidence"],
   ];

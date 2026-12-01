@@ -4,6 +4,8 @@ import { getWho } from "./session";
 import type { AnalyzeRequest, Answer, CaseRecord, ClarifyResult, FileRole, FunderResult, Need, ResourcesResult, Tool, UploadedFile } from "../shared/types";
 import { api } from "./api";
 import AutoText from "./AutoText";
+import QuestionFlow from "./QuestionFlow";
+import CaseSoFar from "./CaseSoFar";
 import { normalizeClarify } from "../shared/normalize";
 import Thinking from "./Thinking";
 import { ACCEPT, MAX_TOTAL_MB, readFile, totalSizeMB } from "./files";
@@ -151,11 +153,6 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
             Run another
           </button>
           <a href="#/saved">Saved analyses</a>
-          {tool === "resources" && (
-            <a className="primary btn-link next-big" href="#/external">
-              Next: External resources →
-            </a>
-          )}
         </div>
         <ResultView tool={tool} output={result.output} runId={result.id} />
       </section>
@@ -167,6 +164,7 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
       <p className="eyebrow">{tool === "resources" ? "Step 2 of 3" : "Step 3 of 3"}</p>
       <h1>{copy.title}</h1>
       <p className="lead">{copy.lead}</p>
+      {step === "input" && tool === "resources" && cases.find((c) => c.id === effectiveCase) && <CaseSoFar kase={cases.find((c) => c.id === effectiveCase)!} compact />}
       {error && <div className="notice error">{error}</div>}
 
       {step === "input" || step === "asking" ? (
@@ -264,44 +262,16 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
       ) : null}
 
       {step === "questions" && clarify && (
-        <div className="modal-back" role="dialog" aria-modal="true" aria-labelledby="qs-title">
-          <div className="modal">
-            <p className="eyebrow">Before Pippa reads</p>
-            <h2 id="qs-title">A few questions</h2>
-            <p className="muted small">
-              Pippa has read {clarify.doc_check.length} {clarify.doc_check.length === 1 ? "document" : "documents"}. Short answers are fine. Skip any you can't answer.
-            </p>
-            {clarify.safeguarding_flag && <div className="notice error">{clarify.safeguarding_flag}</div>}
-            {clarify.questions.map((q) => (
-              <label className="field mq" key={q.id}>
-                <span>{q.question}</span>
-                <AutoText minRows={1} value={answers[q.id] ?? ""} onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
-              </label>
-            ))}
-            {extra.length > 0 && (
-              <div className="mq-bigger">
-                <p className="mq-k">Thinking bigger</p>
-                {extra.map((q) => (
-                  <label className="field mq" key={q.id}>
-                    <span>{q.question}</span>
-                    <AutoText minRows={1} value={answers[q.id] ?? ""} onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
-                  </label>
-                ))}
-              </div>
-            )}
-            <div className="cta-row">
-              <button className="primary" onClick={() => run([...clarify.questions, ...extra].map((q) => ({ id: q.id, question: q.question, answer: answers[q.id] ?? "" })))}>
-                Run the analysis
-              </button>
-              <button className="link" onClick={() => run([])}>
-                Skip
-              </button>
-              <button className="link" onClick={() => setStep("input")}>
-                Back to the form
-              </button>
-            </div>
-          </div>
-        </div>
+        <QuestionFlow
+          title="Pippa has a few questions"
+          intro={clarify.safeguarding_flag || `Pippa has read ${clarify.doc_check.length} ${clarify.doc_check.length === 1 ? "document" : "documents"}. Answer what you can; skip the rest.`}
+          questions={[...clarify.questions.slice(0, extra.length ? 2 : 3), ...extra].slice(0, 3)}
+          finishLabel="Run the analysis"
+          onClose={() => setStep("input")}
+          onFinish={(ans) =>
+            run([...clarify.questions, ...extra].filter((q) => ans[q.id] !== undefined).map((q) => ({ id: q.id, question: q.question, answer: ans[q.id] ?? "" })))
+          }
+        />
       )}
 
       {step === "running" && <Thinking kind={tool} />}

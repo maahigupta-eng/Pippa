@@ -149,6 +149,10 @@ export function normalizeResources(raw: unknown): ResourcesResult {
     cautions: list(r.cautions),
     unverified: list(r.unverified),
     next_step: step(r),
+    look_elsewhere: (Array.isArray(r.look_elsewhere) ? r.look_elsewhere : []).filter(isObj).map((x) => {
+      const t = str(x.type).toLowerCase();
+      return { type: (TYPES.includes(t) ? t : "human") as Opportunity["type"], where: str(x.where) };
+    }).filter((x) => x.where),
     propositions: (Array.isArray(r.propositions) ? r.propositions : []).filter(isObj).map((x) => {
       const t = str(x.type).toLowerCase();
       return { title: str(x.title), pitch: str(x.pitch), uses: str(x.uses), earns: str(x.earns), type: (TYPES.includes(t) ? t : "project") as Opportunity["type"] };

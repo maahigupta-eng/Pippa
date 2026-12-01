@@ -21,6 +21,7 @@ export function caseLines(kase: CaseRecord | null): string[] {
     ...line("Plan, and what the money is for", kase.challenge.mission),
     ...line(p.challenge.stakeholders[0], kase.challenge.stakeholders),
     ...line(p.challenge.value[0], kase.challenge.value),
+    ...line("Answers to Pippa's questions about the case", pr.followups),
     "UP FRONT (the user's terms; any not listed were not given)",
     ...line("Range needed, and what they'd accept", pr.range),
     ...line("Raised so far", pr.raised),
@@ -240,6 +241,18 @@ export const RESOURCES_TOOL = {
           },
           required: ["title", "source", "type", "how", "mission_risk", "effort", "confidence", "approval"],
         },
+      },
+      ideas: {
+        type: "array",
+        maxItems: 8,
+        description: "One or two short ideas per type, built from what was found in that type",
+        items: { type: "object", properties: { type: { type: "string", enum: ["human", "material", "project", "saving"] }, idea: str("A suggestion or question, under 18 words") }, required: ["type", "idea"] },
+      },
+      look_elsewhere: {
+        type: "array",
+        maxItems: 4,
+        description: "For each type where you found nothing, where the user could find that kind of resource instead (other offices or branches, partners, volunteers, pro bono, the wider network)",
+        items: { type: "object", properties: { type: { type: "string", enum: ["human", "material", "project", "saving"] }, where: str("Where to look, under 18 words") }, required: ["type", "where"] },
       },
       propositions: {
         type: "array",

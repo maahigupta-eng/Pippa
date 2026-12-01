@@ -17,7 +17,7 @@ export default function About() {
     <article className="about">
       <header className="about-hero">
         <p className="eyebrow">About Pippa</p>
-        <h1>An advisor for resource mobilisation that reads before it speaks.</h1>
+        <h1>An advisor for resource mobilisation.</h1>
         <p className="lead">
           Outside money is harder to win and comes with more conditions. The strongest asks now start from what you already hold. Pippa does
           the reading that takes most people weeks, and hands the judgement back to you.

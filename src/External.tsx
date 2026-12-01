@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import type { CaseRecord, PursueResult } from "../shared/types";
 import { lookInward } from "../shared/personas";
 import { api } from "./api";
-import { PursueCard } from "./Pursue";
-import Thinking from "./Thinking";
+import { FitChart, PursueCard } from "./Pursue";
+import CaseSoFar from "./CaseSoFar";
 
 export default function External({ cases }: { cases: CaseRecord[] }) {
   const [current, setCurrent] = useState<string>(cases[0]?.id ?? "");
@@ -54,11 +54,7 @@ export default function External({ cases }: { cases: CaseRecord[] }) {
     <section>
       <p className="eyebrow">Step 3 of 3</p>
       <h1>External resources</h1>
-      <p className="lead">
-        {inward
-          ? "Which funders and investors fit your case and your terms, and how to approach them."
-          : "Academic and individual work often comes with no funding attached. Pippa suggests named grants, fellowships and awards that fit your work, and checks any one in depth."}
-      </p>
+      <p className="lead">{inward ? "Who is most likely to fund you, and how to approach them." : "The grants, fellowships and awards most likely to fund your work."}</p>
 
       {cases.length > 1 && (
         <div className="case-picker">
@@ -75,19 +71,30 @@ export default function External({ cases }: { cases: CaseRecord[] }) {
         </div>
       )}
 
+      {kase && !pursued && !pursuing && <CaseSoFar kase={kase} withInternal />}
+
       <section className="pursue-panel ext-panel">
         <div className="pursue-head">
           <div>
-            <h2>{inward ? "Where to pursue" : "Grants and fellowships to pursue"}</h2>
+            <h2>{pursued ? "Your funders and investors" : "Find who to ask"}</h2>
             <p className="muted">
-              Pippa reads <b>{kase?.title}</b> and your terms, then suggests the routes that fit. Open any route for a full analysis.
+              {pursued
+                ? "Ranked along a fit line. Click one to open it."
+                : "Pippa reads your case and your internal resources, then ranks the funders and investors most likely to back you."}
             </p>
           </div>
-          <button className="primary" onClick={run} disabled={pursuing}>
-            {pursuing ? "Thinking…" : pursued ? "Suggest again" : inward ? "Suggest where to pursue" : "Suggest grants"}
-          </button>
+          {!pursuing && (
+            <button className="primary" onClick={run}>
+              {pursued ? "Ask again" : "Find funders and investors"}
+            </button>
+          )}
         </div>
-        {pursuing && <Thinking kind="pursue" />}
+        {pursuing && (
+          <div className="pv-thinking">
+            <FitChart options={[]} thinking />
+            <p className="pv-think-t">Pippa is comparing funders and investors against your case…</p>
+          </div>
+        )}
         {error && <div className="notice error">{error}</div>}
         {pursued && <PursueCard r={pursued.output} caseId={current} />}
         {pursued && (

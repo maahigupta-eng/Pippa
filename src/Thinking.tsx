@@ -10,30 +10,8 @@ const STEPS: Record<string, string[]> = {
   funder: ["Reading the funder's or investor's materials", "Checking eligibility", "Scoring material and symbolic fit", "Working out what you can offer them", "Writing it up"],
 };
 
-// A small, gentle pause for the person watching the box.
-const CALM = [
-  "While you wait…",
-  "Breathe in slowly…",
-  "…and let it out.",
-  "Unclench your jaw.",
-  "Drop your shoulders.",
-  "Look at something far away for a moment.",
-  "Blink. Slowly.",
-  "Sit back. Pippa's got this.",
-  "You just did all of that, didn't you.",
-];
-
 function Calm() {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setI((n) => (n + 1 >= CALM.length ? 1 : n + 1)), 4500);
-    return () => clearInterval(t);
-  }, []);
-  return (
-    <p className="calm" aria-hidden="true" key={i}>
-      {CALM[i]}
-    </p>
-  );
+  return <p className="calm">Pippa is thinking. Thank you for waiting.</p>;
 }
 
 /** Shown while Pippa is working: a spinner, the current stage, and elapsed time. */

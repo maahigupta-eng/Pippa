@@ -30,6 +30,8 @@ export interface CaseProfile {
   programmes: string;
   served: string;
   scale: string;
+  /** Answers to Pippa's three questions after Building your case. */
+  followups?: string;
   /** Researchers, students, individuals: an abstract or project summary. */
   abstract?: string;
   /** Up front: settled before any ask. All optional. */
@@ -115,6 +117,7 @@ export interface Opportunity {
 
 export interface ResourcesResult {
   ideas?: { type: "human" | "material" | "project" | "saving"; idea: string }[];
+  look_elsewhere?: { type: "human" | "material" | "project" | "saving"; where: string }[];
   propositions?: { title: string; pitch: string; uses: string; earns: string; type: "human" | "material" | "project" | "saving" }[];
   range?: { minimum?: string; target?: string; stretch?: string };
   document_type: string;

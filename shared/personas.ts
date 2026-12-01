@@ -37,10 +37,10 @@ export const PERSONAS: Persona[] = [
       programmes: "Four primary and junior high schools (2,400 pupils), a family support programme for 600 households, and a youth employability course.",
       served: "Children aged 4 to 15 from low-income families, about 1,200 at the Kumasi school, plus 300 caregivers in the family programme.",
       scale: "Annual budget USD 2.1m, 140 staff, four sites. About 70% of income comes from three institutional donors.",
-      problem: "Demand for our after-school programme has doubled in two years, and we now turn away about 200 children a year.",
+      problem: "Young people leaving our care, and many in the surrounding community, struggle to find work. Our vocational workshop has sat mostly idle since the donor project that equipped it ended in 2019.",
       mission: "Reopen our workshop as a youth skills hub teaching carpentry, tailoring and digital skills, which local employers have told us they need, to 120 young people a year, with three employers taking graduates as apprentices. We already own the workshop, the tools, 15 sewing machines and a 25-seat computer lab, so at this site the money goes into trainers, materials and job placements: 10 trainers at about USD 20,000 a year in salaries. With USD 500,000 we can teach 120 young people from our own community. With USD 1 million we can open it to the surrounding villages, which means renting or buying a second space and adding tools, machines and computers.",
-      stakeholders: "Parents and pupils; the district education office, which wants more places; two local builders; current donors, who only fund running costs; a nearby private school that may see us as competition.",
-      value: "We own the land and already run a proven school, so every dollar goes into classrooms instead of set-up. The district has said it will post teachers if we build.",
+      stakeholders: "Young people leaving care and from the surrounding community; local employers and the chamber of commerce; vocational training centres; the labour ministry and local government; caregivers; our current donors.",
+      value: "Young people gain skills employers need. Employers get job-ready recruits. The community gets jobs and income. We already own the workshop and tools, so the money goes into training, not set-up.",
     },
     challengeTitle: "The challenge",
     challenge: {
@@ -49,7 +49,7 @@ export const PERSONAS: Persona[] = [
       stakeholders: ["Stakeholders", "Everyone affected, everyone you could turn to for resources or partnership, and anyone who might resist."],
       value: ["Value proposition", "Why your approach is the one that will convince them."],
     },
-    examples: "e.g. Expanding our after-school programme",
+    examples: "e.g. Youth skills hub",
   },
   {
     key: "company",

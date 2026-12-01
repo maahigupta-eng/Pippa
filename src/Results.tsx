@@ -137,7 +137,7 @@ function JumpBar() {
 export function ResultView({ tool, output, runId, caseId }: { tool: Tool | "search" | "pursue" | "range"; output: unknown; runId?: string; caseId?: string }) {
   return (
     <>
-      <JumpBar key={runId || tool} />
+      {tool !== "resources" && tool !== "pursue" && <JumpBar key={runId || tool} />}
       {tool === "range" ? (
         <RangeCard r={output as RangeResult} />
       ) : tool === "pursue" ? (
@@ -391,7 +391,25 @@ function Quadrants({ r }: { r: ResourcesResult }) {
                   ))}
                 </ul>
               ) : (
-                <p className="quad-none">Nothing found yet</p>
+                <div className="quad-else">
+                  <p className="quad-k">Not in your documents. Where to look</p>
+                  <ul>
+                    {(r.look_elsewhere || []).filter((x) => x.type === t).map((x, i) => (
+                      <li key={i}>{x.where}</li>
+                    ))}
+                    {!(r.look_elsewhere || []).some((x) => x.type === t) && <li>Other offices, partners and volunteers in your network</li>}
+                  </ul>
+                </div>
+              )}
+              {(r.ideas || []).filter((x) => x.type === t).length > 0 && (
+                <ul className="quad-ideas">
+                  {(r.ideas || [])
+                    .filter((x) => x.type === t)
+                    .slice(0, 2)
+                    .map((x, i) => (
+                      <li key={i}>{x.idea}</li>
+                    ))}
+                </ul>
               )}
             </div>
           );
@@ -409,25 +427,29 @@ export function ResourcesCard({ r: raw }: { r: ResourcesResult }) {
   const r = normalizeResources(raw);
   const props = r.propositions || [];
   const range = r.range && (r.range.minimum || r.range.target || r.range.stretch) ? r.range : null;
-
-  return (
-    <article className="result res-v2">
-      <header className="res-head" data-jump="Summary">
-        <p className="eyebrow">Internal resources</p>
-        {r.headline && <h2 className="res-headline">{r.headline}</h2>}
-      </header>
-
-      {r.opportunities.length > 0 ? (
-        <Quadrants r={r} />
-      ) : (
-        <Box tone="grey" icon="i" title="Nothing strong found yet">
-          <p>Try another document, such as a budget or programme report.</p>
-        </Box>
-      )}
-
-      {props.length > 0 && (
-        <section data-jump="Top ideas">
-          <h3 className="res-h">Pippa's top {props.length === 1 ? "idea" : `${props.length} ideas`}</h3>
+  const pages: { key: string; label: string; body: ReactNode }[] = [
+    {
+      key: "hold",
+      label: "What you hold",
+      body: (
+        <>
+          {r.headline && <h2 className="res-headline">{r.headline}</h2>}
+          {r.opportunities.length > 0 || (r.look_elsewhere || []).length > 0 ? (
+            <Quadrants r={r} />
+          ) : (
+            <p className="muted">Pippa didn't find much in this document. Try a budget or programme report.</p>
+          )}
+        </>
+      ),
+    },
+  ];
+  if (props.length)
+    pages.push({
+      key: "ideas",
+      label: "Top ideas",
+      body: (
+        <>
+          <h2 className="res-headline">Pippa's top {props.length === 1 ? "idea" : `${props.length} ideas`}</h2>
           <ol className="props">
             {props.map((p, i) => (
               <li key={i} className={`prop prop-${p.type}`}>
@@ -436,22 +458,34 @@ export function ResourcesCard({ r: raw }: { r: ResourcesResult }) {
                   <p className="prop-title">{p.title}</p>
                   <p className="prop-pitch">{p.pitch}</p>
                   <p className="prop-meta">
-                    <span><b>Uses</b> {p.uses}</span>
-                    <span><b>Earns</b> {p.earns}</span>
+                    <span>
+                      <b>Uses</b> {p.uses}
+                    </span>
+                    <span>
+                      <b>Earns</b> {p.earns}
+                    </span>
                   </p>
-                  <button type="button" className="linklike small" onClick={() => askPippa(`Help me think through this idea: "${p.title}". ${p.pitch} What would it take to make it work, who would pay, and what could go wrong?`)}>
+                  <button
+                    type="button"
+                    className="linklike small"
+                    onClick={() => askPippa(`Help me think through this idea: "${p.title}". ${p.pitch} What would it take to make it work, who would pay, and what could go wrong?`)}
+                  >
                     Ask Pippa about this idea
                   </button>
                 </div>
               </li>
             ))}
           </ol>
-        </section>
-      )}
-
-      {range && (
-        <section data-jump="Your range">
-          <h3 className="res-h">The range of your ask</h3>
+        </>
+      ),
+    });
+  if (range)
+    pages.push({
+      key: "range",
+      label: "Your range",
+      body: (
+        <>
+          <h2 className="res-headline">The range of your ask</h2>
           <div className="range-strip">
             {(
               [
@@ -468,13 +502,18 @@ export function ResourcesCard({ r: raw }: { r: ResourcesResult }) {
                 </div>
               ))}
           </div>
-        </section>
-      )}
-
-      {r.unverified.length > 0 && (
-        <section className="needs" data-jump="Still needs">
-          <h3 className="res-h">Pippa still needs</h3>
-          <ol>
+        </>
+      ),
+    });
+  if (r.unverified.length)
+    pages.push({
+      key: "needs",
+      label: "Still needs",
+      body: (
+        <>
+          <h2 className="res-headline">What Pippa still needs</h2>
+          <p className="muted">The answers that would change these results most. Most important first.</p>
+          <ol className="needs-list">
             {r.unverified.slice(0, 3).map((u, i) => (
               <li key={i}>{u}</li>
             ))}
@@ -482,9 +521,58 @@ export function ResourcesCard({ r: raw }: { r: ResourcesResult }) {
           <a className="needs-link" href="#/case">
             Go back to Building your case to add this →
           </a>
-        </section>
-      )}
+        </>
+      ),
+    });
+  return (
+    <article className="result res-v2">
+      <Pager pages={pages} finish={{ href: "#/external", label: "Next: External resources →" }} />
       <AiNote />
     </article>
+  );
+}
+
+/** Short pages, one at a time, like the website: tabs on top, Back and Next at the bottom. */
+export function Pager({ pages, finish }: { pages: { key: string; label: string; body: ReactNode }[]; finish?: { href: string; label: string } }) {
+  const [i, setI] = useState(0);
+  const go = (n: number) => {
+    setI(n);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const last = i === pages.length - 1;
+  return (
+    <div className="pager">
+      <nav className="pager-tabs" aria-label="Result pages">
+        {pages.map((p, k) => (
+          <button key={p.key} type="button" className={k === i ? "on" : k < i ? "seen" : ""} aria-current={k === i ? "page" : undefined} onClick={() => go(k)}>
+            <span>{k + 1}</span>
+            {p.label}
+          </button>
+        ))}
+      </nav>
+      <div className="pager-page" key={pages[i].key}>
+        {pages[i].body}
+      </div>
+      <div className="pager-nav">
+        {i > 0 ? (
+          <button type="button" className="secondary" onClick={() => go(i - 1)}>
+            ← {pages[i - 1].label}
+          </button>
+        ) : (
+          <span />
+        )}
+        {!last ? (
+          <button type="button" className="primary" onClick={() => go(i + 1)}>
+            {pages[i + 1].label} →
+          </button>
+        ) : (
+          finish && (
+            <a className="primary btn-link" href={finish.href}>
+              {finish.label}
+            </a>
+          )
+        )}
+      </div>
+    </div>
   );
 }
