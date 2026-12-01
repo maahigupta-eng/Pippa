@@ -226,6 +226,22 @@ HOME = f"""<section class="hero wrap">
     </ol>
   </div>
 </section>
+<section class="story">
+  <div class="wrap story-grid">
+    <div class="story-panel" data-reveal><img src="/img/quo-vadis.png" alt="Quo Vadis: where do we go from here?" width="1200" height="220" /></div>
+    <div class="story-copy" data-reveal>
+      <h2>Our story</h2>
+      <p class="story-lede">Pippa began in a classroom.</p>
+      <p>It grew out of Quo Vadis, the social business training course we teach together. The pilot ran over four weeks with more than 30 participants from an international NGO with global reach.</p>
+      <p>Working in groups, participants took an actual challenge from their own work through the course, from reading today's funding environment to internal and external resources and systems change. At the end, each of them was granted access to Pippa, which is trained on the same principles. Pippa is now open to organisations and individuals alike.</p>
+      <dl class="story-facts">
+        <div><dt>Four modules</dt><dd>Live sessions over four weeks.</dd></div>
+        <div><dt>Their own cases</dt><dd>Each group built a case study from an actual challenge.</dd></div>
+        <div><dt>Then Pippa</dt><dd>Limited-time access for every participant.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
 """
 
 WHY = f"""<section class="page-head wrap">
@@ -325,22 +341,6 @@ TEAM = f"""<section class="page-head wrap">
       <p>Conceived Pippa and the thinking behind it. Canadian diplomat, international lawyer and social entrepreneur.</p>
       <p class="links"><a href="mailto:andrasvg@gmail.com">andrasvg@gmail.com</a><a href="https://www.linkedin.com/in/andras-vamos-goldman-72563a31/" target="_blank" rel="noreferrer">LinkedIn</a></p>
     </article>
-  </div>
-</section>
-<section class="story">
-  <div class="wrap story-grid">
-    <div class="story-panel" data-reveal><img src="/img/quo-vadis.png" alt="Quo Vadis: where do we go from here?" width="1200" height="220" /></div>
-    <div class="story-copy" data-reveal>
-      <h2>Our story</h2>
-      <p class="story-lede">Pippa began in a classroom.</p>
-      <p>It grew out of Quo Vadis, the social business training course we teach together. The pilot ran over four weeks with more than 30 participants from an international NGO with global reach.</p>
-      <p>Working in groups, participants took a real challenge from their own work through the course, from reading today's funding environment to internal and external resources and systems change. At the end, each of them gained access to Pippa, which runs on the same steps. Pippa is now open to organisations and individuals alike.</p>
-      <dl class="story-facts">
-        <div><dt>Four modules</dt><dd>Live sessions over four weeks.</dd></div>
-        <div><dt>Their own cases</dt><dd>Each group built a case study from a real challenge.</dd></div>
-        <div><dt>Then Pippa</dt><dd>Limited-time access for every participant.</dd></div>
-      </dl>
-    </div>
   </div>
 </section>"""
 
