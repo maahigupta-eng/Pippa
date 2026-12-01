@@ -1026,3 +1026,13 @@ details.seen ul { margin: 10px 0 0; }
 .fit-svg .fit-rank { font-size: 15px; font-weight: 700; fill: var(--ink); }
 .fit-svg .fit-name { font-size: 13px; fill: var(--ink); opacity: 0; transition: opacity .2s; paint-order: stroke; stroke: #fff; stroke-width: 4px; pointer-events: none; }
 .fit-svg .fit-pt:hover .fit-name, .fit-svg .fit-pt:focus .fit-name, .fit-svg .fit-pt.active .fit-name { opacity: 1; }
+.sofar-chips-t { font-size: .8rem; font-weight: 600; color: var(--accent); margin: 14px 0 6px; }
+
+.demo-facts { margin-top: 40px; border: 1px solid var(--line); border-left: 3px solid #d9a521; background: #fff; padding: 22px 24px; border-radius: 4px; }
+.demo-facts h2 { font-size: 1.2rem; margin: 0 0 4px; }
+.demo-facts dl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 28px; margin: 16px 0; }
+.demo-facts dt { font-size: .8rem; font-weight: 600; color: var(--accent); }
+.demo-facts dd { margin: 2px 0 0; font-size: .95rem; }
+@media (max-width: 640px) { .demo-facts dl { grid-template-columns: 1fr; } }
+.demo-load { margin-top: 36px; color: var(--muted); }
+.linkish { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; font: inherit; cursor: pointer; }

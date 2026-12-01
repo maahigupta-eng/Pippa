@@ -1,3 +1,4 @@
+import { DEMO_CHALLENGE, DEMO_FACTS, DEMO_PROFILE, DEMO_TITLE } from "../shared/demo";
 import { useEffect, useState } from "react";
 import type { CaseChallenge, CaseProfile, CaseRecord } from "../shared/types";
 import { api } from "./api";
@@ -84,24 +85,18 @@ function formFor(who: string): FormField[] {
         { key: "office", label: "Your venture", hint: "Name, stage, where you work, and who you serve.", rows: 2 },
         { key: "problem", label: "Problem statement", hint: "The problem you are solving, for whom, and why it matters now. One or two sentences.", rows: 3 },
         { key: "mission", label: "Mission statement", hint: "What you will do about it, and what changes. Add what a smaller or larger amount would let you do.", rows: 4 },
-        { key: "stakeholders", label: "Stakeholder segment", hint: "Everyone affected, everyone who could help or pay, and anyone who might resist.", rows: 3 },
-        { key: "value", label: "Value proposition", hint: "What each stakeholder gains, and why your approach is the one that works.", rows: 3 },
       ];
     case "company":
       return [
         { key: "office", label: "Your company", hint: "Name, sector, where you work, and who you serve.", rows: 2 },
         { key: "problem", label: "Problem statement", hint: "The problem you are solving, for whom, and why it matters now. One or two sentences.", rows: 3 },
         { key: "mission", label: "Mission statement", hint: "What you will do about it, and what changes. Add what a smaller or larger amount would let you do.", rows: 4 },
-        { key: "stakeholders", label: "Stakeholder segment", hint: "Everyone affected, everyone who could help or pay, and anyone who might resist.", rows: 3 },
-        { key: "value", label: "Value proposition", hint: "What each stakeholder gains, and why your approach is the one that works.", rows: 3 },
       ];
     default:
       return [
         { key: "office", label: "Your organisation", hint: "Name, where you work, size, and what you do for whom.", rows: 2 },
         { key: "problem", label: "Problem statement", hint: "The problem you are solving, for whom, and why it matters now. One or two sentences.", rows: 3 },
         { key: "mission", label: "Mission statement", hint: "What you will do about it, and what changes. Add what a smaller or larger amount would let you do.", rows: 4 },
-        { key: "stakeholders", label: "Stakeholder segment", hint: "Everyone affected, everyone who could help or pay, and anyone who might resist.", rows: 3 },
-        { key: "value", label: "Value proposition", hint: "What each stakeholder gains, and why your approach is the one that works.", rows: 3 },
       ];
   }
 }
@@ -186,6 +181,8 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
         setFlow({ phase: "reading", id });
         try {
           const q = await api.caseQuestions(id);
+          if (q.stakeholders || q.value)
+            setChallenge((c) => ({ ...c, stakeholders: c.stakeholders || q.stakeholders || "", value: c.value || q.value || "" }));
           setFlow(q.questions.length ? { phase: "asking", id, qs: q.questions } : { phase: "done", id });
         } catch {
           setFlow({ phase: "done", id });
@@ -196,7 +193,18 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
     }
   }
 
-  function startNew() {
+  function loadDemo() {
+    const existing = cases.find((c) => c.title === DEMO_TITLE);
+    if (existing) return setCurrent(existing.id);
+    setWho("organisation");
+    setCurrent("new");
+    setTitle(DEMO_TITLE);
+    setProfile({ ...DEMO_PROFILE });
+    setChallenge({ ...DEMO_CHALLENGE });
+    setStatus(null);
+  }
+
+    function startNew() {
     setCurrent("new");
     setTitle("");
     setProfile({ ...EMPTY_PROFILE, who: getWho() || EMPTY_PROFILE.who });
@@ -380,6 +388,35 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
             Delete case
           </button>
         </div>
+      )}
+
+      {title === DEMO_TITLE && (
+        <aside className="demo-facts" aria-label="Demo case notes">
+          <h2>Demo case</h2>
+          <p className="muted small">
+            Group 2's case from the Quo Vadis worksheets, with illustrative figures. Use these facts when Pippa asks its questions.
+          </p>
+          <dl>
+            {DEMO_FACTS.map((f) => (
+              <div key={f.q}>
+                <dt>{f.q}</dt>
+                <dd>{f.a}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="small">
+            Files for the demo: <a href="/demo/fixed-asset-register-2025.xlsx" download>Fixed asset register</a> (for Internal resources) and{" "}
+            <a href="/demo/harbourline-call-2027.pdf" download>Harbourline Foundation call</a> (for checking a funder). Both are invented.
+          </p>
+        </aside>
+      )}
+      {title !== DEMO_TITLE && (
+        <p className="demo-load small">
+          Want to see how it works first?{" "}
+          <button type="button" className="linkish" onClick={loadDemo}>
+            Load the demo case
+          </button>
+        </p>
       )}
     </section>
   );

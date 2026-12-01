@@ -25,7 +25,7 @@ export const api = {
   pursue: (caseId: string) => call<{ id: string; title: string; output: PursueResult }>("/api/pursue", { method: "POST", body: JSON.stringify({ caseId }) }),
   grantCheck: (caseId: string, option: PursueOption) =>
     call<{ id: string; title: string; output: FunderResult }>("/api/grant-check", { method: "POST", body: JSON.stringify({ caseId, option }) }),
-  caseQuestions: (caseId: string) => call<RangeQuestions>("/api/range", { method: "POST", body: JSON.stringify({ caseId, phase: "case" }) }),
+  caseQuestions: (caseId: string) => call<RangeQuestions & { stakeholders?: string; value?: string }>("/api/range", { method: "POST", body: JSON.stringify({ caseId, phase: "case" }) }),
   rangeQuestions: (caseId: string) => call<RangeQuestions>("/api/range", { method: "POST", body: JSON.stringify({ caseId, phase: "questions" }) }),
   rangePlan: (caseId: string, answers: { question: string; answer: string }[]) =>
     call<{ id: string; title: string; output: RangeResult }>("/api/range", { method: "POST", body: JSON.stringify({ caseId, phase: "plan", answers }) }),

@@ -1,7 +1,7 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import type { AnalyzeRequest, CaseRecord, PursueOption, PursueResult, SearchRequest, Tool } from "../shared/types";
 import { normalizeClarify, normalizeFunder, normalizePursue, normalizeResources, normalizeSearch, redactPursue } from "../shared/normalize";
-import { CLARIFY_TOOL, FUNDER_TOOL, PURSUE_BRIEF, PURSUE_TOOL, RANGE_BRIEF, RANGE_Q_TOOL, RANGE_TOOL, RESOURCES_TOOL, caseLines, grantBrief, SEARCH_BRIEF, pursueContent, searchContent, systemPrompt, userContent } from "./prompts";
+import { CASE_Q_TOOL, CLARIFY_TOOL, FUNDER_TOOL, PURSUE_BRIEF, PURSUE_TOOL, RANGE_BRIEF, RANGE_Q_TOOL, RANGE_TOOL, RESOURCES_TOOL, caseLines, grantBrief, SEARCH_BRIEF, pursueContent, searchContent, systemPrompt, userContent } from "./prompts";
 import playbook from "./playbook.md";
 
 export interface Env {
@@ -509,16 +509,26 @@ ${run.need}`;
     const ctx = await rangeContext(env, email, kase);
     try {
       if ((body.phase as string) === "case") {
+        const needStake = !kase.challenge.stakeholders?.trim();
+        const needValue = !kase.challenge.value?.trim();
         const o = await toolCall(
           env,
-          `${playbook}\n\n---\n\nMODE: STRENGTHENING THE CASE\nThe user has just built their case (problem statement, mission statement, stakeholder segment, value proposition). Ask exactly 3 short, smart questions that would most sharpen it before they look at internal and external resources: a missing fact, a stakeholder who could pay or partner, a way the work could earn money. Plain words, under 25 words each.`,
-          `${caseLines(kase).join("\n")}\nAsk your 3 questions. Respond only by calling the tool.`,
-          RANGE_Q_TOOL,
-          2000,
+          `${playbook}\n\n---\n\nMODE: STRENGTHENING THE CASE\nThe user has just written their problem and mission. Do two things. First, work out the rest of the case yourself so the user does not have to: the stakeholder segment (everyone affected, who could pay, partner or give, and who might resist) and the value proposition (what each main stakeholder gains). Base these only on what the case says; do not invent facts. Second, ask exactly 3 short, smart questions that would most sharpen the case before they look at internal and external resources: a missing fact or figure, a stakeholder who could pay or partner, a way the work could earn money. Plain words, under 25 words each.`,
+          `${caseLines(kase).join("\n")}\n${needStake ? "" : "The user already gave a stakeholder segment; return stakeholders empty.\n"}${needValue ? "" : "The user already gave a value proposition; return value empty.\n"}Respond only by calling the tool.`,
+          CASE_Q_TOOL,
+          2500,
         );
+        const stakeholders = needStake ? String(o.stakeholders || "").trim() : "";
+        const value = needValue ? String(o.value || "").trim() : "";
+        if (stakeholders || value) {
+          const challenge = { ...kase.challenge, stakeholders: kase.challenge.stakeholders || stakeholders, value: kase.challenge.value || value };
+          await env.DB.prepare("UPDATE cases SET challenge = ?1 WHERE id = ?2 AND email = ?3").bind(JSON.stringify(challenge), kase.id, email).run();
+        }
         const qs = (Array.isArray(o.questions) ? o.questions : []) as Record<string, unknown>[];
         return json({
           intro: String(o.intro || ""),
+          stakeholders,
+          value,
           questions: qs.slice(0, 3).map((q, i) => ({ id: `c${i + 1}`, question: String(q.question || ""), why: String(q.why || ""), example: String(q.example || "") })).filter((q) => q.question),
         });
       }

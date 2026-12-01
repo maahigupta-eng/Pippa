@@ -436,3 +436,31 @@ export const RANGE_TOOL = {
     required: ["summary", "recommended_range", "tiers", "already_covered", "self_financing", "before_paying", "still_to_decide"],
   },
 };
+
+export const CASE_Q_TOOL = {
+  name: "case_questions",
+  description: "Read the case, work out who is involved and why they would care, and ask the questions that would most sharpen it.",
+  input_schema: {
+    type: "object",
+    properties: {
+      intro: str("One short sentence, under 15 words"),
+      stakeholders: str("Pippa's reading of the stakeholder segment: everyone affected, everyone who could help or pay, and anyone who might resist. A semicolon-separated list of short groups, at most 8. Leave empty if the user already gave one."),
+      value: str("Pippa's reading of the value proposition: what each main stakeholder gains, in two or three short sentences. Leave empty if the user already gave one."),
+      questions: {
+        type: "array",
+        minItems: 2,
+        maxItems: 3,
+        items: {
+          type: "object",
+          properties: {
+            question: str("One short, specific question, under 25 words. Plain words."),
+            why: str("Why it matters, under 15 words"),
+            example: str("A short example answer, under 25 words"),
+          },
+          required: ["question", "why", "example"],
+        },
+      },
+    },
+    required: ["intro", "stakeholders", "value", "questions"],
+  },
+};

@@ -60,7 +60,7 @@ export default function CaseSoFar({ kase, withInternal = false, compact = false 
         )}
         {!compact && c.value && (
           <div>
-            <dt>Value</dt>
+            <dt>Value, as Pippa reads it</dt>
             <dd>{first(c.value)}</dd>
           </div>
         )}
@@ -72,11 +72,14 @@ export default function CaseSoFar({ kase, withInternal = false, compact = false 
         )}
       </dl>
       {!compact && stake.length > 0 && (
+        <>
+        <p className="sofar-chips-t">Who is involved, as Pippa reads it</p>
         <ul className="sofar-chips" aria-label="Stakeholders">
           {stake.map((x) => (
             <li key={x}>{x}</li>
           ))}
         </ul>
+        </>
       )}
       {res && (
         <div className="sofar-internal">

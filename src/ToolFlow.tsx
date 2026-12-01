@@ -1,3 +1,4 @@
+import { DEMO_PURPOSE, DEMO_TITLE } from "../shared/demo";
 import { useEffect, useState } from "react";
 import { persona } from "../shared/personas";
 import { getWho } from "./session";
@@ -81,6 +82,10 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
   const [reading, setReading] = useState(false);
 
   const effectiveCase = caseId === "none" ? undefined : caseId || cases[0]?.id || undefined;
+  const isDemo = cases.find((c) => c.id === effectiveCase)?.title === DEMO_TITLE;
+  useEffect(() => {
+    if (isDemo && tool === "resources" && !need.purpose) setNeed((n) => ({ ...n, purpose: DEMO_PURPOSE }));
+  }, [isDemo]); // eslint-disable-line react-hooks/exhaustive-deps
   const who = persona(cases.find((c) => c.id === effectiveCase)?.profile.who ?? getWho() ?? undefined);
 
   const [extra, setExtra] = useState<{ id: string; question: string; why: string }[]>([]);
