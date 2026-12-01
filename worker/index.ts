@@ -47,6 +47,7 @@ async function getEmail(req: Request, env: Env): Promise<string | null> {
 // ---------- Daily cap ----------
 
 async function takeQuota(env: Env, email: string, kind: "run" | "chat" | "search" = "run"): Promise<boolean> {
+  if (isAdmin(env, email)) return true;
   const limit =
     kind === "chat" ? Number(env.DAILY_CHAT_LIMIT || "40") : kind === "search" ? Number(env.DAILY_SEARCH_LIMIT || "5") : Number(env.DAILY_RUN_LIMIT || "15");
   const today = new Date().toISOString().slice(0, 10);
@@ -440,7 +441,7 @@ ${run.need}`;
     if (!hasMaterial(body)) return fail(400, "Add at least one document or paste some text.");
     if (!body.need.purpose?.trim()) return fail(400, "Say what you need right now. Pippa scores everything against it.");
     if (!(await hasAccepted(env, email))) return fail(403, "Please accept the Terms of Use and Privacy Notice first (reload the page).");
-    if (!(await takeQuota(env, email))) return fail(429, `You've reached today's limit of ${env.DAILY_RUN_LIMIT} Pippa calls. It resets at midnight UTC.`);
+    if (phase === "analyze" && !(await takeQuota(env, email))) return fail(429, `You've reached today's limit of ${env.DAILY_RUN_LIMIT || "15"} analyses. It resets at midnight UTC.`);
 
     const kase = await loadCase(env, email, body.caseId);
     try {
