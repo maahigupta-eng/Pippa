@@ -231,7 +231,7 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
           <div className="modal reading">
             <span className="spinner" aria-hidden="true" />
             <p className="reading-t">Pippa is reading your case…</p>
-            <p className="muted small">Three quick questions are on their way.</p>
+            <p className="muted small">{profile.followups ? "Working out who is involved and what each of them gains." : "A few quick questions are on their way."}</p>
           </div>
         </div>
       )}
@@ -286,7 +286,7 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
           <CaseSoFar kase={savedCase} />
           <div className="case-ready-next">
             <p>
-              <b>Next, Internal resources.</b> Pippa looks at what you already hold, then asks three questions before it reads.
+              <b>Next, Internal resources.</b> Upload what you already hold, and Pippa sorts it into people, space, projects and savings.
             </p>
             <a className="primary btn-link next-big" href="#/resources">
               Next: Internal resources →

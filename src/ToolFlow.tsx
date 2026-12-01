@@ -306,6 +306,11 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
       )}
 
       {step === "running" && <Thinking kind={tool} />}
+      {step === "running" && cases.find((c) => c.id === effectiveCase) && (
+        <div className="wait-case">
+          <CaseSoFar kase={cases.find((c) => c.id === effectiveCase)!} withInternal={tool !== "resources"} waiting />
+        </div>
+      )}
     </section>
   );
 }

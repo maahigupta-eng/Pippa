@@ -11,7 +11,7 @@ const first = (t: string, n = 140) => {
 };
 const TYPE_NAME: Record<string, string> = { human: "Human", material: "Material", project: "Project", saving: "Saving" };
 
-export default function CaseSoFar({ kase, withInternal = false, compact = false }: { kase: CaseRecord; withInternal?: boolean; compact?: boolean }) {
+export default function CaseSoFar({ kase, withInternal = false, compact = false, waiting = false }: { kase: CaseRecord; withInternal?: boolean; compact?: boolean; waiting?: boolean }) {
   const [res, setRes] = useState<ResourcesResult | null>(null);
   useEffect(() => {
     if (!withInternal) return;
@@ -38,12 +38,21 @@ export default function CaseSoFar({ kase, withInternal = false, compact = false 
   return (
     <section className={"sofar" + (compact ? " compact" : "")} aria-label="Your case so far">
       <div className="sofar-head">
-        <p className="eyebrow">Your case so far</p>
-        <a href="#/case" className="sofar-edit">
-          Edit
-        </a>
+        <p className="eyebrow">{waiting ? "While you wait: the case Pippa has built" : "Your case so far"}</p>
+        {!waiting && (
+          <a href="#/case" className="sofar-edit">
+            Edit
+          </a>
+        )}
       </div>
       <h2 className="sofar-title">{kase.title}</h2>
+      {waiting && (c.stakeholders || c.value) && (
+        <p className="sofar-said">
+          From your problem and mission, Pippa identified {c.value ? "the value proposition" : ""}
+          {c.value && c.stakeholders ? " and " : ""}
+          {c.stakeholders ? "who is involved" : ""}.{withInternal ? " It is now weighing these against what you hold." : " Next it adds what you hold."}
+        </p>
+      )}
       <p className="sofar-who">{SHORT_LABEL[(kase.profile.who || "organisation") as PersonaKey]}</p>
       <dl className="sofar-grid">
         {c.problem && (

@@ -93,6 +93,11 @@ export default function External({ cases }: { cases: CaseRecord[] }) {
           <div className="pv-thinking">
             <FitChart options={[]} thinking />
             <p className="pv-think-t">Pippa is comparing funders and investors against your case…</p>
+            {kase && (
+              <div className="wait-case">
+                <CaseSoFar kase={kase} withInternal waiting />
+              </div>
+            )}
           </div>
         )}
         {error && <div className="notice error">{error}</div>}

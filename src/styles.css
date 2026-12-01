@@ -1037,3 +1037,8 @@ details.seen ul { margin: 10px 0 0; }
 .demo-load { margin-top: 36px; color: var(--muted); }
 .linkish { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; font: inherit; cursor: pointer; }
 .demo-file { display: inline-block; margin: 10px 0 0; font-size: .95rem; }
+
+.wait-case { margin-top: 28px; animation: waitIn .6s ease both .4s; }
+@keyframes waitIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .wait-case { animation: none; } }
+.sofar-said { margin: 6px 0 12px; color: var(--ink); font-size: .98rem; }
