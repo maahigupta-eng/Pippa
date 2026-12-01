@@ -1,5 +1,6 @@
 // External resources: who to ask, and how. Suggested routes for the chosen case, then a check on any one funder or investor.
 import { useEffect, useState } from "react";
+import { getLast, setLast } from "./session";
 import type { CaseRecord, PursueResult } from "../shared/types";
 import { lookInward } from "../shared/personas";
 import { api } from "./api";
@@ -10,13 +11,13 @@ export default function External({ cases }: { cases: CaseRecord[] }) {
   const [current, setCurrent] = useState<string>(cases[0]?.id ?? "");
   const [pursuing, setPursuing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pursued, setPursued] = useState<{ id: string; output: PursueResult } | null>(null);
+  const [pursued, setPursued] = useState<{ id: string; output: PursueResult } | null>(() => getLast("pursue." + (cases[0]?.id ?? "")));
 
   useEffect(() => {
     if (!current && cases.length) setCurrent(cases[0].id);
   }, [cases]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    setPursued(null);
+    setPursued(getLast("pursue." + current));
     setError(null);
   }, [current]);
 
@@ -30,6 +31,7 @@ export default function External({ cases }: { cases: CaseRecord[] }) {
     try {
       const r = await api.pursue(current);
       setPursued({ id: r.id, output: r.output });
+      setLast("pursue." + current, { id: r.id, output: r.output });
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -79,8 +81,8 @@ export default function External({ cases }: { cases: CaseRecord[] }) {
             <h2>{pursued ? "Your funders and investors" : "Find who to ask"}</h2>
             <p className="muted">
               {pursued
-                ? "Ranked along a fit line. Click one to open it."
-                : "Pippa reads your case and your internal resources, then ranks the funders and investors most likely to back you."}
+                ? "Named funders Pippa found online, and kinds of funder worth exploring. Click one to open it."
+                : "Pippa reads your case and your internal resources, searches the web, and ranks the funders and investors most likely to back you."}
             </p>
           </div>
           {!pursuing && (
@@ -92,7 +94,7 @@ export default function External({ cases }: { cases: CaseRecord[] }) {
         {pursuing && (
           <div className="pv-thinking">
             <FitChart options={[]} thinking />
-            <p className="pv-think-t">Pippa is comparing funders and investors against your case…</p>
+            <p className="pv-think-t">Pippa is searching the web for funders and investors that fit your case. This takes a minute or two.</p>
             {kase && (
               <div className="wait-case">
                 <CaseSoFar kase={kase} withInternal waiting />

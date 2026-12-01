@@ -549,7 +549,7 @@ export function ResourcesCard({ r: raw }: { r: ResourcesResult }) {
           <h2 className="res-headline">{r.bridge ? "What you hold, and what you still need" : "The range of your ask"}</h2>
           {r.bridge && <p className="muted">Pippa's estimate of how far your own resources go toward the ask, and what has to come from funders and investors.</p>}
           {r.bridge && <Bridge b={r.bridge} />}
-          {range && (
+          {range && !r.bridge && (
             <div className="range-strip">
               {(
                 [

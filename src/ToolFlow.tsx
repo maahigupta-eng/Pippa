@@ -1,5 +1,6 @@
 import { DEMO_AMOUNT, DEMO_PURPOSE, DEMO_TITLE, demoAnswer } from "../shared/demo";
 import { useEffect, useState } from "react";
+import { getLast, setLast } from "./session";
 import { persona } from "../shared/personas";
 import { getWho } from "./session";
 import type { AnalyzeRequest, Answer, CaseRecord, ClarifyResult, FileRole, FunderResult, Need, ResourcesResult, Tool, UploadedFile } from "../shared/types";
@@ -81,8 +82,8 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
   }, [key, caseId, need, files, pasted]);
   const [clarify, setClarify] = useState<ClarifyResult | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [result, setResult] = useState<{ id: string; output: FunderResult | ResourcesResult } | null>(null);
-  const [step, setStep] = useState<Step>("input");
+  const [result, setResult] = useState<{ id: string; output: FunderResult | ResourcesResult } | null>(() => getLast(tool));
+  const [step, setStep] = useState<Step>(() => (getLast(tool) ? "result" : "input"));
   const [error, setError] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
 
@@ -151,6 +152,7 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
     try {
       const r = await api.analyze(request(ans));
       setResult(r);
+      setLast(tool, r);
       setStep("result");
       window.scrollTo(0, 0);
     } catch (e) {
@@ -170,6 +172,7 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
           <button
             onClick={() => {
               setResult(null);
+              setLast(tool, null);
               setClarify(null);
               setAnswers({});
               setStep("input");

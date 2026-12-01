@@ -42,6 +42,7 @@ export const api = {
   deleteCase: (id: string) => call<{ ok: true }>(`/api/cases/${id}`, { method: "DELETE" }),
   runs: () => call<RunRecord[]>("/api/runs"),
   run: (id: string) => call<RunRecord>(`/api/runs/${id}`),
+  deleteAllRuns: () => call<{ ok: true }>("/api/runs", { method: "DELETE" }),
   deleteRun: (id: string) => call<{ ok: true }>(`/api/runs/${id}`, { method: "DELETE" }),
   clarify: (req: AnalyzeRequest) => call<ClarifyResult>("/api/clarify", { method: "POST", body: JSON.stringify(req) }),
   ask: (runId: string, messages: { role: "user" | "assistant"; content: string }[]) =>

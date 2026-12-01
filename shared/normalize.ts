@@ -241,6 +241,10 @@ export function normalizePursue(raw: unknown): PursueResult {
       const fit = str(o.fit).toLowerCase() as Fit;
       return {
         route: str(o.route, "Untitled route"),
+        named: o.named === true || (o.named !== false && !!str(o.url)),
+        url: /^https?:\/\//.test(str(o.url)) ? str(o.url) : "",
+        deadline: str(o.deadline),
+        amount: str(o.amount),
         funder: str(o.funder),
         funder_type: str(o.funder_type),
         instrument: str(o.instrument),
@@ -261,7 +265,7 @@ export function normalizePursue(raw: unknown): PursueResult {
 export function redactPursue(r: PursueResult, online: boolean, open = 2): PursueResult {
   if (online) return { ...r, locked_count: 0 };
   const options = r.options.map((o, i) =>
-    i < open ? o : { route: o.route, fit: o.fit, funder_type: o.funder_type, instrument: o.instrument, score: o.score, why: "", criteria: [], form: "", ask: "", watch_out: "", locked: true },
+    i < open ? o : { route: o.route, named: o.named, fit: o.fit, funder_type: o.funder_type, instrument: o.instrument, score: o.score, why: "", criteria: [], form: "", ask: "", watch_out: "", locked: true },
   );
   return { ...r, options, locked_count: Math.max(0, r.options.length - open) };
 }

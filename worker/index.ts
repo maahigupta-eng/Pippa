@@ -231,10 +231,22 @@ async function searchClaude(env: Env, kase: CaseRecord, body: SearchRequest) {
   return normalizeSearch(parsed, [...sources].map(([url, title]) => ({ url, title })), today);
 }
 
-/** Where to pursue: one plain call, JSON back in text. */
-async function pursueClaude(env: Env, kase: CaseRecord): Promise<PursueResult> {
-  const system = `${playbook}\n\n---\n\n${PURSUE_BRIEF}`;
-  for (let attempt = 0; attempt < 2; attempt++) {
+/** External resources: Pippa searches the web, then returns ranked named funders and categories. */
+async function pursueClaude(env: Env, kase: CaseRecord, context: string): Promise<PursueResult> {
+  const today = new Date().toISOString().slice(0, 10);
+  const system = `${playbook}\n\n---\n\n${PURSUE_BRIEF.replace("{TODAY}", today)}`;
+  const messages: Message[] = [{ role: "user", content: pursueContent(kase, context) }];
+  const found = new Set<string>();
+  const note = (u?: string) => {
+    if (!u) return;
+    try {
+      found.add(new URL(u).hostname.replace(/^www\./, ""));
+    } catch {
+      /* not a URL */
+    }
+  };
+  for (let turn = 0; turn < 6; turn++) {
+    const last = turn >= 4;
     const res = await fetch(env.ANTHROPIC_URL || "https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
@@ -242,26 +254,41 @@ async function pursueClaude(env: Env, kase: CaseRecord): Promise<PursueResult> {
         model: env.MODEL,
         max_tokens: 8000,
         system,
-        tools: [PURSUE_TOOL],
-        tool_choice: { type: "auto" },
-        messages: [{ role: "user", content: pursueContent(kase) }],
+        messages,
+        tools: last ? [PURSUE_TOOL] : [{ type: "web_search_20250305", name: "web_search", max_uses: 8 }, PURSUE_TOOL],
+        tool_choice: last ? { type: "tool", name: PURSUE_TOOL.name } : { type: "auto" },
       }),
     });
     const raw = await res.text();
     if (!res.ok) throw new Error(explainAnthropicError(res.status, raw, env.MODEL));
-    const data = JSON.parse(raw) as { content: ContentBlock[]; stop_reason?: string };
+    const data = JSON.parse(raw) as { content: (ContentBlock & { citations?: { url?: string }[]; content?: unknown })[]; stop_reason?: string };
+    for (const b of data.content) {
+      for (const c of b.citations ?? []) note(c.url);
+      if (b.type === "web_search_tool_result" && Array.isArray(b.content)) for (const r of b.content as { url?: string }[]) note(r.url);
+    }
     const call = data.content.find((c) => c.type === "tool_use" && c.name === PURSUE_TOOL.name);
     const parsed = call?.input && typeof call.input === "object" ? call.input : jsonFromText(data.content.filter((b) => b.type === "text").map((b) => b.text || "").join(""));
     if (parsed) {
       const out = normalizePursue(parsed);
+      // Keep only links on sites Pippa actually found while searching.
+      out.options = out.options.map((o) => {
+        if (!o.url) return o;
+        try {
+          const host = new URL(o.url).hostname.replace(/^www\./, "");
+          return found.size === 0 || [...found].some((f) => host === f || host.endsWith("." + f) || f.endsWith("." + host)) ? o : { ...o, url: "" };
+        } catch {
+          return { ...o, url: "" };
+        }
+      });
       if (out.options.length) return out;
     }
-    console.warn("Pursue: no usable answer on attempt", attempt + 1, "stop_reason:", data.stop_reason);
+    messages.push({ role: "assistant", content: data.content as ContentBlock[] });
+    if (call) messages.push({ role: "user", content: [{ type: "tool_result", tool_use_id: (call as { id?: string }).id, is_error: true, content: "No usable options came through. Call where_to_pursue again with 3 to 5 options." }] });
+    else if (data.stop_reason !== "pause_turn") messages.push({ role: "user", content: "Now call the where_to_pursue tool with what you found." });
   }
-  throw new Error("Pippa couldn't put the options together. Try again in a moment.");
+  throw new Error("Pippa searched but couldn't put the results together. Try again in a moment.");
 }
 
-/** One structured call: system + user text, forced through a tool schema. Retries once. */
 async function toolCall(env: Env, system: string, content: string, tool: { name: string }, maxTokens = 6000): Promise<Record<string, unknown>> {
   for (let attempt = 0; attempt < 2; attempt++) {
     const res = await fetch(env.ANTHROPIC_URL || "https://api.anthropic.com/v1/messages", {
@@ -288,8 +315,9 @@ async function rangeContext(env: Env, email: string, kase: CaseRecord): Promise<
   const lines = caseLines(kase);
   if (latest?.output) {
     try {
-      const o = JSON.parse(latest.output) as { headline?: string; opportunities?: { title: string; how: string; type: string }[]; leverage?: string[] };
+      const o = JSON.parse(latest.output) as { headline?: string; opportunities?: { title: string; how: string; type: string }[]; leverage?: string[]; bridge?: { hold?: string[]; need?: string[] } };
       lines.push("LATEST INTERNAL RESOURCES FINDINGS", o.headline || "", ...(o.opportunities || []).map((x) => `- [${x.type}] ${x.title}: ${x.how}`), ...(o.leverage || []).map((x) => `- Co-financing: ${x}`), "");
+      if (o.bridge?.need?.length) lines.push("STILL NEEDED FROM OUTSIDE", ...o.bridge.need.map((x) => `- ${x}`), "");
     } catch { /* ignore */ }
   } else lines.push("(The user has not run Internal resources for this case yet.)", "");
   return lines.join("\n");
@@ -348,6 +376,10 @@ async function handleApi(req: Request, env: Env, url: URL): Promise<Response> {
   }
 
   // Runs (saved analyses)
+  if (path === "/api/runs" && method === "DELETE") {
+    await env.DB.prepare("DELETE FROM runs WHERE email = ?1").bind(email).run();
+    return json({ ok: true });
+  }
   if (path === "/api/runs" && method === "GET") {
     const { results } = await env.DB.prepare("SELECT id, tool, title, case_id, created_at FROM runs WHERE email = ?1 ORDER BY created_at DESC LIMIT 100")
       .bind(email).all();
@@ -359,7 +391,7 @@ async function handleApi(req: Request, env: Env, url: URL): Promise<Response> {
       .bind(runMatch[1], email).first<{ need: string; output: string }>();
     if (!r) return fail(404, "Not found.");
     const output = JSON.parse(r.output);
-    return json({ ...r, need: JSON.parse(r.need), output: (r as { tool?: string }).tool === "pursue" ? redactPursue(output, isOnline(env, email)) : output });
+    return json({ ...r, need: JSON.parse(r.need), output: (r as { tool?: string }).tool === "pursue" ? redactPursue(output, isOnline(env, email), 3) : output });
   }
   if (runMatch && method === "DELETE") {
     await env.DB.prepare("DELETE FROM runs WHERE id = ?1 AND email = ?2").bind(runMatch[1], email).run();
@@ -384,7 +416,7 @@ async function handleApi(req: Request, env: Env, url: URL): Promise<Response> {
     if (!history.length) return fail(400, "Ask a question first.");
 
     const shown =
-      (run.tool as string) === "pursue" ? JSON.stringify(redactPursue(JSON.parse(run.output) as PursueResult, isOnline(env, email))) : run.output;
+      (run.tool as string) === "pursue" ? JSON.stringify(redactPursue(JSON.parse(run.output) as PursueResult, isOnline(env, email), 3)) : run.output;
     const system = `${systemPrompt(run.tool === "resources" ? "resources" : "funder")}
 
 ---
@@ -453,7 +485,7 @@ ${run.need}`;
       const title =
         body.tool === "funder"
           ? `Funder Check: ${"funder_name" in out ? out.funder_name : "funder"}`
-          : `Internal Resource Finder: ${"document_type" in out ? out.document_type : "document"}`;
+          : `Internal resources: ${"document_type" in out ? out.document_type : "document"}`;
       await env.DB.prepare("INSERT INTO runs (id, email, case_id, tool, title, need, output) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)")
         .bind(id, email, kase?.id ?? null, body.tool, title, JSON.stringify({ need: body.need, answers: body.answers ?? [] }), JSON.stringify(out))
         .run();
@@ -472,13 +504,13 @@ ${run.need}`;
     if (!kase) return fail(404, "That case wasn't found. Save it first.");
     if (!(await takeQuota(env, email, "run"))) return fail(429, `You've reached today's limit of ${env.DAILY_RUN_LIMIT || "15"} analyses. It resets at midnight UTC.`);
     try {
-      const out = await pursueClaude(env, kase);
+      const out = await pursueClaude(env, kase, await rangeContext(env, email, kase));
       const id = crypto.randomUUID();
-      const title = `Where to pursue: ${kase.title}`;
+      const title = `External resources: ${kase.title}`;
       await env.DB.prepare("INSERT INTO runs (id, email, case_id, tool, title, need, output) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)")
         .bind(id, email, kase.id, "pursue", title, "{}", JSON.stringify(out))
         .run();
-      return json({ id, title, output: redactPursue(out, isOnline(env, email)) });
+      return json({ id, title, output: redactPursue(out, isOnline(env, email), 3) });
     } catch (e) {
       return fail(502, e instanceof Error ? e.message : "Something went wrong.");
     }

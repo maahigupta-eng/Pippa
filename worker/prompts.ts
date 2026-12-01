@@ -298,23 +298,34 @@ export const RESOURCES_TOOL = {
 };
 
 // ---------- Where to pursue ----------
-export const PURSUE_BRIEF = `MODE: WHERE TO PURSUE
+export const PURSUE_BRIEF = `MODE: EXTERNAL RESOURCES (live search)
 
-From the case and the user's up-front terms, suggest where they should pursue resources. Each option is a route: a kind of funder or investor, or a specific well-known programme, that fits this user's constraints (range, preferred support, reporting they can carry, values) and their stage. Rank best first. Respect the up-front terms: if they don't want loans, don't lead with loans; if they named funders to avoid, exclude them and similar ones.
+Find who this user should approach for the rest of what they need. You may search the web, and you should: the user will act on what you find.
 
-For each option give the criteria a good match must meet, so the user can test any funder or investor against them. Be specific to this user. Never invent a named programme you are not confident exists; prefer a precise description of the type.
+How to work:
+- First understand the case: who they are, the problem, the mission, the range of the ask, where they work, the kinds of support they accept, and what Internal resources found they already hold. The external ask is what is left after what they hold.
+- Search for funders and investors that are active now in this field and place: foundations, bilateral and multilateral programmes, national schemes, corporate programmes, impact investors, prizes. Build searches from the topic, geography, organisation type and the kind of support. Prefer the funder's own pages over aggregators. Open the programme or call page when you can.
+- Today's date is {TODAY}. Prefer programmes that are open now, rolling, or opening soon. If you cannot confirm a deadline, write "Not stated".
+- Check hard eligibility against the case (geography, organisation type, size of award, what they don't fund). Drop clear mismatches.
+- Match on two levels: material fit (focus, place, size, kind of support, timing, what they have funded before) and symbolic fit (whether what they stand for and the impact they want matches the user's mission).
 
-Respond only by calling the "where_to_pursue" tool. Give 5 or 6 options.`;
+What to return, ranked best first:
+- 2 or 3 NAMED funders or programmes you found online, with named = true, the organisation in "funder", the programme in "route", and the page in "url". Give the usual award size in "amount" and the deadline in "deadline".
+- 1 or 2 CATEGORIES worth exploring that you did not narrow to one funder, with named = false and no url (for example, "Hotel groups' youth apprenticeship programmes in West Africa").
+
+Respect the up-front terms: if they don't want loans, don't lead with loans; if they named funders to avoid, exclude them. Never invent a funder, programme, URL, amount or deadline. The decision to apply is the user's.
+
+When you have searched enough, respond by calling the "where_to_pursue" tool.`;
 
 const INDIVIDUAL_PURSUE = `THIS USER IS AN INDIVIDUAL (researcher, academic, student or similar). Their work often comes with no grant attached, and they have no organisational assets to mobilise, so lead with money they can apply for themselves.
-- Make at least 4 of the options specific, named programmes you are confident exist and that this person could plausibly be eligible for: research council and government schemes, foundation grants, fellowships, residencies, book, writing and publication grants, travel and archive grants, early-career or doctoral awards, as fits the case.
+- Make the named options specific programmes you found and that this person could plausibly be eligible for: research council and government schemes, foundation grants, fellowships, residencies, book, writing and publication grants, travel and archive grants, early-career or doctoral awards, as fits the case.
 - Put the programme name in "route" and the organisation that runs it in "funder". In "ask", give the usual award size and the usual application cycle, and tell them to confirm the current deadline on the funder's site.
-- The remaining options can be precise types (for example, "university internal seed funds").
+- The categories can be precise types (for example, "university internal seed funds").
 - Check eligibility against what they told you: career stage, nationality or residence, discipline, institution. If eligibility is uncertain, say so in "watch_out".`;
 
-export function pursueContent(kase: CaseRecord): string {
+export function pursueContent(kase: CaseRecord, context?: string): string {
   const individual = ["researcher", "student", "individual"].includes(kase.profile.who ?? "");
-  return [...caseLines(kase), ...(individual ? ["", INDIVIDUAL_PURSUE] : []), "", "Suggest where to pursue now. Respond only by calling the where_to_pursue tool."].join("\n");
+  return [context || caseLines(kase).join("\n"), ...(individual ? ["", INDIVIDUAL_PURSUE] : []), "", "Search now, then call the where_to_pursue tool."].join("\n");
 }
 
 export const PURSUE_TOOL = {
@@ -326,11 +337,15 @@ export const PURSUE_TOOL = {
       summary: str("Under 35 words"),
       options: {
         type: "array",
-        minItems: 4,
-        maxItems: 6,
+        minItems: 3,
+        maxItems: 5,
         items: {
           type: "object",
           properties: {
+            named: { type: "boolean", description: "true for a specific funder or programme found online; false for a category to explore" },
+            url: str("For named funders: the programme or funder page you found. Empty for categories."),
+            deadline: str("For named funders: the next deadline, 'Rolling', or 'Not stated'"),
+            amount: str("For named funders: the usual award or investment size, or 'Not stated'"),
             route: str("The programme or route, under 10 words"),
             funder: str("The organisation that runs it, if it is a named programme; otherwise empty"),
             funder_type: { type: "string", enum: ["Multilateral", "Bilateral donor", "National government", "Local government", "Foundation", "Corporate", "Impact investor", "Individuals"] },

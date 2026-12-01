@@ -1,32 +1,40 @@
-// External resources: who is most likely to fund you, on one fit line. Each funder opens in its own window.
+// External resources: who is most likely to fund you, on a fit matrix. Each funder opens in its own window.
 import { useEffect, useState } from "react";
 import type { FunderResult, PursueOption, PursueResult } from "../shared/types";
 import { session } from "./session";
 import { api } from "./api";
 import { FunderCard } from "./Results";
+import { FUNDER_TYPES, INSTRUMENTS } from "../shared/funderMap";
 import Thinking from "./Thinking";
 
 const FIT: Record<string, string> = { strong: "Strong fit", good: "Good fit", stretch: "Stretch" };
 const FIT_SAYS: Record<string, string> = { strong: "Pippa believes this is a strong fit", good: "Pippa believes this is a good fit", stretch: "Pippa believes this is a stretch" };
 type Analysis = { loading: boolean; error?: string; result?: FunderResult; runId?: string };
 
-// Chart geometry: the fit line runs from bottom-left (weaker) to top-right (stronger).
-const W = 780, H = 400, X0 = 170, Y0 = 310, X1 = 740, Y1 = 40;
-const along = (t: number) => ({ x: X0 + (X1 - X0) * t, y: Y0 + (Y1 - Y0) * t });
-const NX = -(Y1 - Y0), NY = X1 - X0; // normal to the line
-const NL = Math.hypot(NX, NY);
-const ANG = (Math.atan2(Y1 - Y0, X1 - X0) * 180) / Math.PI;
+// The fit matrix: kinds of funders down the side, kinds of aid along the bottom.
+// Once Pippa has ranked its suggestions, the axes reorder so the strongest fits sit top right.
+const W = 820, H = 486, X0 = 190, X1 = 800, Y0 = 40, Y1 = 400;
+const norm = (v: string | undefined, list: readonly string[], fallback: string) => list.find((x) => x.toLowerCase() === (v || "").toLowerCase()) || fallback;
 
-function place(options: PursueOption[]) {
-  return options.map((o, i) => {
-    const n = options.length;
-    const t = n < 2 ? 0.85 : 0.9 - (0.72 * i) / (n - 1);
-    const p = along(t);
-    return { x: p.x, y: p.y, lx: p.x, ly: p.y, side: 1 };
-  });
+function orders(options: PursueOption[]) {
+  const best = (key: "funder_type" | "instrument", list: readonly string[], fb: string) => {
+    const m = new Map<string, number>();
+    options.forEach((o, i) => {
+      const k = norm(o[key], list, fb);
+      if (!m.has(k)) m.set(k, i);
+    });
+    return m;
+  };
+  const fb = best("funder_type", FUNDER_TYPES, "Foundation");
+  const ib = best("instrument", INSTRUMENTS, "Grant");
+  // Rows: best-ranked funder kind at the top; unused kinds below, in their usual order.
+  const rows = [...[...fb.entries()].sort((a, b) => a[1] - b[1]).map(([k]) => k), ...FUNDER_TYPES.filter((k) => !fb.has(k))];
+  // Columns: unused kinds of aid on the left; used ones toward the right, best-ranked furthest right.
+  const cols = [...INSTRUMENTS.filter((k) => !ib.has(k)), ...[...ib.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k)];
+  return { rows, cols, usedRows: new Set(fb.keys()), usedCols: new Set(ib.keys()) };
 }
 
-/** The fit line. While Pippa is thinking, markers drift and the line scans; then they settle into rank. */
+/** The fit matrix. While Pippa is searching, markers drift and the diagonal scans; then they settle into place. */
 export function FitChart({ options, thinking, active, onPick }: { options: PursueOption[]; thinking?: boolean; active?: number | null; onPick?: (i: number) => void }) {
   const [settled, setSettled] = useState(false);
   useEffect(() => {
@@ -34,97 +42,113 @@ export function FitChart({ options, thinking, active, onPick }: { options: Pursu
     const t = requestAnimationFrame(() => requestAnimationFrame(() => setSettled(true)));
     return () => cancelAnimationFrame(t);
   }, [thinking, options.length]);
-  const pos = place(options);
-  const ghosts = Array.from({ length: 6 }, (_, i) => i);
+  const live = !thinking && settled && options.length > 0;
+  const o = live ? orders(options) : { rows: [...FUNDER_TYPES], cols: [...INSTRUMENTS], usedRows: new Set<string>(), usedCols: new Set<string>() };
+  const rh = (Y1 - Y0) / FUNDER_TYPES.length;
+  const cw = (X1 - X0) / INSTRUMENTS.length;
+  const rowY = (k: string) => Y0 + (o.rows.indexOf(k) + 0.5) * rh;
+  const colX = (k: string) => X0 + (o.cols.indexOf(k) + 0.5) * cw;
+  const seen = new Map<string, number>();
+  const pos = options.map((op) => {
+    const r = norm(op.funder_type, FUNDER_TYPES, "Foundation");
+    const c = norm(op.instrument, INSTRUMENTS, "Grant");
+    const key = r + "|" + c;
+    const n = seen.get(key) || 0;
+    seen.set(key, n + 1);
+    return { x: colX(c) + (n ? (n % 2 ? 1 : -1) * 15 * Math.ceil(n / 2) : 0), y: rowY(r), r, c };
+  });
+  const act = active != null ? pos[active] : null;
+  const mid = { x: (X0 + X1) / 2, y: (Y0 + Y1) / 2 };
   return (
     <div className="fit-scroll">
-    <svg viewBox={`0 0 ${W} ${H}`} className={"fit-svg" + (thinking ? " thinking" : "")} role="img" aria-label="Funders and investors ranked along a fit line">
-      <defs>
-        <linearGradient id="fitg" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stopColor="#c9c4b6" />
-          <stop offset="1" stopColor="#2f5d50" />
-        </linearGradient>
-      </defs>
-      {[0.25, 0.5, 0.75].map((g) => (
-        <g key={g} className="fit-grid">
-          <line x1={X0} x2={X1} y1={Y0 + (Y1 - Y0) * g} y2={Y0 + (Y1 - Y0) * g} />
-          <line y1={Y0} y2={Y1} x1={X0 + (X1 - X0) * g} x2={X0 + (X1 - X0) * g} />
-        </g>
-      ))}
-      <line x1={X0} y1={Y0} x2={X0} y2={Y1 - 10} className="fit-axis" />
-      <line x1={X0} y1={Y0} x2={X1 + 10} y2={Y0} className="fit-axis" />
-      <text x={14} y={(Y0 + Y1) / 2} className="fit-axtitle" transform={`rotate(-90 14 ${(Y0 + Y1) / 2})`} textAnchor="middle">
-        Kinds of funders
-      </text>
-      <text x={(X0 + X1) / 2} y={H - 8} className="fit-axtitle" textAnchor="middle">
-        Kinds of aid
-      </text>
-      <text x={X0 + 30} y={Y0 - 8 + 22} className="fit-linelab" transform={`rotate(${ANG} ${X0 + 30} ${Y0 + 14})`}>
-        Weaker fit
-      </text>
-      <text x={X1} y={Y1 + 22} className="fit-linelab" textAnchor="end" transform={`rotate(${ANG} ${X1} ${Y1 + 22})`}>
-        Stronger fit, as Pippa believes
-      </text>
-      {!thinking &&
-        options.map((o, i) => {
-          const p = pos[i];
-          const show = settled ? 1 : 0;
-          return (
-            <g key={`t${i}`} className={"fit-ticks" + (active === i ? " active" : "")} style={{ opacity: show, transitionDelay: `${300 + i * 90}ms` }}>
-              <line x1={X0} x2={p.x} y1={p.y} y2={p.y} className="fit-proj" />
-              <line x1={p.x} x2={p.x} y1={Y0} y2={p.y} className="fit-proj" />
-              {o.funder_type && (
-                <text x={X0 - 10} y={p.y + 4} textAnchor="end" className="fit-tick">
-                  {o.funder_type}
-                </text>
-              )}
-              {o.instrument && (
-                <text x={p.x} y={Y0 + 20 + (i % 2) * 15} textAnchor="middle" className="fit-tick">
-                  {o.instrument}
-                </text>
-              )}
-            </g>
-          );
-        })}
-      <line x1={X0} y1={Y0} x2={X1} y2={Y1} className="fit-line" stroke="url(#fitg)" />
-      {thinking && <circle r="5" className="fit-scan" />}
-
-      {thinking &&
-        ghosts.map((g) => (
-          <g key={g} className={`fit-ghost g${g}`}>
-            <rect x="-6" y="-6" width="12" height="12" transform="rotate(45)" />
+      <svg viewBox={`0 0 ${W} ${H}`} className={"fit-svg" + (thinking ? " thinking" : "")} role="img" aria-label="Funders and investors by kind of funder and kind of aid, ranked by fit">
+        <defs>
+          <linearGradient id="fitzone" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stopColor="#2f5d50" stopOpacity="0" />
+            <stop offset=".55" stopColor="#2f5d50" stopOpacity=".05" />
+            <stop offset="1" stopColor="#2f5d50" stopOpacity=".2" />
+          </linearGradient>
+        </defs>
+        <rect x={X0} y={Y0} width={X1 - X0} height={Y1 - Y0} className="fm-plot" />
+        {FUNDER_TYPES.map((_, r) => r % 2 === 1 && <rect key={r} x={X0} y={Y0 + r * rh} width={X1 - X0} height={rh} className="fm-band" />)}
+        <rect x={X0} y={Y0} width={X1 - X0} height={Y1 - Y0} fill="url(#fitzone)" />
+        {INSTRUMENTS.map((_, c) => c > 0 && <line key={c} x1={X0 + c * cw} x2={X0 + c * cw} y1={Y0} y2={Y1} className="fm-grid" />)}
+        {act && (
+          <g className="fm-cross">
+            <rect x={X0} y={act.y - rh / 2} width={X1 - X0} height={rh} />
+            <rect x={act.x - cw / 2} y={Y0} width={cw} height={Y1 - Y0} />
           </g>
-        ))}
+        )}
+        <line x1={X0} y1={Y1} x2={X1} y2={Y0} className="fm-diag" />
+        {thinking && <circle r="5" className="fit-scan" />}
+        <text x={X1} y={Y0 - 12} textAnchor="end" className="fm-zone">
+          Stronger fit, as Pippa believes ↗
+        </text>
+        <text x={X0} y={Y0 - 12} className="fm-zone dim">
+          Toward the top right: the kinds of funder and aid that fit best
+        </text>
 
-      {!thinking &&
-        options.map((o, i) => {
-          const p = pos[i];
-          const start = along(0.5);
-          const at = settled ? p : { ...start, lx: start.x, ly: start.y };
-          const top = i < 3 && !o.locked;
-          return (
-            <g
-              key={i}
-              className={`fit-pt fit-${o.fit}` + (o.locked ? " locked" : "") + (active === i ? " active" : "")}
-              style={{ transform: `translate(${at.x}px, ${at.y}px)`, transitionDelay: `${i * 90}ms` }}
-              tabIndex={0}
-              role="button"
-              aria-label={`${i + 1}. ${o.route}${o.locked ? ", locked" : ""}`}
-              onClick={() => onPick?.(i)}
-              onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onPick?.(i)}
-            >
-              {top && <circle r="14" className="fit-pulse" />}
-              <rect x="-7" y="-7" width="14" height="14" transform="rotate(45)" />
-              <text x={-12} y={-12} textAnchor="end" className="fit-rank">
-                {i + 1}
-              </text>
-              <text x={p.x > W - 180 ? 12 : p.x < 200 ? -12 : 0} y="-20" textAnchor={p.x > W - 180 ? "end" : p.x < 200 ? "start" : "middle"} className="fit-name">
-                {o.route.length > 34 ? o.route.slice(0, 33) + "…" : o.route}
-              </text>
+        {FUNDER_TYPES.map((k) => (
+          <text key={k} className={"fm-row" + (o.usedRows.has(k) ? " used" : "") + (act?.r === k ? " on" : "")} x={X0 - 12} y={0} textAnchor="end" style={{ transform: `translateY(${rowY(k) + 4}px)` }}>
+            {k}
+          </text>
+        ))}
+        {INSTRUMENTS.map((k) => (
+          <text key={k} className={"fm-col" + (o.usedCols.has(k) ? " used" : "") + (act?.c === k ? " on" : "")} x={0} y={Y1 + 22} textAnchor="middle" style={{ transform: `translateX(${colX(k)}px)` }}>
+            {k}
+          </text>
+        ))}
+        <text x={18} y={(Y0 + Y1) / 2} className="fit-axtitle" transform={`rotate(-90 18 ${(Y0 + Y1) / 2})`} textAnchor="middle">
+          Kinds of funders
+        </text>
+        <text x={(X0 + X1) / 2} y={Y1 + 56} className="fit-axtitle" textAnchor="middle">
+          Kinds of aid
+        </text>
+
+        {thinking &&
+          Array.from({ length: 7 }, (_, g) => (
+            <g key={g} className={`fit-ghost g${g}`}>
+              <circle r="9" />
             </g>
-          );
-        })}
-    </svg>
+          ))}
+
+        {!thinking &&
+          options.map((op, i) => {
+            const p = settled ? pos[i] : mid;
+            const top = i < 3 && !op.locked;
+            const tipLeft = pos[i].x > X1 - 200;
+            return (
+              <g
+                key={i}
+                className={`fit-pt fm-pt fit-${op.fit}` + (op.named === false ? " cat" : "") + (op.locked ? " locked" : "") + (active === i ? " active" : "")}
+                style={{ transform: `translate(${p.x}px, ${p.y}px)`, transitionDelay: `${i * 90}ms` }}
+                tabIndex={0}
+                role="button"
+                aria-label={`${i + 1}. ${op.route}${op.locked ? ", locked" : ""}`}
+                onClick={() => onPick?.(i)}
+                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onPick?.(i)}
+              >
+                {top && <circle r="20" className="fit-pulse" />}
+                <circle r="14" className="fm-dot" />
+                <text y="5" textAnchor="middle" className="fm-num">
+                  {i + 1}
+                </text>
+                <g className="fm-tip" transform={`translate(${tipLeft ? -22 : 22}, -22)`}>
+                  <text textAnchor={tipLeft ? "end" : "start"} className="fit-name">
+                    {op.route.length > 40 ? op.route.slice(0, 39) + "…" : op.route}
+                  </text>
+                </g>
+              </g>
+            );
+          })}
+      </svg>
+      <div className="fm-legend" aria-hidden="true">
+        <span><i className="lg lg-strong" />Strong fit</span>
+        <span><i className="lg lg-good" />Good fit</span>
+        <span><i className="lg lg-stretch" />Stretch</span>
+        <span><i className="lg lg-named" />Named funder</span>
+        <span><i className="lg lg-cat" />Category to explore</span>
+      </div>
     </div>
   );
 }
@@ -160,7 +184,7 @@ function RouteWindow({
         <span className="rw-rank">{i + 1}</span>
         <div className="rw-title">
           <h2>{o.route}</h2>
-          <p>{[o.funder, o.funder_type, o.instrument].filter(Boolean).join(" · ")}</p>
+          <p>{[o.funder, o.funder_type, o.instrument].filter(Boolean).join(", ")}</p>
         </div>
         <div className="rw-btns">
           <button type="button" aria-label="Minimise" onClick={() => setMin(true)}>
@@ -180,6 +204,28 @@ function RouteWindow({
         ) : (
           <>
             <p className={`fit-pill ${o.fit}`}>{FIT_SAYS[o.fit] || FIT[o.fit]}</p>
+            {o.url && (
+              <a className="rw-link" href={o.url} target="_blank" rel="noopener noreferrer">
+                Open their page ↗
+              </a>
+            )}
+            {(o.amount || o.deadline) && (
+              <p className="rw-meta">
+                {o.amount && o.amount !== "Not stated" && (
+                  <span>
+                    <b>Usual size</b>
+                    {o.amount}
+                  </span>
+                )}
+                {o.deadline && (
+                  <span>
+                    <b>Deadline</b>
+                    {o.deadline}
+                  </span>
+                )}
+              </p>
+            )}
+            {o.named === false && <p className="muted small">A kind of funder to explore. Pippa didn't narrow this to one name; use the tests below to judge any you find.</p>}
             {o.why && <p className="rw-why">{o.why}</p>}
             <dl className="rw-facts">
               {o.ask && (
@@ -257,13 +303,17 @@ export function PursueCard({ r, caseId }: { r: PursueResult; caseId?: string }) 
             <button type="button" className={(active === i ? "on " : "") + (o.locked ? "locked" : "")} onClick={() => setActive(i)}>
               <span className={`pv-dot fit-${o.fit}`} />
               <span className="pv-n">{i + 1}</span>
-              <span className="pv-name">{o.route}</span>
+              <span className="pv-name">
+                {o.route}
+                {o.funder && o.named !== false ? <span className="pv-funder">, {o.funder}</span> : null}
+                <span className={"pv-tag" + (o.named === false ? "" : " named")}>{o.named === false ? "Category" : "Named"}</span>
+              </span>
               <span className="pv-meta">{o.locked ? "Locked" : FIT[o.fit]}</span>
             </button>
           </li>
         ))}
       </ol>
-      <p className="pv-hint">Pippa ranks these by how well it believes each one fits your case. The higher up the line, the stronger the fit. Click one to open it.</p>
+      <p className="pv-hint">Pippa ranks these by how well it believes each one fits your case. Toward the top right is a stronger fit. Click one to open it.</p>
       {r.locked_count > 0 && (
         <section className="unlock">
           <div>

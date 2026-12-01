@@ -183,6 +183,33 @@ HOME = f"""<section class="hero wrap">
   </div>
 </section>
 
+<section class="who wrap block-tight">
+  <div class="block-head" data-reveal>
+    <h2>Who Pippa is for.</h2>
+    <p>Anyone raising resources for meaningful work. Pippa adapts its questions, what it reads and who it suggests to the kind of user you are.</p>
+  </div>
+  <div class="who-grid">
+    <div class="who-group" data-reveal>
+      <h3>Organisations</h3>
+      <ul>
+        <li><b>Social impact organisations</b><span>Non-profits, NGOs, charities, foundations and programme teams, including national offices of international networks.</span></li>
+        <li><b>Companies with a social aim</b><span>Businesses with a social or environmental purpose, looking at impact investment, partnerships and blended finance.</span></li>
+        <li><b>Social entrepreneurs</b><span>Founders starting or growing a venture with a mission, from prizes and grants to angel and impact investment.</span></li>
+      </ul>
+      <p class="who-note">Pippa reads what you already hold, then finds funders and investors for the rest.</p>
+    </div>
+    <div class="who-group" data-reveal>
+      <h3>Individuals</h3>
+      <ul>
+        <li><b>Researchers and academics</b><span>Research grants, fellowships, residencies, and book and writing projects.</span></li>
+        <li><b>Students</b><span>Scholarships, study, travel and thesis grants.</span></li>
+        <li><b>Individuals with a cause</b><span>Community work, the arts or a personal project, through grants, prizes, crowdfunding and in-kind support.</span></li>
+      </ul>
+      <p class="who-note">Pippa goes straight to the grants, fellowships and awards that fit your work.</p>
+    </div>
+  </div>
+</section>
+
 <section class="route">
   <div class="wrap">
     <div class="block-head route-head" data-reveal>

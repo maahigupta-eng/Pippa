@@ -194,6 +194,10 @@ export interface SearchRequest {
 // ---------- Where to pursue ----------
 export interface PursueOption {
   route: string;
+  named?: boolean;
+  url?: string;
+  deadline?: string;
+  amount?: string;
   funder?: string;
   funder_type?: string;
   instrument?: string;

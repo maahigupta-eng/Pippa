@@ -19,6 +19,7 @@ const GROUPS: [string, [string, string][]][] = [
       ["Loan", "Money you repay, usually with interest."],
       ["Impact investment", "Money invested to earn a return and to achieve a social or environmental result."],
       ["Equity investment", "Money given for a share of a company. Angel investors back early-stage companies; venture capital backs growing ones."],
+      ["Angel investment", "Money from a person who backs an early-stage venture, usually for a share of it, often with advice and contacts too."],
       ["In kind", "Support given as goods, space, equipment or staff time instead of money."],
       ["Blended finance", "Grants, investment and loans combined in one deal, where public or philanthropic money lowers the risk for others."],
     ],

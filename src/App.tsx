@@ -368,13 +368,36 @@ function Saved() {
 
   return (
     <section>
-      <h1>Saved analyses</h1>
+      <div className="saved-head">
+        <h1>Saved analyses</h1>
+        {runs && runs.length > 0 && (
+          <button
+            className="secondary danger"
+            onClick={async () => {
+              if (!confirm(`Delete all ${runs.length} saved analyses? This can't be undone.`)) return;
+              try {
+                await api.deleteAllRuns();
+                try {
+                  Object.keys(sessionStorage).filter((k) => k.startsWith("pippa.last.")).forEach((k) => sessionStorage.removeItem(k));
+                } catch {
+                  /* storage blocked */
+                }
+                load();
+              } catch (e) {
+                setError((e as Error).message);
+              }
+            }}
+          >
+            Delete all
+          </button>
+        )}
+      </div>
       {error && <div className="notice error">{error}</div>}
       {runs && runs.length === 0 && <p className="muted">Nothing saved yet. Every analysis you run is kept here for your access period.</p>}
       <ul className="runlist">
         {runs?.map((r) => (
           <li key={r.id}>
-            <a href={`#/run/${r.id}`}>{r.title.replace(/^Resource Finder:/, "Internal Resource Finder:")}</a>
+            <a href={`#/run/${r.id}`}>{r.title.replace(/^(Internal )?Resource Finder:/, "Internal resources:").replace(/^Where to pursue:/, "External resources:")}</a>
             <span className="muted">{new Date(r.created_at + "Z").toLocaleDateString()}</span>
             <button
               className="link"
