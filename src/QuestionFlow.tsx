@@ -11,6 +11,7 @@ export default function QuestionFlow({
   finishLabel,
   onFinish,
   onClose,
+  prefill,
 }: {
   title: string;
   intro?: string;
@@ -18,10 +19,12 @@ export default function QuestionFlow({
   finishLabel: string;
   onFinish: (answers: Record<string, string>) => void;
   onClose: () => void;
+  /** Pre-filled answers, for the demo case. */
+  prefill?: (q: FlowQuestion) => string;
 }) {
   const qs = questions.slice(0, 3);
   const [i, setI] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [answers, setAnswers] = useState<Record<string, string>>(() => (prefill ? Object.fromEntries(qs.map((q) => [q.id, prefill(q)])) : {}));
   const q = qs[i];
   const last = i === qs.length - 1;
   const next = () => (last ? onFinish(answers) : setI(i + 1));

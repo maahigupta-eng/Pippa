@@ -1,4 +1,4 @@
-import { DEMO_CHALLENGE, DEMO_FACTS, DEMO_PROFILE, DEMO_TITLE } from "../shared/demo";
+import { DEMO_CHALLENGE, DEMO_PROFILE, DEMO_TITLE } from "../shared/demo";
 import { useEffect, useState } from "react";
 import type { CaseChallenge, CaseProfile, CaseRecord } from "../shared/types";
 import { api } from "./api";
@@ -187,6 +187,18 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
         } catch {
           setFlow({ phase: "done", id });
         }
+      } else if (!challenge.stakeholders?.trim() || !challenge.value?.trim()) {
+        // Answers already given (the demo case): Pippa still reads the case and fills in the rest.
+        setFlow({ phase: "reading", id });
+        try {
+          const q = await api.caseQuestions(id);
+          if (q.stakeholders || q.value)
+            setChallenge((c) => ({ ...c, stakeholders: c.stakeholders || q.stakeholders || "", value: c.value || q.value || "" }));
+          onSaved();
+        } catch {
+          /* keep going */
+        }
+        setFlow({ phase: "done", id });
       } else setFlow({ phase: "done", id });
     } catch (e) {
       setStatus((e as Error).message);
@@ -390,26 +402,6 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
         </div>
       )}
 
-      {title === DEMO_TITLE && (
-        <aside className="demo-facts" aria-label="Demo case notes">
-          <h2>Demo case</h2>
-          <p className="muted small">
-            Group 2's case from the Quo Vadis worksheets, with illustrative figures. Use these facts when Pippa asks its questions.
-          </p>
-          <dl>
-            {DEMO_FACTS.map((f) => (
-              <div key={f.q}>
-                <dt>{f.q}</dt>
-                <dd>{f.a}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="small">
-            Files for the demo: <a href="/demo/fixed-asset-register-2025.xlsx" download>Fixed asset register</a> (for Internal resources) and{" "}
-            <a href="/demo/harbourline-call-2027.pdf" download>Harbourline Foundation call</a> (for checking a funder). Both are invented.
-          </p>
-        </aside>
-      )}
       {title !== DEMO_TITLE && (
         <p className="demo-load small">
           Want to see how it works first?{" "}

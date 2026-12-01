@@ -1036,3 +1036,4 @@ details.seen ul { margin: 10px 0 0; }
 @media (max-width: 640px) { .demo-facts dl { grid-template-columns: 1fr; } }
 .demo-load { margin-top: 36px; color: var(--muted); }
 .linkish { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; font: inherit; cursor: pointer; }
+.demo-file { display: inline-block; margin: 10px 0 0; font-size: .95rem; }
