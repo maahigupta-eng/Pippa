@@ -1,5 +1,5 @@
 // Account details other components need without prop drilling. Set once after /api/me.
-export const session = { online: false };
+export const session = { online: false, admin: false };
 
 // Who is using Pippa, chosen on the start screen. Decides which screens they see.
 const WHO_KEY = "pippa.who";

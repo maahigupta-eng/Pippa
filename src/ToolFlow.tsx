@@ -127,8 +127,8 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
           </button>
           <a href="#/saved">Saved analyses</a>
           {tool === "resources" && (
-            <a className="primary btn-link" href="#/external">
-              Next: external resources
+            <a className="primary btn-link next-big" href="#/range">
+              Next: Determining the range of your ask →
             </a>
           )}
         </div>
@@ -139,7 +139,7 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
 
   return (
     <section>
-      <p className="eyebrow">{tool === "resources" ? "Step 2 of 3" : "Step 3 of 3"}</p>
+      <p className="eyebrow">{tool === "resources" ? "Step 2 of 4" : "Step 4 of 4"}</p>
       <h1>{copy.title}</h1>
       <p className="lead">{copy.lead}</p>
       {error && <div className="notice error">{error}</div>}
@@ -240,14 +240,18 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
 
       {(step === "questions" || step === "running") && clarify && (
         <div>
-          <h2>What Pippa sees</h2>
-          <ul className="hint">
-            {clarify.doc_check.map((d) => (
-              <li key={d.name}>
-                <strong>{d.name}:</strong> {d.looks_like}
-              </li>
-            ))}
-          </ul>
+          <details className="seen">
+            <summary>
+              Pippa has read {clarify.doc_check.length} {clarify.doc_check.length === 1 ? "document" : "documents"}
+            </summary>
+            <ul className="hint">
+              {clarify.doc_check.map((d) => (
+                <li key={d.name}>
+                  <strong>{d.name}:</strong> {d.looks_like}
+                </li>
+              ))}
+            </ul>
+          </details>
           {clarify.safeguarding_flag && <div className="notice error">{clarify.safeguarding_flag}</div>}
 
           <h2>A few questions first</h2>

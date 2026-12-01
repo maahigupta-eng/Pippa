@@ -149,6 +149,10 @@ export function normalizeResources(raw: unknown): ResourcesResult {
     cautions: list(r.cautions),
     unverified: list(r.unverified),
     next_step: step(r),
+    ideas: (Array.isArray(r.ideas) ? r.ideas : []).filter(isObj).map((x) => {
+      const t = str(x.type).toLowerCase();
+      return { type: (TYPES.includes(t) ? t : "material") as Opportunity["type"], idea: str(x.idea) };
+    }).filter((x) => x.idea),
   };
 }
 

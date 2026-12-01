@@ -7,6 +7,9 @@ import About from "./About";
 import Online from "./Online";
 import { getWho, session, setWho } from "./session";
 import External from "./External";
+import Range from "./Range";
+import Glossary from "./Glossary";
+import FeedbackPage, { FeedbackAll } from "./Feedback";
 import Contact from "./Contact";
 import { ConsentGate, Privacy, Terms } from "./Legal";
 import { ResultView } from "./Results";
@@ -18,6 +21,10 @@ type View =
   | { name: "home" }
   | { name: "classroom" }
   | { name: "external" }
+  | { name: "range" }
+  | { name: "glossary" }
+  | { name: "feedback" }
+  | { name: "feedbackAll" }
   | { name: "start" }
   | { name: "tool"; tool: Tool }
   | { name: "saved" }
@@ -33,6 +40,10 @@ function readHash(): View {
   if (h === "case" || h === "classroom") return { name: "classroom" };
   if (h === "grants" || h === "external") return { name: "external" };
   if (h === "start") return { name: "start" };
+  if (h === "range") return { name: "range" };
+  if (h === "glossary") return { name: "glossary" };
+  if (h === "feedback") return { name: "feedback" };
+  if (h === "feedback/all") return { name: "feedbackAll" };
   if (h === "funder") return { name: "tool", tool: "funder" };
   if (h === "resources") return { name: "tool", tool: "resources" };
   if (h === "saved") return { name: "saved" };
@@ -91,6 +102,7 @@ export default function App() {
       .me()
       .then((m) => {
         session.online = !!m.online;
+        session.admin = !!m.admin;
         setOnline(!!m.online);
         setEmail(m.email);
         setAccepted(m.accepted);
@@ -107,13 +119,14 @@ export default function App() {
     api.runs().then(setRuns).catch(() => {});
   }, [view]);
   const flowStep =
-    view.name === "classroom" ? 1 : view.name === "tool" && view.tool === "resources" ? 2 : view.name === "external" || (view.name === "tool" && view.tool === "funder") ? 3 : 0;
-  const stepDone = [cases.length > 0, runs.some((r) => r.tool === "resources"), runs.some((r) => r.tool === "pursue" || r.tool === "funder")];
+    view.name === "classroom" ? 1 : view.name === "tool" && view.tool === "resources" ? 2 : view.name === "range" ? 3 : view.name === "external" || (view.name === "tool" && view.tool === "funder") ? 4 : 0;
+  const stepDone = [cases.length > 0, runs.some((r) => r.tool === "resources"), runs.some((r) => r.tool === "range"), runs.some((r) => r.tool === "pursue" || r.tool === "funder")];
   const needsStart = !activeWho && cases.length === 0;
   const more: [string, string, boolean][] = [
     ...(online ? ([["online", "Online", view.name === "online"]] as [string, string, boolean][]) : []),
     ["saved", "Saved", view.name === "saved" || view.name === "run"],
     ["about", "About", view.name === "about"],
+    ["feedback", "Feedback", view.name === "feedback" || view.name === "feedbackAll"],
   ];
 
   // The legal pages stay readable while the acceptance prompt is showing.
@@ -141,6 +154,9 @@ export default function App() {
       <main>
         <ErrorBoundary resetKey={location.hash}>
         {authError && <div className="notice error">{authError}</div>}
+        {view.name === "glossary" && <Glossary />}
+        {view.name === "feedback" && <FeedbackPage />}
+        {view.name === "feedbackAll" && <FeedbackAll />}
         {(view.name === "start" || (view.name === "home" && needsStart)) && <Start />}
         {view.name === "home" && !needsStart && <Home cases={cases} who={activeWho} />}
         {flowStep > 0 && (
@@ -149,6 +165,7 @@ export default function App() {
             <div className="flow-main">
               {view.name === "classroom" && <CaseView cases={cases} onSaved={refreshCases} />}
               {view.name === "tool" && <ToolFlow key={view.tool} tool={view.tool} cases={cases} />}
+              {view.name === "range" && <Range cases={cases} onSaved={refreshCases} />}
               {view.name === "external" && <External cases={cases} />}
             </div>
           </div>
@@ -167,6 +184,7 @@ export default function App() {
         <nav className="footer-links">
           <a href="#/privacy">Privacy Notice</a>
           <a href="#/terms">Terms of Use</a>
+          <a href="#/glossary">Glossary</a>
           <a href="#/about">About</a>
           <a href="#/contact">Contact</a>
           <a href="https://pippa-site.maahigupta.workers.dev/">Pippa website</a>
@@ -192,6 +210,7 @@ const HOME_HEAD: Record<PersonaKey, string> = {
 const STEPS: [string, string, string][] = [
   ["case", "Building your case", "Who you are and what you need"],
   ["resources", "Internal resources", "What you already hold"],
+  ["range", "Determining the range of your ask", "How much, and what it buys"],
   ["external", "External resources", "Who to ask, and how"],
 ];
 
@@ -303,7 +322,16 @@ function Home({ cases, who }: { cases: CaseRecord[]; who: string | null }) {
     done: extDone,
     action: extDone ? "Find more" : inward ? "Look outward" : "Find funding",
   };
-  const steps = [caseStep, resStep, extStep].map((st, i) => ({ ...st, n: i + 1 }));
+  const rangeDone = !!runs?.find((r) => r.tool === "range");
+  const rangeStep = {
+    path: "range",
+    title: "Determining the range of your ask",
+    blurb: "How much to ask for, and what each amount would buy.",
+    status: rangeDone ? "Done" : "Not run yet",
+    done: rangeDone,
+    action: rangeDone ? "Revisit" : "Set your range",
+  };
+  const steps = [caseStep, resStep, rangeStep, extStep].map((st, i) => ({ ...st, n: i + 1 }));
   const next = steps.find((st) => !st.done)?.n ?? steps.length;
 
   return (
@@ -313,7 +341,7 @@ function Home({ cases, who }: { cases: CaseRecord[]; who: string | null }) {
           Using Pippa as {/^[aeiou]/i.test(SHORT_LABEL[key]) ? "an" : "a"} {SHORT_LABEL[key].toLowerCase()}. <a href="#/start">Change</a>
         </p>
         <h1>{HOME_HEAD[key]}</h1>
-        <p className="lead">Three steps, in the order of the course. Pippa reads what you give it and tells you plainly what's worth pursuing.</p>
+        <p className="lead">Four steps, in the order of the course. Pippa reads what you give it and tells you plainly what's worth pursuing.</p>
       </div>
 
       <ol className="step-cards">

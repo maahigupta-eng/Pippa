@@ -114,6 +114,7 @@ export interface Opportunity {
 }
 
 export interface ResourcesResult {
+  ideas?: { type: "human" | "material" | "project" | "saving"; idea: string }[];
   document_type: string;
   document_summary: string;
   headline: string;
@@ -133,9 +134,22 @@ export interface ResourcesResult {
   next_step: { action: string; owner: string; within: string };
 }
 
+export interface RangeQuestion { id: string; question: string; why: string; example: string }
+export interface RangeQuestions { intro: string; questions: RangeQuestion[] }
+export interface RangeTier { name: string; amount: string; reach: string; delivers: string[]; costs: { item: string; amount: string }[]; needs: string[] }
+export interface RangeResult {
+  summary: string;
+  recommended_range: string;
+  tiers: RangeTier[];
+  already_covered: string[];
+  self_financing: string[];
+  before_paying: string[];
+  still_to_decide: string[];
+}
+
 export interface RunRecord {
   id: string;
-  tool: Tool | "search" | "pursue";
+  tool: Tool | "search" | "pursue" | "range";
   title: string;
   created_at: string;
   case_id?: string | null;

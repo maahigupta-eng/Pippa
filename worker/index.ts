@@ -1,7 +1,7 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import type { AnalyzeRequest, CaseRecord, PursueOption, PursueResult, SearchRequest, Tool } from "../shared/types";
 import { normalizeClarify, normalizeFunder, normalizePursue, normalizeResources, normalizeSearch, redactPursue } from "../shared/normalize";
-import { CLARIFY_TOOL, FUNDER_TOOL, PURSUE_BRIEF, PURSUE_TOOL, RESOURCES_TOOL, grantBrief, SEARCH_BRIEF, pursueContent, searchContent, systemPrompt, userContent } from "./prompts";
+import { CLARIFY_TOOL, FUNDER_TOOL, PURSUE_BRIEF, PURSUE_TOOL, RANGE_BRIEF, RANGE_Q_TOOL, RANGE_TOOL, RESOURCES_TOOL, caseLines, grantBrief, SEARCH_BRIEF, pursueContent, searchContent, systemPrompt, userContent } from "./prompts";
 import playbook from "./playbook.md";
 
 export interface Env {
@@ -181,6 +181,7 @@ async function ensureSchema(env: Env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS cases (id TEXT PRIMARY KEY, email TEXT NOT NULL, title TEXT NOT NULL, profile TEXT NOT NULL, challenge TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')))"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS runs (id TEXT PRIMARY KEY, email TEXT NOT NULL, case_id TEXT, tool TEXT NOT NULL, title TEXT NOT NULL, need TEXT NOT NULL, output TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS usage (email TEXT NOT NULL, day TEXT NOT NULL, calls INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (email, day))"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS feedback (id TEXT PRIMARY KEY, email TEXT NOT NULL, kind TEXT NOT NULL, step TEXT, run_id TEXT, answers TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS consents (email TEXT NOT NULL, version TEXT NOT NULL, accepted_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (email, version))"),
   ]);
   schemaReady = true;
@@ -257,6 +258,40 @@ async function pursueClaude(env: Env, kase: CaseRecord): Promise<PursueResult> {
     console.warn("Pursue: no usable answer on attempt", attempt + 1, "stop_reason:", data.stop_reason);
   }
   throw new Error("Pippa couldn't put the options together. Try again in a moment.");
+}
+
+/** One structured call: system + user text, forced through a tool schema. Retries once. */
+async function toolCall(env: Env, system: string, content: string, tool: { name: string }, maxTokens = 6000): Promise<Record<string, unknown>> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const res = await fetch(env.ANTHROPIC_URL || "https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({ model: env.MODEL, max_tokens: maxTokens, system, tools: [tool], tool_choice: { type: "auto" }, messages: [{ role: "user", content }] }),
+    });
+    const raw = await res.text();
+    if (!res.ok) throw new Error(explainAnthropicError(res.status, raw, env.MODEL));
+    const data = JSON.parse(raw) as { content: ContentBlock[] };
+    const call = data.content.find((c) => c.type === "tool_use" && c.name === tool.name);
+    if (call?.input && typeof call.input === "object") return call.input as Record<string, unknown>;
+    const parsed = jsonFromText(data.content.filter((x) => x.type === "text").map((x) => x.text || "").join(""));
+    if (parsed) return parsed;
+  }
+  throw new Error("Pippa couldn't put that together. Try again in a moment.");
+}
+
+const arr = (v: unknown): string[] => (Array.isArray(v) ? v.map((x) => String(x ?? "")).filter(Boolean) : []);
+
+async function rangeContext(env: Env, email: string, kase: CaseRecord): Promise<string> {
+  const latest = await env.DB.prepare("SELECT output FROM runs WHERE email = ?1 AND case_id = ?2 AND tool = 'resources' ORDER BY created_at DESC LIMIT 1")
+    .bind(email, kase.id).first<{ output: string }>();
+  const lines = caseLines(kase);
+  if (latest?.output) {
+    try {
+      const o = JSON.parse(latest.output) as { headline?: string; opportunities?: { title: string; how: string; type: string }[]; leverage?: string[] };
+      lines.push("LATEST INTERNAL RESOURCES FINDINGS", o.headline || "", ...(o.opportunities || []).map((x) => `- [${x.type}] ${x.title}: ${x.how}`), ...(o.leverage || []).map((x) => `- Co-financing: ${x}`), "");
+    } catch { /* ignore */ }
+  } else lines.push("(The user has not run Internal resources for this case yet.)", "");
+  return lines.join("\n");
 }
 
 async function handleApi(req: Request, env: Env, url: URL): Promise<Response> {
@@ -443,6 +478,63 @@ ${run.need}`;
         .bind(id, email, kase.id, "pursue", title, "{}", JSON.stringify(out))
         .run();
       return json({ id, title, output: redactPursue(out, isOnline(env, email)) });
+    } catch (e) {
+      return fail(502, e instanceof Error ? e.message : "Something went wrong.");
+    }
+  }
+
+  // Feedback from the pilot cohort: quick ratings on results, and a fuller form
+  if (path === "/api/feedback" && method === "POST") {
+    const b = (await req.json().catch(() => null)) as { kind?: string; step?: string; runId?: string; answers?: Record<string, unknown> } | null;
+    if (!b?.answers || typeof b.answers !== "object") return fail(400, "Nothing to send.");
+    const answers = JSON.stringify(b.answers).slice(0, 8000);
+    await env.DB.prepare("INSERT INTO feedback (id, email, kind, step, run_id, answers) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")
+      .bind(crypto.randomUUID(), email, b.kind === "form" ? "form" : "quick", (b.step || "").slice(0, 40), b.runId || null, answers).run();
+    return json({ ok: true });
+  }
+  if (path === "/api/feedback" && method === "GET") {
+    if (!isAdmin(env, email)) return fail(403, "Only admins can read feedback.");
+    const { results } = await env.DB.prepare("SELECT id, email, kind, step, run_id, answers, created_at FROM feedback ORDER BY created_at DESC LIMIT 1000").all<Record<string, string>>();
+    return json(results.map((r) => ({ ...r, answers: JSON.parse(r.answers || "{}") })));
+  }
+
+  // Determining the range of your ask: questions, then the tiered ask
+  if (path === "/api/range" && method === "POST") {
+    if (!(await hasAccepted(env, email))) return fail(403, "Please accept the Terms of Use and Privacy Notice first (reload the page).");
+    const body = (await req.json().catch(() => null)) as { caseId?: string; phase?: "questions" | "plan"; answers?: { question: string; answer: string }[] } | null;
+    if (!body?.caseId) return fail(400, "Choose a case first.");
+    const kase = await loadCase(env, email, body.caseId);
+    if (!kase) return fail(404, "That case wasn't found. Save it first.");
+    const system = `${playbook}\n\n---\n\n${RANGE_BRIEF}`;
+    const ctx = await rangeContext(env, email, kase);
+    try {
+      if (body.phase !== "plan") {
+        const o = await toolCall(env, system, `${ctx}\nAsk the 4 to 6 questions you most need answered to build a tiered ask for this case. Respond only by calling the tool.`, RANGE_Q_TOOL, 2500);
+        const qs = (Array.isArray(o.questions) ? o.questions : []) as Record<string, unknown>[];
+        return json({
+          intro: String(o.intro || ""),
+          questions: qs.map((q, i) => ({ id: String(q.id || `q${i + 1}`), question: String(q.question || ""), why: String(q.why || ""), example: String(q.example || "") })).filter((q) => q.question),
+        });
+      }
+      if (!(await takeQuota(env, email, "run"))) return fail(429, `You've reached today's limit of ${env.DAILY_RUN_LIMIT || "15"} analyses. It resets at midnight UTC.`);
+      const answers = (body.answers || []).filter((a) => a.answer?.trim()).map((a) => `Q: ${a.question}\nA: ${a.answer.trim()}`).join("\n\n");
+      const o = await toolCall(env, system, `${ctx}\nTHE USER'S ANSWERS\n${answers || "(none given)"}\n\nBuild the tiered ask. Respond only by calling the tool.`, RANGE_TOOL, 6000);
+      const tiers = (Array.isArray(o.tiers) ? o.tiers : []) as Record<string, unknown>[];
+      const out = {
+        summary: String(o.summary || ""),
+        recommended_range: String(o.recommended_range || ""),
+        tiers: tiers.map((t) => ({
+          name: String(t.name || ""), amount: String(t.amount || ""), reach: String(t.reach || ""), delivers: arr(t.delivers), needs: arr(t.needs),
+          costs: (Array.isArray(t.costs) ? t.costs : []).map((c: Record<string, unknown>) => ({ item: String(c.item || ""), amount: String(c.amount || "") })).filter((c: { item: string }) => c.item),
+        })),
+        already_covered: arr(o.already_covered), self_financing: arr(o.self_financing), before_paying: arr(o.before_paying), still_to_decide: arr(o.still_to_decide),
+      };
+      if (!out.tiers.length) return fail(502, "Pippa couldn't build the tiers. Try again in a moment.");
+      const id = crypto.randomUUID();
+      const title = `Range of the ask: ${kase.title}`;
+      await env.DB.prepare("INSERT INTO runs (id, email, case_id, tool, title, need, output) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)")
+        .bind(id, email, kase.id, "range", title, JSON.stringify({ answers: body.answers || [] }), JSON.stringify(out)).run();
+      return json({ id, title, output: out });
     } catch (e) {
       return fail(502, e instanceof Error ? e.message : "Something went wrong.");
     }

@@ -1,10 +1,11 @@
 import { useEffect, useState, type ReactNode } from "react";
-import type { FunderResult, Level, Opportunity, PursueResult, ResourcesResult, SearchResult, Tool } from "../shared/types";
-import { FunderLegend, ResourcesLegend } from "./Legend";
+import type { FunderResult, Level, Opportunity, PursueResult, RangeResult, ResourcesResult, SearchResult, Tool } from "../shared/types";
 import { normalizeFunder, normalizeResources } from "../shared/normalize";
 import AskPippa from "./AskPippa";
 import { SearchCard } from "./Online";
 import { PursueCard } from "./Pursue";
+import { RangeCard } from "./Range";
+import { QuickFeedback } from "./Feedback";
 import { session } from "./session";
 
 // ---------- Small building blocks ----------
@@ -134,11 +135,13 @@ function JumpBar() {
 }
 
 /** The result plus the Ask Pippa panel. */
-export function ResultView({ tool, output, runId, caseId }: { tool: Tool | "search" | "pursue"; output: unknown; runId?: string; caseId?: string }) {
+export function ResultView({ tool, output, runId, caseId }: { tool: Tool | "search" | "pursue" | "range"; output: unknown; runId?: string; caseId?: string }) {
   return (
     <>
       <JumpBar key={runId || tool} />
-      {tool === "pursue" ? (
+      {tool === "range" ? (
+        <RangeCard r={output as RangeResult} />
+      ) : tool === "pursue" ? (
         <PursueCard r={output as PursueResult} caseId={caseId} />
       ) : tool === "search" ? (
         <SearchCard r={output as SearchResult} />
@@ -147,6 +150,7 @@ export function ResultView({ tool, output, runId, caseId }: { tool: Tool | "sear
       ) : (
         <ResourcesCard r={output as ResourcesResult} />
       )}
+      <QuickFeedback step={tool} runId={runId} />
       {runId && <AskPippa runId={runId} tool={tool} />}
     </>
   );
@@ -213,7 +217,7 @@ export function FunderCard({ r: raw }: { r: FunderResult }) {
             <Gauge label="Symbolic fit" value={r.scores.symbolic.score} reason={r.scores.symbolic.reason} />
             <Gauge label="Drift risk" value={r.scores.drift.score} reason={r.scores.drift.reason} invert />
           </div>
-          <FunderLegend />
+          <a className="glossary-link" href="#/glossary">How to read these scores</a>
         </>
       ) : (
         <p className="muted small">Fit scores weren't returned for this run. The recommendation rests on the reasoning above.</p>
@@ -296,7 +300,7 @@ export function FunderCard({ r: raw }: { r: FunderResult }) {
 
 // ---------- Internal resources ----------
 
-const TYPE_LABEL: Record<Opportunity["type"], string> = { human: "People", material: "Assets", project: "Programme capacity", saving: "Saving" };
+const TYPE_LABEL: Record<Opportunity["type"], string> = { human: "Human", material: "Material", project: "Project", saving: "Saving" };
 
 const rank = (o: Opportunity) => ({ low: 2, medium: 1, high: 0 })[o.mission_risk] + ({ low: 2, medium: 1, high: 0 })[o.effort] + ({ high: 2, medium: 1, low: 0 })[o.confidence];
 
@@ -339,6 +343,54 @@ function OppCard({ o }: { o: Opportunity }) {
   );
 }
 
+const QUADS: [Opportunity["type"], string, string][] = [
+  ["human", "Human", "Skills and time"],
+  ["material", "Material", "Buildings, land, equipment"],
+  ["project", "Project", "Spare capacity in programmes"],
+  ["saving", "Saving", "Costs cut or avoided"],
+];
+
+/** The four kinds of internal resource from the course, with what Pippa found and ideas to explore in each. */
+function Quadrants({ r }: { r: ResourcesResult }) {
+  const ideas = r.ideas || [];
+  return (
+    <section data-jump="By type">
+      <h3 className="section-title">Your resources, by type</h3>
+      <div className="quads">
+        {QUADS.map(([t, name, sub]) => {
+          const found = r.opportunities.filter((o) => o.type === t);
+          const its = ideas.filter((x) => x.type === t);
+          return (
+            <div key={t} className={`quad quad-${t}`}>
+              <p className="quad-name">{name}</p>
+              <p className="quad-sub">{sub}</p>
+              {found.length > 0 ? (
+                <ul className="quad-found">
+                  {found.map((o, i) => (
+                    <li key={i}>{o.title}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted small">Nothing found in your documents yet.</p>
+              )}
+              {its.length > 0 && (
+                <>
+                  <p className="quad-k">Ideas to explore</p>
+                  <ul className="quad-ideas">
+                    {its.map((x, i) => (
+                      <li key={i}>{x.idea}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 export function ResourcesCard({ r: raw }: { r: ResourcesResult }) {
   const r = normalizeResources(raw);
   const sorted = [...r.opportunities].sort((a, b) => rank(b) - rank(a));
@@ -362,13 +414,15 @@ export function ResourcesCard({ r: raw }: { r: ResourcesResult }) {
               <OppCard o={o} key={i} />
             ))}
           </div>
-          <ResourcesLegend />
+          <a className="glossary-link" href="#/glossary">How to read these ratings</a>
         </section>
       ) : (
         <Box tone="grey" icon="i" title="No strong opportunities found">
           <p>Pippa didn't find idle or underused resources that fit this need. Try a different document, such as a budget or programme report.</p>
         </Box>
       )}
+
+      <Quadrants r={r} />
 
       {plan && (
         <section className="plan" data-jump="The plan">

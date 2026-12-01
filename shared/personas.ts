@@ -38,7 +38,7 @@ export const PERSONAS: Persona[] = [
       served: "Children aged 4 to 15 from low-income families, about 1,200 at the Kumasi school, plus 300 caregivers in the family programme.",
       scale: "Annual budget USD 2.1m, 140 staff, four sites. About 70% of income comes from three institutional donors.",
       problem: "Demand for our after-school programme has doubled in two years, and we now turn away about 200 children a year.",
-      mission: "Open the programme in two new regions, using space we already have, and train local staff to run it. The money pays for staff, materials and the first two years of running costs.",
+      mission: "Reopen our workshop as a youth skills hub teaching carpentry, tailoring and digital skills, which local employers have told us they need, to 120 young people a year, with three employers taking graduates as apprentices. We already own the workshop, the tools, 15 sewing machines and a 25-seat computer lab, so at this site the money goes into trainers, materials and job placements: 10 trainers at about USD 20,000 a year in salaries. With USD 500,000 we can teach 120 young people from our own community. With USD 1 million we can open it to the surrounding villages, which means renting or buying a second space and adding tools, machines and computers.",
       stakeholders: "Parents and pupils; the district education office, which wants more places; two local builders; current donors, who only fund running costs; a nearby private school that may see us as competition.",
       value: "We own the land and already run a proven school, so every dollar goes into classrooms instead of set-up. The district has said it will post teachers if we build.",
     },
@@ -253,13 +253,13 @@ export function optionsFor(key?: string): Options {
   switch (key) {
     case "company":
       return {
-        forWhat: ["Project costs", "Core costs", "Scaling up", "Systems change", "Research and development"],
-        support: ["Impact investment", "Angel investment", "Collateralised loans", "Grants", "Partnerships", "In-kind support"],
+        forWhat: ["Working capital", "Capital expenditure", "Growth and expansion", "Research and development", "Market entry", "Impact or CSR programme"],
+        support: ["Equity investment (angel or venture)", "Impact investment", "Loans and debt financing", "Grants", "Corporate partnerships", "Blended finance"],
       };
     case "founder":
       return {
-        forWhat: ["Starting a venture", "Project costs", "Core costs", "Scaling up", "Systems change"],
-        support: ["Grants", "Prizes and competitions", "Angel investment", "Impact investment", "Collateralised loans", "Partnerships", "In-kind support"],
+        forWhat: ["Starting a venture", "Project costs", "Core costs", "Partnerships"],
+        support: ["Grants", "Prizes and competitions", "Angel investment", "Impact investment", "Loans", "Partnerships", "In-kind support"],
       };
     case "researcher":
       return {
@@ -278,8 +278,8 @@ export function optionsFor(key?: string): Options {
       };
     default:
       return {
-        forWhat: ["Project costs", "Core costs", "Scaling up", "Systems change"],
-        support: ["Grants", "Contributions and donations", "In-kind support", "Partnerships", "Collateralised loans", "Impact investment"],
+        forWhat: ["Project costs", "Core costs", "Partnerships", "Scaling up", "Systems change"],
+        support: ["Grants", "Contributions and donations", "In-kind support", "Partnerships", "Loans", "Impact investment"],
       };
   }
 }

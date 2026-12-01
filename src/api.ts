@@ -1,4 +1,4 @@
-import type { AnalyzeRequest, CaseRecord, ClarifyResult, FunderResult, PursueOption, PursueResult, ResourcesResult, RunRecord, SearchRequest, SearchResult } from "../shared/types";
+import type { AnalyzeRequest, CaseRecord, RangeQuestions, RangeResult, ClarifyResult, FunderResult, PursueOption, PursueResult, ResourcesResult, RunRecord, SearchRequest, SearchResult } from "../shared/types";
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
@@ -25,6 +25,12 @@ export const api = {
   pursue: (caseId: string) => call<{ id: string; title: string; output: PursueResult }>("/api/pursue", { method: "POST", body: JSON.stringify({ caseId }) }),
   grantCheck: (caseId: string, option: PursueOption) =>
     call<{ id: string; title: string; output: FunderResult }>("/api/grant-check", { method: "POST", body: JSON.stringify({ caseId, option }) }),
+  rangeQuestions: (caseId: string) => call<RangeQuestions>("/api/range", { method: "POST", body: JSON.stringify({ caseId, phase: "questions" }) }),
+  rangePlan: (caseId: string, answers: { question: string; answer: string }[]) =>
+    call<{ id: string; title: string; output: RangeResult }>("/api/range", { method: "POST", body: JSON.stringify({ caseId, phase: "plan", answers }) }),
+  feedback: (b: { kind: "quick" | "form"; step?: string; runId?: string; answers: Record<string, unknown> }) =>
+    call<{ ok: true }>("/api/feedback", { method: "POST", body: JSON.stringify(b) }),
+  feedbackList: () => call<{ id: string; email: string; kind: string; step: string; run_id: string | null; answers: Record<string, unknown>; created_at: string }[]>("/api/feedback"),
   search: (b: SearchRequest) => call<{ id: string; title: string; output: SearchResult }>("/api/search", { method: "POST", body: JSON.stringify(b) }),
   consent: () => call<{ ok: true }>("/api/consent", { method: "POST" }),
   deleteMyData: () => call<{ ok: true }>("/api/me/data", { method: "DELETE" }),

@@ -70,10 +70,10 @@ function LevelTable() {
   );
 }
 
-export function ResourcesLegend() {
+export function ResourcesLegend({ open = false }: { open?: boolean }) {
   return (
-    <details className="legend no-print">
-      <summary>How to read these ratings</summary>
+    <details className="legend no-print" open={open}>
+      <summary>Internal resources: how to read the ratings</summary>
       <p className="small muted">Green is better in every row: low risk, low effort, high confidence.</p>
       <LevelTable />
       <h4>Resource types</h4>
@@ -89,10 +89,10 @@ export function ResourcesLegend() {
   );
 }
 
-export function FunderLegend() {
+export function FunderLegend({ open = false }: { open?: boolean }) {
   return (
-    <details className="legend no-print">
-      <summary>How to read this check</summary>
+    <details className="legend no-print" open={open}>
+      <summary>Funder and investor check: how to read the scores</summary>
       <div className="table-wrap">
         <table className="legend-table">
           <thead>

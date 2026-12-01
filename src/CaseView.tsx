@@ -81,19 +81,19 @@ function formFor(who: string): FormField[] {
       return [
         { key: "office", label: "Your venture", hint: "Name, stage, where you work, and who you serve.", rows: 2 },
         { key: "problem", label: "The challenge", hint: "What you're solving, for whom, and why now.", rows: 3 },
-        { key: "mission", label: "Your plan and the ask", hint: "What you'll do, what the money pays for, and what changes.", rows: 3 },
+        { key: "mission", label: "Your plan and the ask", hint: "What you'll do, what you already have, what the money pays for, and what a smaller or larger amount would let you do.", rows: 5 },
       ];
     case "company":
       return [
         { key: "office", label: "Your company", hint: "Name, sector, where you work, and who you serve.", rows: 2 },
         { key: "problem", label: "The challenge", hint: "What you're trying to solve, and for whom.", rows: 3 },
-        { key: "mission", label: "Your plan and the ask", hint: "What you'll do, what the money pays for, and what changes.", rows: 3 },
+        { key: "mission", label: "Your plan and the ask", hint: "What you'll do, what you already have, what the money pays for, and what a smaller or larger amount would let you do.", rows: 5 },
       ];
     default:
       return [
         { key: "office", label: "Your organisation", hint: "Name, where you work, size, and what you do for whom.", rows: 2 },
         { key: "problem", label: "The challenge", hint: "What you're trying to solve, and for whom.", rows: 3 },
-        { key: "mission", label: "Your plan and the ask", hint: "What you'll do, what the money pays for, and what changes.", rows: 3 },
+        { key: "mission", label: "Your plan and the ask", hint: "What you'll do, what you already have, what the money pays for, and what a smaller or larger amount would let you do.", rows: 5 },
       ];
   }
 }
@@ -142,7 +142,7 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
 
   return (
     <section>
-      <p className="eyebrow">Step 1 of 3</p>
+      <p className="eyebrow">Step 1 of 4</p>
       <h1>Building your case</h1>
       <p className="lead">
         Tell Pippa who you are and what you need. Everything after builds on this, and Pippa tailors its advice to you. Come back whenever you
@@ -244,11 +244,11 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
           <div className="cf-grid2">
             <label className="field">
               <span>The range</span>
-              <input value={profile.range || ""} onChange={(e) => setProfile({ ...profile, range: e.target.value })} placeholder="What you need, and the least you'd accept" />
+              <AutoText minRows={1} value={profile.range || ""} onChange={(v) => setProfile({ ...profile, range: v })} placeholder="What you need, and the least you'd accept" />
             </label>
             <label className="field">
               <span>Already raised</span>
-              <input value={profile.raised || ""} onChange={(e) => setProfile({ ...profile, raised: e.target.value })} placeholder="Anything already covered" />
+              <AutoText minRows={1} value={profile.raised || ""} onChange={(v) => setProfile({ ...profile, raised: v })} placeholder="Anything already covered" />
             </label>
           </div>
         </section>
@@ -259,6 +259,11 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
           {current === "new" ? "Save case" : "Save changes"}
         </button>
         {status && <span className="case-status">{status}</span>}
+        {current !== "new" && (
+          <a className="primary btn-link next-big" href="#/resources">
+            Next: Internal resources →
+          </a>
+        )}
       </div>
       {current !== "new" && (
         <div className="cta-row case-more">
@@ -277,16 +282,6 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
           >
             Delete case
           </button>
-        </div>
-      )}
-      {current !== "new" && (
-        <div className="next-card">
-          <p>
-            <b>Next:</b> Internal resources, to find what you already hold.
-          </p>
-          <a className="primary btn-link" href="#/resources">
-            Go to internal resources
-          </a>
         </div>
       )}
     </section>

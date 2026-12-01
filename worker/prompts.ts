@@ -77,7 +77,12 @@ First identify what kind of document it is. Use the four internal resource types
 For asset registers look at: land and buildings with low use, vehicles beyond programme needs, old equipment never disposed of, duplicates across sites, fully depreciated items still in use, and low disposal activity.
 For budgets: recurring underspends, fixed costs serving few people, shared costs a partner could split, purchases that could be pooled.
 For programme reports: capacity against reach, marketable staff skills, training that could be sold.
-Every opportunity must cite where in the document it comes from. Flag mission and safeguarding risks.`,
+Every opportunity must cite where in the document it comes from. Flag mission and safeguarding risks.
+Think inventively, as a resourceful colleague would, and put these in "ideas" (at least one per type where the material allows):
+- Could the work partly pay for itself? For example, open places to paying participants from surrounding communities so the programme becomes partly self-financing, or sell a product or service it creates.
+- Is there spare human capacity in parallel projects or other offices? Ask, for example, "Before paying consultants, is there a trainer in another office who could lead this?"
+- Could a cost be shared, pooled or avoided?
+Phrase ideas as short suggestions or questions the user can act on.`,
 };
 
 export function systemPrompt(tool: Tool): string {
@@ -245,6 +250,12 @@ export const RESOURCES_TOOL = {
           required: ["title", "asset", "model", "who_pays", "impact", "first_step", "approver"],
         },
       },
+      ideas: {
+        type: "array",
+        maxItems: 8,
+        description: "Inventive suggestions and questions, grouped by resource type",
+        items: { type: "object", properties: { type: { type: "string", enum: ["human", "material", "project", "saving"] }, idea: str("A suggestion or question, under 25 words") }, required: ["type", "idea"] },
+      },
       leverage: { ...strList("What can be offered to funders as co-financing or collateral, each under 15 words"), maxItems: 4 },
       cautions: { ...strList("Most important cautions first: safeguarding, donor restrictions, approvals. Each under 20 words."), maxItems: 4 },
       unverified: { ...strList("What the document does not establish, each under 12 words"), maxItems: 5 },
@@ -325,3 +336,81 @@ export function grantBrief(o: { route: string; funder?: string; form?: string; w
     "No funder documents were uploaded. Assess this programme and its funder from what you reliably know. Where you are unsure of a fact (eligibility, award size, deadline, reporting), mark the hard check 'unclear', list it under unverified, and tell the user what to confirm on the funder's own site. Never invent specifics.",
   ].filter(Boolean).join("\n");
 }
+
+// ---------- Determining the range of your ask ----------
+export const RANGE_BRIEF = `MODE: DETERMINING THE RANGE OF YOUR ASK
+
+This step comes after Internal resources and before External resources, as in the course. The user knows what they hold. Now they decide how much to ask for, and what each amount would buy.
+
+Good asks are tiered: "With X we can do this; with 2X we can do this much more." Each tier must be tied to concrete costs (people, materials, space, equipment, placements) and to what the user already holds, so a funder can see exactly what their money buys and what the user brings.
+
+Think like the user's most practical colleague:
+- Separate what the existing assets already cover from what new money must pay for.
+- Ask what changes at each level of scale: more people reached usually means another space, more equipment, more staff.
+- Look for ways the work could partly pay for itself (fees from those who can pay, selling products or services, renting out capacity), and for spare capacity elsewhere in the organisation (people on parallel projects, colleagues in other offices) before paying consultants.
+- Use the case and, where given, the latest Internal resources findings. Do not invent figures the user has not given; where you estimate, say it is an estimate.`;
+
+export const RANGE_Q_TOOL = {
+  name: "range_questions",
+  description: "Return probing questions that will let Pippa build a tiered ask.",
+  input_schema: {
+    type: "object",
+    properties: {
+      intro: str("One sentence, under 25 words, saying what Pippa needs to know"),
+      questions: {
+        type: "array",
+        minItems: 4,
+        maxItems: 6,
+        items: {
+          type: "object",
+          properties: {
+            id: str("q1, q2, ..."),
+            question: str("One probing question, under 30 words, specific to this case"),
+            why: str("Why it matters for the ask, under 15 words"),
+            example: str("A short example answer, under 25 words"),
+          },
+          required: ["id", "question", "why", "example"],
+        },
+      },
+    },
+    required: ["intro", "questions"],
+  },
+};
+
+export const RANGE_TOOL = {
+  name: "range_of_ask",
+  description: "Return the tiered ask.",
+  input_schema: {
+    type: "object",
+    properties: {
+      summary: str("Under 40 words: the recommended range and why"),
+      recommended_range: str("e.g. 'USD 250,000 to 500,000 over two years'"),
+      tiers: {
+        type: "array",
+        minItems: 2,
+        maxItems: 3,
+        items: {
+          type: "object",
+          properties: {
+            name: str("Minimum, Target or Stretch"),
+            amount: str("The amount and period, e.g. 'USD 250,000 over two years'"),
+            reach: str("Who and how many it reaches, under 15 words"),
+            delivers: { ...strList("What this amount delivers, each under 15 words"), maxItems: 4 },
+            costs: {
+              type: "array",
+              maxItems: 6,
+              items: { type: "object", properties: { item: str("Cost line, under 8 words"), amount: str("Amount, marked 'est.' if estimated") }, required: ["item", "amount"] },
+            },
+            needs: { ...strList("What this tier needs beyond what the user holds (space, equipment, staff), each under 15 words"), maxItems: 3 },
+          },
+          required: ["name", "amount", "reach", "delivers", "costs", "needs"],
+        },
+      },
+      already_covered: { ...strList("What the user's own resources already cover, each under 15 words"), maxItems: 4 },
+      self_financing: { ...strList("Ways the work could partly pay for itself, each under 20 words"), maxItems: 3 },
+      before_paying: { ...strList("Spare capacity to check before paying for it (people, colleagues in other offices), each under 20 words"), maxItems: 3 },
+      still_to_decide: { ...strList("Open questions the user should settle, each under 15 words"), maxItems: 3 },
+    },
+    required: ["summary", "recommended_range", "tiers", "already_covered", "self_financing", "before_paying", "still_to_decide"],
+  },
+};
