@@ -13,7 +13,7 @@ LOGO = """<svg class="logo-mark" viewBox="0 0 54 54" aria-hidden="true"><circle 
 
 PAGES = [  # slug, nav label, title (these appear in the nav, in this order)
     ("why", "Why now", "Why now"),
-    ("how", "How it works", "How it works"),
+    ("about", "About us", "About us"),
     ("team", "Team", "Meet the team"),
     ("contact", "Contact", "Contact"),
 ]
@@ -196,7 +196,7 @@ HOME = f"""<section class="hero wrap">
         <li><b>Companies with a social aim</b><span>Businesses with a social or environmental purpose, looking at impact investment, partnerships and blended finance.</span></li>
         <li><b>Social entrepreneurs</b><span>Founders starting or growing a venture with a mission, from prizes and grants to angel and impact investment.</span></li>
       </ul>
-      <p class="who-note">Pippa reads what you already hold, then finds funders and investors for the rest.</p>
+      <p class="who-note">Pippa starts with your internal resources, what you already hold. Then it finds the external resources, the funders and investors, for the rest.</p>
     </div>
     <div class="who-group" data-reveal>
       <h3>Individuals</h3>
@@ -205,54 +205,11 @@ HOME = f"""<section class="hero wrap">
         <li><b>Students</b><span>Scholarships, study, travel and thesis grants.</span></li>
         <li><b>Individuals with a cause</b><span>Community work, the arts or a personal project, through grants, prizes, crowdfunding and in-kind support.</span></li>
       </ul>
-      <p class="who-note">Pippa goes straight to the grants, fellowships and awards that fit your work.</p>
+      <p class="who-note">Pippa goes straight to external resources: the grants, fellowships and awards that fit your work.</p>
     </div>
   </div>
 </section>
 
-<section class="route">
-  <div class="wrap">
-    <div class="block-head route-head" data-reveal>
-      <h2>From case to ask.</h2>
-      <p>You have the information. Pippa helps you analyse it.</p>
-    </div>
-    <p class="route-eg" data-reveal>For example</p>
-    <ol class="route-steps">
-      <li class="rstep" data-reveal>
-        <div class="vig vig-case" aria-hidden="true">
-          <p class="vig-k">Who are you?</p>
-          <div class="vig-chips"><span class="on">Organisation</span><span>Researcher</span><span>Student</span></div>
-          <p class="vig-k">The challenge</p>
-          <p class="vig-type"><span>Grow our programme into two new regions</span></p>
-          <p class="vig-k">The ask</p>
-          <p class="vig-type d2"><span>USD 150,000 over two years</span></p>
-        </div>
-        <div class="rstep-body"><span class="rstep-n">1</span><div><h3>Building your case</h3><p>Who you are, and what you need.</p></div></div>
-      </li>
-      <li class="rstep" data-reveal>
-        <div class="vig vig-in" aria-hidden="true">
-          <div class="vig-row hl"><span>Meeting space</span><em>Used twice a month</em></div>
-          <div class="vig-row flag"><span>Donor-funded equipment</span><em>Restricted</em></div>
-          <div class="vig-row hl d2"><span>Staff expertise</span><em>Others would pay for</em></div>
-          <div class="vig-total"><span>Found</span><b>About USD 30,000 a year</b></div>
-        </div>
-        <div class="rstep-body"><span class="rstep-n">2</span><div><h3>Internal resources</h3><p>What you hold, and what to leave alone.</p></div></div>
-      </li>
-      <li class="rstep" data-reveal>
-        <div class="vig vig-out" aria-hidden="true">
-          <div class="vig-funder">
-            <svg class="ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="ring-bg"/><circle cx="22" cy="22" r="18" class="ring-fg"/></svg>
-            <div><p class="vig-name">A regional foundation</p><p class="vig-fit">Fit 78 of 100</p></div>
-          </div>
-          <p class="vig-verdict">Recommended: pursue</p>
-          <p class="vig-k">Route in</p>
-          <p class="vig-line">A two-year programme grant, with your space as co-funding</p>
-        </div>
-        <div class="rstep-body"><span class="rstep-n">3</span><div><h3>External resources</h3><p>Which funders and investors fit, and how to ask.</p></div></div>
-      </li>
-    </ol>
-  </div>
-</section>
 <section class="story">
   <div class="wrap story-grid">
     <div class="story-panel" data-reveal><img src="/img/quo-vadis.png" alt="Quo Vadis: where do we go from here?" width="1200" height="220" /></div>
@@ -306,8 +263,51 @@ WHY = f"""<section class="page-head wrap">
 </section>"""
 
 HOW = f"""<section class="page-head wrap">
-  <h1 class="split">How it works</h1>
+  <h1 class="split">About us</h1>
   <p class="page-lede" data-reveal>Pippa researches. Pippa advises. You decide.</p>
+</section>
+<section class="route">
+  <div class="wrap">
+    <div class="block-head route-head" data-reveal>
+      <h2>From case to ask.</h2>
+      <p>You have the information. Pippa helps you analyse it.</p>
+    </div>
+    <p class="route-eg" data-reveal>For example</p>
+    <ol class="route-steps">
+      <li class="rstep" data-reveal>
+        <div class="vig vig-case" aria-hidden="true">
+          <p class="vig-k">Who are you?</p>
+          <div class="vig-chips"><span class="on">Organisation</span><span>Researcher</span><span>Student</span></div>
+          <p class="vig-k">The challenge</p>
+          <p class="vig-type"><span>Grow our programme into two new regions</span></p>
+          <p class="vig-k">The ask</p>
+          <p class="vig-type d2"><span>USD 150,000 over two years</span></p>
+        </div>
+        <div class="rstep-body"><span class="rstep-n">1</span><div><h3>Building your case</h3><p>Who you are, and what you need.</p></div></div>
+      </li>
+      <li class="rstep" data-reveal>
+        <div class="vig vig-in" aria-hidden="true">
+          <div class="vig-row hl"><span>Meeting space</span><em>Used twice a month</em></div>
+          <div class="vig-row flag"><span>Donor-funded equipment</span><em>Restricted</em></div>
+          <div class="vig-row hl d2"><span>Staff expertise</span><em>Others would pay for</em></div>
+          <div class="vig-total"><span>Found</span><b>About USD 30,000 a year</b></div>
+        </div>
+        <div class="rstep-body"><span class="rstep-n">2</span><div><h3>Internal resources</h3><p>What you hold, and what to leave alone.</p></div></div>
+      </li>
+      <li class="rstep" data-reveal>
+        <div class="vig vig-out" aria-hidden="true">
+          <div class="vig-funder">
+            <svg class="ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="ring-bg"/><circle cx="22" cy="22" r="18" class="ring-fg"/></svg>
+            <div><p class="vig-name">A regional foundation</p><p class="vig-fit">Fit 78 of 100</p></div>
+          </div>
+          <p class="vig-verdict">Recommended: pursue</p>
+          <p class="vig-k">Route in</p>
+          <p class="vig-line">A two-year programme grant, with your space as co-funding</p>
+        </div>
+        <div class="rstep-body"><span class="rstep-n">3</span><div><h3>External resources</h3><p>Which funders and investors fit, and how to ask.</p></div></div>
+      </li>
+    </ol>
+  </div>
 </section>
 <section class="wrap block roles-block">
   <ol class="steps roles" id="steps">
@@ -347,6 +347,17 @@ HOW = f"""<section class="page-head wrap">
       <p class="role-p">Pippa tracks your outputs, deadlines and outcomes. It helps you draft reports and spots gaps early.</p>
     </div></li>
   </ol>
+</section>
+<section class="wrap block const" id="constitution">
+  <div class="block-head" data-reveal><h2>Pippa's constitution.</h2><p>Where Pippa's information comes from, what it keeps, what it leaves out, and how it advises.</p></div>
+  <div class="const-grid">
+    <div class="const-card const-read" data-reveal><h3>What Pippa reads</h3><ul><li>Your case: the problem, the mission, the range and the terms you set.</li><li>Your files: asset registers, budgets, reports, or a funder's call. Every internal resources finding comes from these, and points back to the line it came from.</li><li>Its method: the Quo Vadis approach to social enterprise and resource mobilisation, and two fit measures, material and symbolic, from <em>Disciplining God</em> (Maahi Gupta, NYU, 2026).</li></ul></div>
+    <div class="const-card const-look" data-reveal><h3>Where it looks for funders and investors</h3><ul><li>Funders' own pages: programme pages, calls for proposals, eligibility rules and guidelines.</li><li>Official sources: government, bilateral and multilateral programme pages.</li><li>Published records: annual reports, lists of past grantees, and public filings such as US 990s.</li><li>Only what is open to the public. Pippa can't read pages behind a login or paywall, or sites that block automated reading.</li></ul></div>
+    <div class="const-card const-keep" data-reveal><h3>What it keeps</h3><ul><li>Funders and investors that fit your case on both measures: what they fund, and what they stand for.</li><li>Calls that are open now, rolling, or opening soon.</li><li>Two or three named funders, each linked to the page Pippa found, and one or two kinds of funder worth exploring.</li><li>Award sizes and deadlines as the page states them. Where a page doesn't say, Pippa writes “Not stated”.</li></ul></div>
+    <div class="const-card const-reject" data-reveal><h3>What it leaves out</h3><ul><li>Calls that have closed.</li><li>Funders whose rules rule you out: the wrong country, type of organisation or size, or something they don't fund.</li><li>Funders you asked to avoid, and kinds of support you said you won't take.</li><li>Listings sites, when the funder's own page is available.</li><li>Anything it can't stand behind. Pippa never invents a funder, programme, link, amount or deadline, and drops any link it didn't find itself.</li></ul></div>
+    <div class="const-card const-advise" data-reveal><h3>How it advises</h3><ul><li>It ranks by how well it believes each option fits, and says why.</li><li>It names what to watch out for, and what it couldn't confirm.</li><li>It asks when information is missing, instead of guessing.</li><li>It suggests. You decide.</li></ul></div>
+    <div class="const-card const-data" data-reveal><h3>Your information</h3><ul><li>Files are read for your analysis and not kept.</li><li>Results stay in your account until you delete them.</li><li>Nothing you share trains AI models.</li><li>Remove names of children, families and staff before you upload.</li></ul></div>
+  </div>
 </section>"""
 
 TEAM = f"""<section class="page-head wrap">
@@ -458,7 +469,7 @@ PRIVACY_PAGE = """<section class="page-head wrap narrow">
 BODIES = {
     "home": ("Pippa", HOME, "Pippa reads what you hold, and shows you what to ask for, and from whom."),
     "why": ("Why now", WHY, "Aid and philanthropic funding are falling, and most organisations still rely on them. Pippa helps every request work harder."),
-    "how": ("How it works", HOW, "Pippa researches. Pippa advises. You decide."),
+    "about": ("About us", HOW, "How Pippa works, where its information comes from, and what it will and will not do."),
     "team": ("Meet the team", TEAM, "Maahi Gupta and Andras Vamos-Goldman."),
     "contact": ("Contact", CONTACT, "Getting access, your documents, and working with us."),
     "access": ("Request access", ACCESS_PAGE, "Request access to the Pippa pilot."),

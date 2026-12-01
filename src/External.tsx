@@ -73,16 +73,14 @@ export default function External({ cases }: { cases: CaseRecord[] }) {
         </div>
       )}
 
-      {kase && !pursued && !pursuing && <CaseSoFar kase={kase} withInternal />}
-
       <section className="pursue-panel ext-panel">
         <div className="pursue-head">
           <div>
             <h2>{pursued ? "Your funders and investors" : "Find who to ask"}</h2>
             <p className="muted">
               {pursued
-                ? "Named funders Pippa found online, and kinds of funder worth exploring. Click one to open it."
-                : "Pippa reads your case and your internal resources, searches the web, and ranks the funders and investors most likely to back you."}
+                ? "Named funders that fit your case, and kinds of funder worth exploring. Click one to open it."
+                : "Pippa weighs your case and your internal resources against funders and investors active in your field, and ranks those most likely to back you."}
             </p>
           </div>
           {!pursuing && (
@@ -94,7 +92,7 @@ export default function External({ cases }: { cases: CaseRecord[] }) {
         {pursuing && (
           <div className="pv-thinking">
             <FitChart options={[]} thinking />
-            <p className="pv-think-t">Pippa is searching the web for funders and investors that fit your case. This takes a minute or two.</p>
+            <p className="pv-think-t">Pippa is determining which funders and investors fit your case best. This takes a minute or two.</p>
             {kase && (
               <div className="wait-case">
                 <CaseSoFar kase={kase} withInternal waiting />
@@ -109,7 +107,14 @@ export default function External({ cases }: { cases: CaseRecord[] }) {
             Saved to <a href={`#/run/${pursued.id}`}>your saved analyses</a>, where you can ask Pippa about it.
           </p>
         )}
+        {pursued && (
+          <p className="muted small">
+            Where does Pippa look, and what does it leave out? <a href="#/about">Read Pippa's constitution</a>.
+          </p>
+        )}
       </section>
+
+      {kase && !pursued && !pursuing && <CaseSoFar kase={kase} withInternal />}
 
       <section className="ext-check">
         <div>

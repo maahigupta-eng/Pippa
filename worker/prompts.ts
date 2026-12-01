@@ -304,8 +304,8 @@ Find who this user should approach for the rest of what they need. You may searc
 
 How to work:
 - First understand the case: who they are, the problem, the mission, the range of the ask, where they work, the kinds of support they accept, and what Internal resources found they already hold. The external ask is what is left after what they hold.
-- Search for funders and investors that are active now in this field and place: foundations, bilateral and multilateral programmes, national schemes, corporate programmes, impact investors, prizes. Build searches from the topic, geography, organisation type and the kind of support. Prefer the funder's own pages over aggregators. Open the programme or call page when you can.
-- Today's date is {TODAY}. Prefer programmes that are open now, rolling, or opening soon. If you cannot confirm a deadline, write "Not stated".
+- Search for funders and investors that are active now in this field and place: foundations, bilateral and multilateral programmes, national schemes, corporate programmes, impact investors, prizes. Build searches from the topic, geography, organisation type and the kind of support. Look at funders' own programme and call pages, eligibility rules and guidelines; official government, bilateral and multilateral programme pages; and published records such as annual reports, lists of past grantees and public filings. Prefer the funder's own page over listings sites. Open the programme or call page when you can.
+- Today's date is {TODAY}. Keep programmes that are open now, rolling, or opening soon; leave out calls that have closed. If you cannot confirm a deadline, write "Not stated".
 - Check hard eligibility against the case (geography, organisation type, size of award, what they don't fund). Drop clear mismatches.
 - Match on two levels: material fit (focus, place, size, kind of support, timing, what they have funded before) and symbolic fit (whether what they stand for and the impact they want matches the user's mission).
 

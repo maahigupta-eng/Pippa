@@ -422,8 +422,13 @@ export function askPippa(text: string) {
 
 /** What Pippa found, sorted into the four kinds of internal resource from the course. */
 function Quadrants({ r }: { r: ResourcesResult }) {
+  const [open, setOpen] = useState<string | null>(null);
   return (
     <section className="quads-wrap" data-jump="What you hold">
+      <p className="hover-note">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M8 7v4M8 4.6v.1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+        Hover over an item, or tap it, to see how Pippa suggests using it.
+      </p>
       <div className="quads">
         {QUADS.map(([t, name, sub]) => {
           const found = r.opportunities.filter((o) => o.type === t);
@@ -444,9 +449,21 @@ function Quadrants({ r }: { r: ResourcesResult }) {
               {found.length > 0 ? (
                 <ul className="quad-chips">
                   {found.map((o, i) => (
-                    <li key={i} title={o.how}>
-                      <span className={`dot ${RISK_DOT[o.mission_risk] || "ok"}`} aria-label={`${o.mission_risk} risk`} />
-                      {o.title}
+                    <li
+                      key={i}
+                      title={o.how}
+                      tabIndex={0}
+                      role="button"
+                      aria-expanded={open === `${t}-${i}`}
+                      className={open === `${t}-${i}` ? "open" : ""}
+                      onClick={() => setOpen(open === `${t}-${i}` ? null : `${t}-${i}`)}
+                      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setOpen(open === `${t}-${i}` ? null : `${t}-${i}`)}
+                    >
+                      <span className="chip-t">
+                        <span className={`dot ${RISK_DOT[o.mission_risk] || "ok"}`} aria-label={`${o.mission_risk} risk`} />
+                        {o.title}
+                      </span>
+                      {open === `${t}-${i}` && o.how && <span className="chip-how">{o.how}</span>}
                     </li>
                   ))}
                 </ul>
