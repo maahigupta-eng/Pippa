@@ -14,7 +14,7 @@ DESCRIPTOR = "An advisor for resource mobilisation"
 LOGO = """<svg class="logo-mark" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M27 7 L32 27 L27 24 L22 27Z" fill="#3f7a69"/><path d="M27 47 L22 27 L27 30 L32 27Z" fill="#f2d35b" stroke="currentColor" stroke-width="1"/><circle cx="27" cy="27" r="2.2" fill="currentColor"/></svg>"""
 
 PAGES = [  # slug, nav label, title (these appear in the nav, in this order)
-    ("why", "Why now", "Why now"),
+    ("why", "Context", "Context"),
     ("how", "How it works", "How it works"),
     ("team", "Team", "Meet the team"),
     ("contact", "Contact", "Contact"),
@@ -187,7 +187,7 @@ HOME = f"""<section class="hero wrap">
 
 <section class="who wrap block-tight">
   <div class="block-head" data-reveal>
-    <h2>Who Pippa is for.</h2>
+    <h2>Who we support</h2>
     <p>Anyone raising resources for meaningful work. Pippa adapts its questions, what it reads and who it suggests to the kind of user you are.</p>
   </div>
   <div class="who-grid">
@@ -231,7 +231,7 @@ HOME = f"""<section class="hero wrap">
 """
 
 WHY = f"""<section class="page-head wrap">
-  <h1 class="split">Why now</h1>
+  <h1 class="split">Context</h1>
   <p class="page-lede" data-reveal>Aid and philanthropic funding are falling, while most organisations still rely on them. So every request has to work harder than it used to.</p>
 </section>
 <section class="decide">
@@ -299,8 +299,7 @@ HOW = f"""<section class="page-head wrap">
       <li class="rstep" data-reveal>
         <div class="vig vig-out" aria-hidden="true">
           <div class="vig-funder">
-            <svg class="ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="ring-bg"/><circle cx="22" cy="22" r="18" class="ring-fg"/></svg>
-            <div><p class="vig-name">A regional foundation</p><p class="vig-fit">Fit 78 of 100</p></div>
+            <div><p class="vig-name">A regional foundation</p><p class="vig-fit">Pippa believes: a strong fit</p></div>
           </div>
           <p class="vig-verdict">Recommended: pursue</p>
           <p class="vig-k">Route in</p>
@@ -490,7 +489,7 @@ CONSTITUTION_PAGE = const_page()
 
 BODIES = {
     "home": ("Pippa", HOME, "Pippa reads what you hold, and shows you what to ask for, and from whom."),
-    "why": ("Why now", WHY, "Aid and philanthropic funding are falling, and most organisations still rely on them. Pippa helps every request work harder."),
+    "why": ("Context", WHY, "Aid and philanthropic funding are falling, and most organisations still rely on them. Pippa helps every request work harder."),
     "how": ("How it works", HOW, "Pippa researches. Pippa advises. You decide."),
     "team": ("Meet the team", TEAM, "Maahi Gupta and Andras Vamos-Goldman."),
     "contact": ("Contact", CONTACT, "Getting access, your documents, and working with us."),

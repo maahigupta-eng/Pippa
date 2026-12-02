@@ -155,7 +155,7 @@ export default function FeedbackPage() {
   return (
     <section className="feedback-page">
       <h1>Feedback</h1>
-      <p className="lead">You're one of the first people to use Pippa. Five minutes here shapes what we build next.</p>
+      <p className="lead">You're one of the first people to use Pippa. Your feedback informs improvements to Pippa and its method. Only the Pippa team can read it.</p>
       {session.admin && (
         <p>
           <a href="#/feedback/all">See all feedback</a>
@@ -211,7 +211,7 @@ export default function FeedbackPage() {
         </section>
 
         <section className="cf-block">
-          <h2 className="cf-h">How it went</h2>
+          <h2 className="cf-h">Your experience</h2>
           <Scale k="ease" label="How easy was it to use?" low="Very hard" high="Very easy" />
           <Scale k="useful" label="How useful were the results?" low="Not useful" high="Very useful" />
           <Scale k="accurate" label="How accurate were the results for your situation?" low="Often wrong" high="Spot on" />

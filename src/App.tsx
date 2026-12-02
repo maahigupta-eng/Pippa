@@ -131,11 +131,15 @@ export default function App() {
     <div className="shell">
       <header className="top no-print">
         <a className="brand" href="#/">
-          <span className="mark">P</span> Pippa
+          <svg className="mark-c" viewBox="0 0 54 54" aria-hidden="true">
+            <circle cx="27" cy="27" r="25" fill="#eef1ea" stroke="#14231f" strokeWidth="3" />
+            <path d="M27 7 L32 27 L27 24 L22 27Z" fill="#2f5d50" />
+            <path d="M27 47 L22 27 L27 30 L32 27Z" fill="#f2d35b" stroke="#14231f" />
+          </svg> Pippa
         </a>
         <nav>
           <a href="#/" className={view.name === "home" ? "active" : ""}>
-            Your steps
+            Workspace
           </a>
           {more.map(([path, label, active]) => (
             <a key={path} href={`#/${path}`} className={active ? "active" : ""}>
@@ -216,7 +220,7 @@ const STEPS: [string, string, string][] = [
 function Stepper({ current, done, who }: { current: number; done: boolean[]; who: string | null }) {
   const key = (who || "organisation") as PersonaKey;
   return (
-    <aside className="stepper" aria-label="Your steps">
+    <aside className="stepper" aria-label="Workspace steps">
       <ol>
         {STEPS.map(([path, title, sub], i) => {
           const n = i + 1;
@@ -341,7 +345,7 @@ function Home({ cases, who }: { cases: CaseRecord[]; who: string | null }) {
           Start
         </a>
       )}
-      <ol className="l2-steps" aria-label="Your steps">
+      <ol className="l2-steps" aria-label="Steps">
         {steps.map((st) => (
           <li key={st.n} className={st.done ? "l2-done" : st.n === next ? "l2-next" : ""}>
             <a href={`#/${st.path}`}>

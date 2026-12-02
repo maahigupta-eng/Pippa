@@ -39,7 +39,7 @@ export default function Glossary() {
   return (
     <section className="glossary">
       <p className="eyebrow">Glossary</p>
-      <h1>The words Pippa uses</h1>
+      <h1>Glossary</h1>
       <p className="lead">Plain definitions first. How to read the ratings and scores is further down.</p>
 
       {GROUPS.map(([g, terms]) => (

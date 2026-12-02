@@ -275,6 +275,7 @@ export function FunderCard({ r: raw }: { r: FunderResult }) {
             <Gauge label="Symbolic fit" value={r.scores.symbolic.score} reason={r.scores.symbolic.reason} />
             <Gauge label="Drift risk" value={r.scores.drift.score} reason={r.scores.drift.reason} invert />
           </div>
+          <p className="muted small score-note">These scores are Pippa's estimate from the funder's material and your case. They show how strong the fit looks, not the chance of being funded.</p>
           <a className="glossary-link" href="#/glossary">How to read these scores</a>
         </>
       ) : (
