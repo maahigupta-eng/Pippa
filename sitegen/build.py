@@ -31,15 +31,13 @@ def header(current):
         f'<a href="{href(s)}"{" aria-current=\"page\"" if s == current else ""}>{label}</a>' for s, label, _ in PAGES
     )
     return f"""<header class="masthead" id="masthead">
-  <div class="mast-top">
+  <div class="mast-bar">
     <a class="brand" href="/" aria-label="Pippa home">{LOGO}<span class="brand-name">Pippa</span></a>
-    <p class="descriptor">{DESCRIPTOR}</p>
     <button class="menu-btn" aria-expanded="false" aria-controls="mast-nav">Menu</button>
-  </div>
-  <div class="mast-row" id="mast-nav">
-    <a class="brand brand-mini" href="/" aria-label="Pippa home">{LOGO}<span class="brand-name">Pippa</span></a>
-    <nav class="mast-links" aria-label="Main">{links}</nav>
-    <div class="mast-actions"><a href="{APP}">Sign in</a><a class="req" href="{ACCESS}">Request access</a></div>
+    <div class="mast-row" id="mast-nav">
+      <nav class="mast-links" aria-label="Main">{links}</nav>
+      <div class="mast-actions"><a href="{APP}">Sign in</a><a class="req" href="{ACCESS}">Request access</a></div>
+    </div>
   </div>
 </header>"""
 
@@ -91,8 +89,9 @@ def page(slug, title, body, desc):
 <script>document.documentElement.classList.add("js")</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<link rel="preload" href="/fonts/eb-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/tokens.css" />
 <link rel="stylesheet" href="/styles.css" />
 </head>
 <body data-page="{slug}">
@@ -486,6 +485,9 @@ def const_page():
     return "\n".join(out)
 
 CONSTITUTION_PAGE = const_page()
+
+# The shared design tokens live in /shared and are copied in at build time.
+(OUT / "tokens.css").write_text((Path(__file__).resolve().parent.parent / "shared" / "tokens.css").read_text())
 
 BODIES = {
     "home": ("Pippa", HOME, "Pippa reads what you hold, and shows you what to ask for, and from whom."),

@@ -155,7 +155,7 @@ export default function FeedbackPage() {
   return (
     <section className="feedback-page">
       <h1>Feedback</h1>
-      <p className="lead">You're one of the first people to use Pippa. Your feedback informs improvements to Pippa and its method. Only the Pippa team can read it.</p>
+      <p className="lead">Your feedback informs improvements to Pippa and its method. Only the Pippa team can read it.</p>
       {session.admin && (
         <p>
           <a href="#/feedback/all">See all feedback</a>

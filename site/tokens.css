@@ -1,0 +1,63 @@
+/*
+  Pippa design tokens: the single source for colour, type, spacing and shape.
+  Used by both the app (imported in src/main.tsx) and the website (copied to site/tokens.css by sitegen/build.py).
+  Change values here, not in the page stylesheets.
+*/
+
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 200 900; font-display: swap; src: url("/fonts/source-serif-4-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 200 900; font-display: swap; src: url("/fonts/source-serif-4-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 200 900; font-display: swap; src: url("/fonts/source-serif-4-latin-wght-italic.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 200 900; font-display: swap; src: url("/fonts/source-sans-3-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 200 900; font-display: swap; src: url("/fonts/source-sans-3-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Source Sans 3"; font-style: italic; font-weight: 200 900; font-display: swap; src: url("/fonts/source-sans-3-latin-wght-italic.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root {
+  /* Colour: surfaces */
+  --c-canvas: #ffffff;      /* page background */
+  --c-surface: #f4f5f2;     /* secondary areas, quiet panels */
+  --c-editorial: #f5f1e8;   /* chosen brand sections only */
+  /* Colour: text */
+  --c-text: #202620;        /* 15.6:1 on white */
+  --c-text-2: #5d665f;      /* 5.9:1 on white, 5.4:1 on surface */
+  /* Colour: brand and action */
+  --c-brand: #172c25;       /* dark identity surfaces */
+  --c-action: #285849;      /* links, primary buttons, focus (7.4:1 on white) */
+  --c-action-hover: #1e4438;
+  --c-accent: #b29a55;      /* decoration only, never text (2.7:1 on white) */
+  --c-border: #d9ddd7;      /* structural lines */
+  --c-border-strong: #858d87; /* control outlines (3.4:1 on white, 3.1:1 on surface) */
+  /* Colour: meaning (always paired with words) */
+  --c-success: #2f6b45; --c-success-bg: #e8f2ec;
+  --c-warning: #8a5a00; --c-warning-bg: #fbf1dc;
+  --c-error: #9b2c2c;   --c-error-bg: #f9e9e8;
+  --c-info: #2f5872;    --c-info-bg: #e8eff5;
+  --c-disabled: #8c938e;
+
+  /* Type */
+  --f-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --f-sans: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --t-hero: clamp(2.25rem, 4.2vw, 3.25rem);  /* 36 to 52px */
+  --t-page: clamp(2rem, 3.4vw, 2.625rem);    /* 32 to 42px */
+  --t-section: clamp(1.5rem, 2.4vw, 1.875rem); /* 24 to 30px */
+  --t-sub: 1.375rem;   /* 22px */
+  --t-component: 1.125rem; /* 18px */
+  --t-body: 1.0625rem; /* 17px */
+  --t-ui: 0.9375rem;   /* 15px */
+  --t-meta: 0.8125rem; /* 13px */
+  --lh-tight: 1.15; --lh-heading: 1.25; --lh-body: 1.55;
+
+  /* Spacing */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;
+
+  /* Shape */
+  --r: 4px; --r-sm: 3px;
+  --focus: 0 0 0 2px var(--c-canvas), 0 0 0 4px var(--c-action);
+}
+
+/* Visible focus for keyboard users, everywhere */
+:focus-visible { outline: 2px solid var(--c-action); outline-offset: 2px; }
+
+/* Respect reduced-motion settings everywhere */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

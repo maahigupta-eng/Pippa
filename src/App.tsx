@@ -132,9 +132,10 @@ export default function App() {
       <header className="top no-print">
         <a className="brand" href="#/">
           <svg className="mark-c" viewBox="0 0 54 54" aria-hidden="true">
-            <circle cx="27" cy="27" r="25" fill="#eef1ea" stroke="#14231f" strokeWidth="3" />
-            <path d="M27 7 L32 27 L27 24 L22 27Z" fill="#2f5d50" />
-            <path d="M27 47 L22 27 L27 30 L32 27Z" fill="#f2d35b" stroke="#14231f" />
+            <circle cx="27" cy="27" r="25" fill="none" stroke="currentColor" strokeWidth="2.6" />
+            <path d="M27 7 L32 27 L27 24 L22 27Z" fill="#3f7a69" />
+            <path d="M27 47 L22 27 L27 30 L32 27Z" fill="#f2d35b" stroke="currentColor" strokeWidth="1" />
+            <circle cx="27" cy="27" r="2.2" fill="currentColor" />
           </svg> Pippa
         </a>
         <nav>

@@ -2,20 +2,7 @@
 (() => {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* Masthead: collapse the top tier on scroll; mobile menu */
-  const mast = document.getElementById("masthead");
-  // Folding the top tier shortens the page above the fold, which moves scrollY. Separate on/off
-  // thresholds (wider apart than the tier's height) stop the header flickering between states.
-  let compact = false;
-  const onScroll = () => {
-    if (!mast) return;
-    const y = window.scrollY;
-    if (!compact && y > 140) compact = true;
-    else if (compact && y < 12) compact = false;
-    mast.classList.toggle("compact", compact);
-  };
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+  /* Masthead: mobile menu */
   const btn = document.querySelector(".menu-btn");
   const row = document.getElementById("mast-nav");
   btn?.addEventListener("click", () => {
