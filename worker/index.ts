@@ -348,6 +348,7 @@ async function handleApi(req: Request, env: Env, url: URL): Promise<Response> {
       env.DB.prepare("DELETE FROM usage WHERE email = ?1").bind(email),
       env.DB.prepare("DELETE FROM consents WHERE email = ?1").bind(email),
       env.DB.prepare("DELETE FROM users WHERE email = ?1").bind(email),
+      env.DB.prepare("DELETE FROM feedback WHERE email = ?1").bind(email),
     ]);
     return json({ ok: true });
   }
