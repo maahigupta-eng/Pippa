@@ -1,4 +1,4 @@
-import { DEMO_AMOUNT, DEMO_PURPOSE, DEMO_TITLE, demoAnswer } from "../shared/demo";
+import { demoAnswer, demoByTitle } from "../shared/demo";
 import { useEffect, useState } from "react";
 import { getLast, setLast } from "./session";
 import { persona } from "../shared/personas";
@@ -47,10 +47,6 @@ const COPY: Record<Tool, { title: string; lead: string; needHint: string; slots:
   },
 };
 
-const DEMO_FILES: Partial<Record<FileRole, { url: string; name: string }>> = {
-  internal: { url: "/demo/fixed-asset-register-2025.xlsx", name: "Fixed asset register 2025.xlsx" },
-  funder: { url: "/demo/harbourline-call-2027.pdf", name: "Harbourline Foundation 2027 call.pdf" },
-};
 
 type Step = "input" | "asking" | "questions" | "running" | "result";
 
@@ -88,10 +84,11 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
   const [reading, setReading] = useState(false);
 
   const effectiveCase = caseId === "none" ? undefined : caseId || cases[0]?.id || undefined;
-  const isDemo = cases.find((c) => c.id === effectiveCase)?.title === DEMO_TITLE;
+  const demo = demoByTitle(cases.find((c) => c.id === effectiveCase)?.title);
+  const DEMO_FILES: Partial<Record<FileRole, { url: string; name: string }>> = demo?.files ?? {};
   useEffect(() => {
-    if (isDemo && tool === "resources" && !need.purpose) setNeed((n) => ({ ...n, purpose: DEMO_PURPOSE, amount: n.amount || DEMO_AMOUNT }));
-  }, [isDemo]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (demo && tool === "resources" && !need.purpose) setNeed((n) => ({ ...n, purpose: demo.purpose, amount: n.amount || demo.amount }));
+  }, [demo?.key]); // eslint-disable-line react-hooks/exhaustive-deps
   const who = persona(cases.find((c) => c.id === effectiveCase)?.profile.who ?? getWho() ?? undefined);
 
   const [extra, setExtra] = useState<{ id: string; question: string; why: string }[]>([]);
@@ -256,7 +253,7 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
                 <input type="file" multiple accept={ACCEPT} onChange={(e) => addFiles(e.target.files, slot.role)} />
                 <span>{reading ? "Reading…" : "Choose files: PDF, Word, Excel, CSV, text or photos of pages"}</span>
               </label>
-              {isDemo && DEMO_FILES[slot.role] && !files.some((f) => f.name === DEMO_FILES[slot.role]!.name) && (
+              {demo && DEMO_FILES[slot.role] && !files.some((f) => f.name === DEMO_FILES[slot.role]!.name) && (
                 <button type="button" className="linkish demo-file" onClick={() => addDemoFile(slot.role)}>
                   Use the demo file: {DEMO_FILES[slot.role]!.name}
                 </button>
@@ -300,7 +297,7 @@ export default function ToolFlow({ tool, cases }: { tool: Tool; cases: CaseRecor
           intro={clarify.safeguarding_flag || `Pippa has read ${clarify.doc_check.length === 1 ? "your information" : `${clarify.doc_check.length} files`}. Answer what you can; skip the rest.`}
           questions={[...clarify.questions.slice(0, extra.length ? 2 : 3), ...extra].slice(0, 3)}
           finishLabel="Run the analysis"
-          prefill={isDemo ? (q) => demoAnswer(q.question, q.example, q.why) : undefined}
+          prefill={demo ? (q) => demoAnswer(demo.bank, q.question, q.example, q.why) : undefined}
           onClose={() => setStep("input")}
           onFinish={(ans) =>
             run([...clarify.questions, ...extra].filter((q) => ans[q.id] !== undefined).map((q) => ({ id: q.id, question: q.question, answer: ans[q.id] ?? "" })))

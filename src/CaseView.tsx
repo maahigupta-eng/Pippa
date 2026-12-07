@@ -1,4 +1,4 @@
-import { DEMO_CHALLENGE, DEMO_PROFILE, DEMO_TITLE } from "../shared/demo";
+import { DEMOS, demoByTitle, type Demo } from "../shared/demo";
 import { useEffect, useState } from "react";
 import type { CaseChallenge, CaseProfile, CaseRecord } from "../shared/types";
 import { api } from "./api";
@@ -205,14 +205,14 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
     }
   }
 
-  function loadDemo() {
-    const existing = cases.find((c) => c.title === DEMO_TITLE);
+  function loadDemo(d: Demo) {
+    const existing = cases.find((c) => c.title === d.title);
     if (existing) return setCurrent(existing.id);
     setWho("organisation");
     setCurrent("new");
-    setTitle(DEMO_TITLE);
-    setProfile({ ...DEMO_PROFILE });
-    setChallenge({ ...DEMO_CHALLENGE });
+    setTitle(d.title);
+    setProfile({ ...d.profile });
+    setChallenge({ ...d.challenge });
     setStatus(null);
   }
 
@@ -402,12 +402,17 @@ export default function CaseView({ cases, onSaved }: { cases: CaseRecord[]; onSa
         </div>
       )}
 
-      {title !== DEMO_TITLE && (
+      {!demoByTitle(title) && (
         <p className="demo-load small">
-          Want to see how it works first?{" "}
-          <button type="button" className="linkish" onClick={loadDemo}>
-            Load the demo case
-          </button>
+          Want to see how it works first? Load a demo case:{" "}
+          {DEMOS.map((d, i) => (
+            <span key={d.key}>
+              {i > 0 && (i === DEMOS.length - 1 ? " or " : ", ")}
+              <button type="button" className="linkish" onClick={() => loadDemo(d)}>
+                {d.label}
+              </button>
+            </span>
+          ))}
         </p>
       )}
     </section>
